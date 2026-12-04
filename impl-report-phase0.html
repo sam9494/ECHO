@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：Phase 0 實作報告</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .hero { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; margin: 8px 0 24px; }
+  .hero .name { font-size: 1.5rem; font-weight: 700; }
+  .hero .tagline { font-size: 1.15rem; color: var(--accent); margin: 4px 0 12px; font-style: italic; }
+  .hero p { margin: 6px 0; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.bad { border-left-color: var(--bad); }
+  .callout p { margin: 6px 0; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+  .cards div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .cards b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+  .cards span { color: var(--muted); font-size: .92rem; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .88rem; line-height: 1.6; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  blockquote { margin: 14px 0; padding: 10px 18px; border-left: 4px solid var(--line); color: var(--fg); background: var(--card); border-radius: 0 6px 6px 0; }
+  @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="00_產品定位.html">00 產品定位</a><a href="01_資料來源可行性報告.html">01 資料來源可行性報告</a><a href="02_技術選型報告.html">02 技術選型報告</a><a href="03_北極星指標與OKR.html">03 北極星指標與 OKR</a><b>Phase 0 實作報告</b></nav>
+
+<h1>Phase 0 實作報告：英文原始資料與 L0 儲存</h1>
+<div class="meta">ECHO · 2026-12-04 · 依據 02 技術選型報告、03 北極星指標與 OKR</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#goal">目標</a></li>
+<li><a href="#now">現況</a></li>
+<li><a href="#decide">關鍵決策點</a></li>
+<li><a href="#files">檔案清單</a></li>
+<li><a href="#iface">介面草稿</a></li>
+<li><a href="#test">測試策略</a></li>
+<li><a href="#accept">驗收對照</a></li>
+<li><a href="#debt">風險與技術債</a></li>
+</ol></div>
+
+<h2 id="goal">1. 目標</h2>
+<div class="callout"><p><b>做完之後：</b>一個指令就能把一場活動的英文原始檔（音訊、字幕、逐字稿 PDF、申報文件）抓進 L0。每個檔案都用 sha256 命名，記在 manifest 裡，隨時能重算驗證。別名表和任期表都查得到。資料層的兩個關鍵假設也有結論。</p></div>
+<p>沒有 Jira 卡。驗收條件就是 03 文件的 Phase 0 OKR：</p>
+<table>
+<tr><th>KR</th><th>內容</th></tr>
+<tr><td>KR1</td><td>≥ 40 場英文公開活動的原始檔進入 L0</td></tr>
+<tr><td>KR2</td><td>100% 原始檔都有 sha256、來源網址、抓取時間，可以重新驗證</td></tr>
+<tr><td>KR3</td><td>別名表、任期表完成（任期以 SEC 8-K 為準）</td></tr>
+<tr><td>KR4</td><td>技術選型報告列出的假設都有驗證結果</td></tr>
+<tr><td>KR5</td><td>拿 Quantum Day 的 10 句話對照：轉錄時間戳誤差 ≤ 1 秒的比例 ≥ 95%</td></tr>
+</table>
+
+<h2 id="now">2. 現況</h2>
+<h3>程式碼</h3>
+<ul>
+<li><code>ECHO/</code> repo 裡只有文件和前端 prototype，<b>沒有任何後端程式碼</b>：沒有 <code>src/</code>，也沒有 <code>pyproject.toml</code>。</li>
+<li>目前抓資料用的都是暫存資料夾裡的一次性探測腳本，不是產品程式碼。</li>
+</ul>
+
+<h3>來源的實測狀態</h3>
+<table>
+<tr><th>來源</th><th>狀態</th><th>依據</th></tr>
+<tr><td>SEC EDGAR API</td><td><span class="tag ok">可取得</span></td><td>01 報告。User-Agent 要附聯絡信箱，每秒最多 10 次</td></tr>
+<tr><td>NVIDIA 投資人網站活動頁</td><td><span class="tag ok">可取得</span></td><td>無頭瀏覽器可讀，沒有出現驗證頁。2025 年列出 22 場活動，每場都有重播連結</td></tr>
+<tr><td>法說會逐字稿 PDF</td><td><span class="tag ok">可取得</span></td><td>01 報告。部分 PDF 的字母是分開排列的，解析時要正規化</td></tr>
+<tr><td>YouTube（官方頻道）</td><td><span class="tag ok">可取得</span></td><td>yt-dlp 抓得到自動字幕（json3 格式，有時間戳）。抓影片本身需要安裝 deno</td></tr>
+<tr><td>IBM Video 重播</td><td><span class="tag ok">今天驗證成功</span></td><td>見下方</td></tr>
+<tr><td>X 貼文</td><td><span class="tag warn">Phase 0 不收</span></td><td>X 的使用條款禁止爬取，官方 API 要付費</td></tr>
+</table>
+
+<h3>今天的 IBM Video 實測（CES 2025 Financial Analyst Q&amp;A）</h3>
+<ul>
+<li><b>yt-dlp 失敗</b>：讀得到格式清單，下載時卻回報「找不到格式」或卡在 0 byte。</li>
+<li><b>原因</b>：播放清單網址帶有時效 token，裡面每一段的網址都用 <code>__host__</code> 佔位，由播放器換成實際的 CDN 主機。直接用 ffmpeg 讀取會被拒（403）。</li>
+<li><b>可行的做法</b>：用無頭瀏覽器打開官方嵌入播放器並按播放；在同一個工作階段取得音訊播放清單，再把 <code>__host__</code> 換成播放器實際使用的主機，逐段下載。片段網址本身不帶 token。</li>
+<li><b>結果</b>：918 段全部下載成功，得到 1:31:39 的 AAC 音訊（55.6 MB），依序下載花了約 8 分鐘。</li>
+<li><b>找到原話了，在 1:03:57。</b>先用 Whisper small 轉錄整段（1,146 段），用「quantum」找到位置，再用 medium 模型只重轉前後 75 秒（約 30 秒跑完）：
+<blockquote>“And so if you kind of said 15 years for very useful quantum computers, that would probably be on the early side. If you said 30 is probably on the late side, but if you picked 20, I think a whole bunch of us would believe it.”</blockquote>
+這句話可以從 T3（媒體轉述）升級成 <b>T1</b>（原始錄影）。</li>
+<li><b>前後文有媒體沒報的部分</b>：
+<ul>
+<li>前面一句：以量子位元數來說，「five orders of magnitude or six orders of magnitude away」。</li>
+<li>後面一句：「what we're interested in is we want to help the industry get there as fast as possible」。</li>
+</ul></li>
+<li><b>媒體的引言其實不是逐字</b>：媒體版本是「…quantum computers would probably be…」，原話是「…quantum computers, that would probably be…」，少了「that」。所以就算是逐字報導，也只能算 T3。</li>
+<li><b>small 和 medium 的差別（影響 D5）</b>：
+<ul>
+<li>small 把同一句轉成「a very useful quantum computer, computers」，跟原話對不上；medium 完全一致。</li>
+<li>small 把提問分析師的名字轉成「Mark Lepatsis, Evercore SI」，應該是 Evercore ISI 的分析師（姓名待確認）。人名、機構名需要別名表和人工確認。</li>
+<li>可行的流程是：先用小模型快速找位置，再用大模型重轉引言那一段。</li>
+</ul></li>
+</ul>
+
+<h3>本機環境</h3>
+<ul>
+<li>Apple Silicon（arm64）、32 GB 記憶體。</li>
+<li>已安裝 openai-whisper 和 PyTorch 2.7；本機已有 small、medium 兩個模型。</li>
+<li>沒有安裝 WhisperX、faster-whisper 和 pyannote。</li>
+</ul>
+
+<h2 id="decide">3. 關鍵決策點</h2>
+
+<h3>D1：後端程式碼放在哪裡</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A（建議）</b></td><td>同一個 <code>ECHO</code> repo，新增 <code>src/echo/</code></td><td>repo 同時有文件、prototype 和程式碼</td><td>低</td></tr>
+<tr><td>B</td><td>另開一個 repo 放後端</td><td>文件和程式碼要分兩處更新，連結容易斷</td><td>文件和實作脫節</td></tr>
+</table>
+<p><b>建議 A</b>：作品集只要一個連結就能看到全部；文件裡提到的設計也能直接對到程式碼。</p>
+
+<h3>D2：Phase 0 要不要先上 PostgreSQL</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A（建議）</b></td><td>L0 只用檔案系統，加一份只能新增、不能修改的 <code>manifest.jsonl</code>。別名表、任期表和活動清單用 YAML 檔，進 git</td><td>Phase 1 要寫一支程式，把這些資料匯入資料庫</td><td>低。JSONL 格式簡單，匯入不難</td></tr>
+<tr><td>B</td><td>現在就用 Docker 架 PostgreSQL，manifest 直接存進資料庫</td><td>Phase 0 就得先設計 schema</td><td>schema 太早定型，Phase 1 會一直改</td></tr>
+</table>
+<p><b>建議 A</b>：Phase 0 只負責「抓到、存好、能驗證」。人工維護的表放在 YAML，每次修改都能在 git 上 review。</p>
+
+<h3>D3：原始檔要不要進 git</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A（建議）</b></td><td>manifest、活動清單、別名表、任期表進 git；<b>原始音訊、影片和 PDF 不進</b>，放在本機 <code>data/</code>，加進 .gitignore</td><td>別人要重現，得自己重新抓一次</td><td>低</td></tr>
+<tr><td>B</td><td>原始檔也進 git（用 Git LFS）</td><td>repo 變得很大</td><td><b>高</b>：公開 repo 等於重新散布有版權的錄音和文件</td></tr>
+<tr><td>C</td><td>原始檔放私有的 S3 相容儲存（例如 Cloudflare R2）</td><td>要開帳號和設定金鑰</td><td>低，但 Phase 0 還用不到</td></tr>
+</table>
+<p><b>建議 A</b>，部署時再改成 C。manifest 裡只有公開網址和 hash，公開沒有問題。</p>
+
+<h3>D4：IBM Video 的抓法</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A（建議）</b></td><td>今天驗證過的做法：用無頭瀏覽器播放官方嵌入播放器，再沿用同一個工作階段下載音訊</td><td>相依播放器的內部行為（<code>__host__</code> 替換、播放按鈕位置）</td><td>中。IBM 改了播放器，轉接器就會失效。使用條款還沒查</td></tr>
+<tr><td>B</td><td>不存音訊，只記錄重播網址和時間點</td><td>沒有音訊就不能轉錄，也就找不到時間點</td><td>CES 那句話永遠停在 T3</td></tr>
+<tr><td>C</td><td>人工在瀏覽器裡下載</td><td>每場都要手動</td><td>不能重跑，違反「每層可重跑」的原則</td></tr>
+</table>
+<p><b>建議 A，但加三個限制：</b></p>
+<ul>
+<li>音訊只存在本機，只用來轉錄，不再散布。</li>
+<li>產品畫面只顯示引言，播放一律連回官方重播。</li>
+<li>動工前先讀過 IBM Video 的使用條款。如果條款明確禁止，就改成 B，並且在文件裡註明。</li>
+</ul>
+<p>這個做法沒有繞過登入或機器人驗證：沒有 CAPTCHA，也不用帳號。</p>
+
+<h3>D5：轉錄引擎</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td>A</td><td>openai-whisper（已安裝）</td><td>比較慢，<b>不會分辨發言者</b></td><td>多人問答會分不出誰說的</td></tr>
+<tr><td>B</td><td>WhisperX（詞級對齊 + pyannote 分辨發言者），技術選型報告的選擇</td><td>pyannote 需要 Hugging Face 帳號和 token，也要同意模型的使用條款，<b>這一步要你自己做</b></td><td>安裝的套件比較多</td></tr>
+<tr><td>C</td><td>mlx-whisper（Apple Silicon 上比較快）</td><td>一樣不會分辨發言者</td><td>同 A</td></tr>
+</table>
+<p><b>建議</b>：PoC 把 A 和 B 都跑在同樣的 10 句話上，用 KR5 的標準比較，再決定。今天已經看到：small 模型不夠準，引言至少要用 medium 等級的模型重轉。</p>
+<ul>
+<li>如果你暫時不想建立 Hugging Face token，就先跑 A；分辨發言者延後到 Phase 1，記為技術債。</li>
+<li>分析師問答會是多人對話，最後還是需要分辨發言者。</li>
+</ul>
+
+<h3>D6：Phase 0 要驗證哪幾個假設</h3>
+<p>改成只做英文之後，技術選型報告第 6 節剩下 5 個假設，但 03 文件的 KR4 還寫「6 個」。這 5 個裡面只有 2 個屬於資料層：</p>
+<table>
+<tr><th>假設</th><th>建議放在</th></tr>
+<tr><td>IBM Video 重播抓得下來</td><td>Phase 0（今天已驗證）</td></tr>
+<tr><td>轉錄時間戳誤差 ≤ 1 秒</td><td>Phase 0（就是 KR5）</td></tr>
+<tr><td>混合檢索比只用全文好</td><td>Phase 1（需要先有索引和評測集）</td></tr>
+<tr><td>LLM 能準確回傳原文的字元位置</td><td>Phase 1（需要先有逐字稿）</td></tr>
+<tr><td>PostgreSQL 佇列撐得住</td><td>Phase 1（Phase 0 還沒用資料庫）</td></tr>
+</table>
+<p><b>建議</b>：KR4 改成「資料層的 2 個假設有結論」，另外 3 個移到 Phase 1，同時更新 03 文件。</p>
+
+<h3>D7：活動清單的範圍</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th></tr>
+<tr><td><b>A（建議）</b></td><td>2024-01 到 2026-12，只收<b>黃仁勳本人有發言</b>的活動：法說會、主題演講、分析師問答、Quantum Day 這類座談</td><td>要逐場確認他有沒有發言</td></tr>
+<tr><td>B</td><td>投資人網站列出的所有活動</td><td>很多券商研討會是 CFO 出席，抓了也用不到</td></tr>
+</table>
+<p><b>建議 A</b>：用投資人網站的活動頁產生候選清單，人工確認發言者後寫進 <code>registry/events.yaml</code>。這份確認本身就是發言者歸屬的第一道關卡。</p>
+
+<h3>D8：EDGAR 的聯絡信箱（要你決定）</h3>
+<p>SEC 要求 User-Agent 附上聯絡信箱。程式會從環境變數讀取，不寫進 repo。你需要決定用哪個信箱；建議開一個專案專用的別名信箱。</p>
+
+<h2 id="files">4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增／修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>pyproject.toml</code></td><td>新增</td><td>Python 3.12 專案設定。相依套件：httpx、playwright、pydantic、typer、pyyaml、yt-dlp、pytest</td><td>45</td></tr>
+<tr><td><code>.gitignore</code></td><td>修改</td><td>排除 <code>data/</code>、<code>.env</code>、虛擬環境</td><td>+6</td></tr>
+<tr><td><code>.env.example</code></td><td>新增</td><td>環境變數範本：<code>EDGAR_CONTACT</code>、<code>ECHO_DATA_DIR</code></td><td>5</td></tr>
+<tr><td><code>src/echo/models.py</code></td><td>新增</td><td>Event、SourceRef、RawObject、Alias、Tenure 的 pydantic 模型</td><td>110</td></tr>
+<tr><td><code>src/echo/l0/store.py</code></td><td>新增</td><td>用 sha256 命名的原始檔儲存：存入、取得路徑、重算驗證</td><td>80</td></tr>
+<tr><td><code>src/echo/l0/manifest.py</code></td><td>新增</td><td>只能新增的 JSONL manifest：寫入、讀取、去重</td><td>70</td></tr>
+<tr><td><code>src/echo/adapters/base.py</code></td><td>新增</td><td>轉接器的共同介面（Protocol）</td><td>35</td></tr>
+<tr><td><code>src/echo/adapters/nvidia_ir.py</code></td><td>新增</td><td>投資人網站活動頁 → 活動候選清單</td><td>120</td></tr>
+<tr><td><code>src/echo/adapters/youtube.py</code></td><td>新增</td><td>yt-dlp：影片資訊、自動字幕（json3）、音訊</td><td>110</td></tr>
+<tr><td><code>src/echo/adapters/ibm_video.py</code></td><td>新增</td><td>播放器工作階段 + <code>__host__</code> 替換 → 音訊</td><td>120</td></tr>
+<tr><td><code>src/echo/adapters/pdf.py</code></td><td>新增</td><td>下載逐字稿 PDF（Phase 0 只下載，不解析）</td><td>50</td></tr>
+<tr><td><code>src/echo/adapters/edgar.py</code></td><td>新增</td><td>8-K 清單和文件；限速、User-Agent</td><td>120</td></tr>
+<tr><td><code>src/echo/registry.py</code></td><td>新增</td><td>讀取並驗證 YAML（活動、別名、任期）</td><td>60</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>新增</td><td><code>echo inventory</code>、<code>echo fetch</code>、<code>echo verify</code></td><td>100</td></tr>
+<tr><td><code>registry/events.yaml</code></td><td>新增</td><td>人工確認過的活動清單（≥ 40 場）</td><td>資料約 300</td></tr>
+<tr><td><code>registry/aliases.yaml</code></td><td>新增</td><td>別名表</td><td>資料約 20</td></tr>
+<tr><td><code>registry/tenures.yaml</code></td><td>新增</td><td>任期表（附 8-K 出處網址）</td><td>資料約 20</td></tr>
+<tr><td><code>data/manifest.jsonl</code></td><td>新增（進 git）</td><td>每個原始檔一行</td><td>自動產生</td></tr>
+<tr><td><code>poc/transcribe_compare.py</code></td><td>新增</td><td>轉錄引擎對照 Quantum Day 字幕 10 句，輸出 KR5 的結果</td><td>120</td></tr>
+<tr><td><code>poc/RESULTS.md</code></td><td>新增</td><td>資料層 2 個假設的驗證結果</td><td>文件</td></tr>
+<tr><td><code>tests/</code>（4 個檔案 + fixtures）</td><td>新增</td><td>見第 6 節</td><td>300</td></tr>
+<tr><td><code>DEBT.md</code></td><td>新增</td><td>技術債清單（見第 8 節）</td><td>文件</td></tr>
+</table>
+<p class="small">程式碼合計約 1,400 行，其中測試約 300 行。<code>data/</code> 底下只有 <code>manifest.jsonl</code> 進 git，原始檔不進。</p>
+
+<h2 id="iface">5. 介面草稿</h2>
+<pre>class SourceKind(StrEnum):
+    AUDIO = "audio"; VIDEO = "video"; CAPTIONS = "captions"; PDF = "pdf"; FILING = "filing"; HTML = "html"
+
+class SourceRef(BaseModel):
+    adapter: Literal["youtube", "ibm_video", "pdf", "edgar", "html"]
+    url: HttpUrl
+    tier: Literal["T1", "T2", "T3", "T4"]
+
+class Event(BaseModel):                       # registry/events.yaml 的一筆
+    id: str                                   # "2025-01-07-ces-analyst-qa"
+    title: str
+    date: date
+    kind: Literal["earnings_call", "keynote", "analyst_qa", "panel", "filing"]
+    speakers: list[str]                       # 人工確認有發言的 speaker id
+    sources: list[SourceRef]
+
+class RawObject(BaseModel):                   # manifest.jsonl 的一行
+    sha256: str
+    event_id: str
+    adapter: str
+    adapter_version: str
+    kind: SourceKind
+    source_url: HttpUrl
+    fetched_at: datetime
+    size_bytes: int
+    media_type: str
+    duration_s: float | None = None
+
+class Alias(BaseModel):
+    speaker_id: str                           # "jensen-huang"
+    name: str                                 # "Jen-Hsun Huang"
+    seen_in: HttpUrl                          # 第一次看到這個寫法的出處
+
+class Tenure(BaseModel):
+    speaker_id: str
+    org: str
+    role: str
+    start: date
+    end: date | None
+    source_url: HttpUrl                       # 8-K 的網址
+
+class RawStore:
+    def put_file(self, path: Path, media_type: str) -> tuple[str, int]: ...   # 回傳 (sha256, bytes)
+    def path_for(self, sha256: str) -> Path: ...
+    def verify(self, sha256: str) -> bool: ...                                # 重算 hash
+
+class Adapter(Protocol):
+    name: str
+    version: str
+    def fetch(self, event: Event, ref: SourceRef, store: RawStore) -> list[RawObject]: ...</pre>
+<p>指令：</p>
+<pre>echo inventory nvidia-ir --from 2024-01 --to 2026-12   # 產生候選清單，人工確認後寫進 events.yaml
+echo fetch --event 2025-01-07-ces-analyst-qa            # 抓這場活動的所有來源，寫進 L0 和 manifest
+echo verify                                              # 重算所有原始檔的 sha256，和 manifest 比對</pre>
+
+<h2 id="test">6. 測試策略</h2>
+<table>
+<tr><th>測什麼</th><th>怎麼測</th><th>fixture 從哪來</th></tr>
+<tr><td>原始檔儲存、manifest</td><td>單元測試：重複存入要去重、檔案被改過要驗得出來、manifest 只能新增</td><td>pytest 的暫存資料夾</td></tr>
+<tr><td>各轉接器的解析</td><td>離線測試：拿存下來的真實回應去解析</td><td>從今天的探測結果存一小份：EDGAR JSON、活動頁 HTML 片段、yt-dlp 影片資訊 JSON、含 <code>__host__</code> 的 m3u8 片段（只是中繼資料，沒有版權內容）</td></tr>
+<tr><td>YAML 表</td><td>格式驗證：別名不重複、任期不重疊、每筆任期都有出處</td><td>registry/ 本身</td></tr>
+<tr><td>真的連網抓取</td><td>標成 <code>live</code>，手動執行，不進 CI</td><td>真實網站</td></tr>
+</table>
+<p><b>不測的部分：</b></p>
+<ul>
+<li>無頭瀏覽器實際播放的過程不進 CI：需要瀏覽器，結果也不穩定。改成 <code>live</code> 測試，定期手動跑。</li>
+<li>轉錄 PoC 不寫單元測試。它的產出是 <code>poc/RESULTS.md</code> 裡的數字，本身就是驗證結果。</li>
+</ul>
+
+<h2 id="accept">7. 驗收對照</h2>
+<table>
+<tr><th>KR</th><th>這次做完會不會滿足</th><th>備註</th></tr>
+<tr><td>KR1 ≥ 40 場活動進 L0</td><td><span class="tag ok">會</span></td><td>前提是 D7 選 A，而且確認後的活動數 ≥ 40。不夠的話回報實際數字</td></tr>
+<tr><td>KR2 原始檔可驗證</td><td><span class="tag ok">會</span></td><td><code>echo verify</code> 全部通過</td></tr>
+<tr><td>KR3 別名表、任期表</td><td><span class="tag ok">會</span></td><td>任期表需要先決定 D8 的信箱</td></tr>
+<tr><td>KR4 假設有結論</td><td><span class="tag warn">部分</span></td><td>照 D6 的建議，只做資料層 2 個，另外 3 個移到 Phase 1</td></tr>
+<tr><td>KR5 時間戳誤差 ≤ 1 秒</td><td><span class="tag warn">取決於 PoC</span></td><td>沒過就改用強制對齊再測；結果寫進 RESULTS.md。<b>2026-12-04 更新：</b>實測 9/10 沒過；決定改用 B，從引言前 1 秒開始播，10/10 通過，強制對齊記在 DEBT.md D-007</td></tr>
+</table>
+
+<h3>實際結果（2026-12-04）</h3>
+<table>
+<tr><th>KR</th><th>結果</th><th>說明</th></tr>
+<tr><td>KR1 ≥ 40 場活動進 L0</td><td><span class="tag ok">達成</span></td><td>40/40。38 場有黃仁勳發言（13 場主題演講、7 場分析師問答、7 場法說會中的 6 場、6 場合作夥伴活動、5 場座談），另外 2 份是 8-K。沒收錄的候選和原因見 registry/candidates/README.md</td></tr>
+<tr><td>KR2 原始檔可驗證</td><td><span class="tag ok">達成</span></td><td>73 個原始檔，<code>echoctl verify</code>：0 個遺失、0 個雜湊不符</td></tr>
+<tr><td>KR3 別名表、任期表</td><td><span class="tag ok">達成</span></td><td>9 個別名（黃仁勳有 Jensen Huang、Jen Hsun Huang、Jen-Hsun Huang 三種寫法）、4 段任期。對照 8-K 原文後修正：Kress 暫代 CEO 期間仍兼任財務長</td></tr>
+<tr><td>KR4 資料層 2 個假設</td><td><span class="tag ok">達成</span></td><td>IBM Video：抓得下來，但要用瀏覽器 session 的方法，不是 ffmpeg。時間戳：見 KR5</td></tr>
+<tr><td>KR5 跳得到引言</td><td><span class="tag ok">達成（改定義後）</span></td><td>原定義「誤差 ≤ 1 秒」9/10；改用「從引言前 1 秒開始播」後 10/10</td></tr>
+<tr><td>待決定</td><td><span class="tag warn">IBM 播放器起點偏移</span></td><td>官方播放器會跳過錄音開頭一段（GTC 2025 約 41.5 分鐘、GTC 2024 約 18.8 分鐘），所以檔案時間 ≠ 重播時間。CES 2025、2026 沒有偏移。要決定怎麼記錄這個偏移，見 poc/RESULTS.md 第 4 節</td></tr>
+</table>
+<p>和報告不同的地方：CLI 改名 <code>echoctl</code>（<code>echo</code> 和 shell 內建指令撞名）；YouTube 影音下載改用 Node 當 JavaScript runtime（不用另外裝 deno）；KR4、KR5 的定義有改，見 03 文件。</p>
+
+<h2 id="debt">8. 風險與技術債</h2>
+<table>
+<tr><th>債</th><th>為什麼現在欠</th><th>什麼時候還</th></tr>
+<tr><td>IBM Video 轉接器相依播放器的內部行為</td><td>沒有官方下載 API</td><td><code>live</code> 測試失敗時</td></tr>
+<tr><td>IBM Video 片段是一段一段依序下載（約 8 分鐘一場）</td><td>Phase 0 量少，簡單優先</td><td>要抓的 IBM 重播超過 20 場時，改成並行下載並限速</td></tr>
+<tr><td>manifest 用 JSONL，不是資料庫</td><td>D2 的選擇</td><td>Phase 1 匯入 PostgreSQL</td></tr>
+<tr><td>活動清單靠人工確認</td><td>只有一位人物，人工最準</td><td>Phase 4 加入第二位人物時</td></tr>
+<tr><td>如果 D5 先選 A，就沒有分辨發言者</td><td>需要你的 Hugging Face token</td><td>Phase 1 開始切分言論之前</td></tr>
+<tr><td>X 貼文沒收</td><td>使用條款和費用</td><td>決定申請官方 API 之後</td></tr>
+</table>
+<p class="small">approve 之後，把這張表同步寫進 <code>DEBT.md</code>。</p>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+#EXTM3U
+#EXT-X-VERSION:7
+#EXT-X-TARGETDURATION:6
+#EXT-X-MAP:URI="https://__host__/ums/134164455/rfc/8/init.m4a"
+#EXTINF:6.000,
+https://__host__/ums/134164455/rfc/8/chunk_1.m4a
+#EXTINF:6.000,
+https://__host__/ums/134164455/rfc/8/chunk_2.m4a
+#EXT-X-ENDLIST

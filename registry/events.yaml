@@ -1,0 +1,357 @@
+# Phase 0 活動登記表：2024 到 2026 年、列出的發言者確實有發言的公開活動。
+#
+# `speakers` 只列確認有發言的人，不是台上所有人。確認方式：
+#   - 官方影片：NVIDIA 自己頻道上的標題或說明寫了發言者
+#   - 逐字稿：官方逐字稿 PDF 裡有這個人的發言標記（抓取後已逐份確認）
+#   - 投資人網站：investor.nvidia.com 列為分析師問答（Financial Analyst Q&A），由黃仁勳主持
+#   - 申報文件：公司文件的發言者是 "nvidia"，和個人分開
+# `date` 是活動日期，以 NVIDIA 投資人網站或影片說明為準；兩者都沒寫時用 YouTube 上傳日期，note 會註明。
+# 沒收錄的候選和原因列在 registry/candidates/README.md。
+# title 和 note 是資料，依產品範圍用英文。
+
+# ---------- 2024 ----------
+- id: 2024-03-18-gtc-2024-keynote
+  title: GTC 2024 Keynote
+  date: 2024-03-18
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=Y2F8yisiS6E", tier: T1}
+  note: date from IR events page
+
+- id: 2024-03-19-gtc-2024-analyst-qa
+  title: GTC Financial Analyst Q&A (March 2024)
+  date: 2024-03-19
+  kind: analyst_qa
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: ibm_video, url: "https://video.ibm.com/recorded/133431763", tier: T1}
+  note: replay found on NVIDIA's IBM Video channel; IR row has no webcast link
+
+- id: 2024-04-08-gtc-2024-transforming-ai-panel
+  title: "Transforming AI: GTC 2024 panel hosted by Jensen Huang"
+  date: 2024-04-08
+  kind: panel
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=hC_qASRcBhU", tier: T1}
+  note: date is the upload date (NVIDIA Developer channel); the panel took place at GTC 2024 in March
+
+- id: 2024-06-02-computex-2024-keynote
+  title: COMPUTEX 2024 Keynote
+  date: 2024-06-02
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=pKXDVsWZmUU", tier: T1}
+
+- id: 2024-06-25-servicenow-knowledge24
+  title: ServiceNow Knowledge24 Keynote appearance
+  date: 2024-06-25
+  kind: conference
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=t0r-6x3z3Ac", tier: T1}
+  note: date is the upload date
+
+- id: 2024-07-25-hpe-discover-2024
+  title: HPE Discover 2024 Keynote appearance
+  date: 2024-07-25
+  kind: conference
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=YcX3ldnBcpU", tier: T1}
+  note: date is the upload date
+
+- id: 2024-07-30-siggraph-2024-zuckerberg
+  title: AI and The Next Computing Platforms, with Mark Zuckerberg (SIGGRAPH 2024)
+  date: 2024-07-30
+  kind: panel
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=w-cmMcMZoZ4", tier: T1}
+  note: date is the upload date
+
+- id: 2024-07-31-sap-sapphire-2024
+  title: SAP Sapphire Keynote appearance
+  date: 2024-07-31
+  kind: conference
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=sQwNp2M1c84", tier: T1}
+  note: date is the upload date
+
+- id: 2024-10-31-ai-summit-india
+  title: Special Address at NVIDIA AI Summit India
+  date: 2024-10-31
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=GlKBbsVX37c", tier: T1}
+  note: date is the upload date
+
+- id: 2024-11-04-lenovo-tech-world-2024
+  title: Lenovo Tech World 2024 appearance
+  date: 2024-11-04
+  kind: conference
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=5U1BPuUedrY", tier: T1}
+  note: date is the upload date
+
+- id: 2024-11-14-ai-summit-japan
+  title: Special Address at NVIDIA AI Summit Japan
+  date: 2024-11-14
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=x8O6ChAWBxs", tier: T1}
+  note: date is the upload date
+
+# ---------- 2025 ----------
+- id: 2025-01-07-ces-2025-keynote
+  title: CES 2025 Keynote
+  date: 2025-01-07
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=k82RwXqZHY8", tier: T1}
+  note: date is the upload date (UTC); the keynote was the evening of January 6 in Las Vegas
+
+- id: 2025-01-07-ces-2025-analyst-qa
+  title: CES Financial Analyst Q&A (January 2025)
+  date: 2025-01-07
+  kind: analyst_qa
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: ibm_video, url: "https://video.ibm.com/recorded/134164455", tier: T1}
+  note: source of the quantum "15 to 30 years" remark at 1:03:57 (see poc/RESULTS.md)
+
+- id: 2025-03-18-gtc-2025-keynote
+  title: GTC 2025 Keynote
+  date: 2025-03-18
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=_waPvOwL9Z8", tier: T1}
+
+- id: 2025-03-19-gtc-2025-analyst-qa
+  title: GTC Financial Analyst Q&A (March 2025)
+  date: 2025-03-19
+  kind: analyst_qa
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: ibm_video, url: "https://video.ibm.com/recorded/134280737", tier: T1}
+  note: replay found on NVIDIA's IBM Video channel; IR row has no webcast link
+
+- id: 2025-03-20-gtc-2025-quantum-day
+  title: "Quantum Day: Where We Are and Where We're Headed (GTC 2025)"
+  date: 2025-03-20
+  kind: panel
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=9XB-LsfpvCU", tier: T1, audio: true, note: audio for the timestamp PoC}
+  note: uploaded 2025-04-09 on the NVIDIA Developer channel
+
+- id: 2025-05-15-servicenow-knowledge25
+  title: ServiceNow Knowledge25 Keynote, with Bill McDermott
+  date: 2025-05-15
+  kind: conference
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=Iy0KaTmoz14", tier: T1}
+  note: date is the upload date
+
+- id: 2025-05-19-computex-2025-keynote
+  title: COMPUTEX 2025 Keynote
+  date: 2025-05-19
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=TLzna9__DnI", tier: T1}
+  note: date in Taipei time per the video description (IR lists May 18 Pacific time)
+
+- id: 2025-05-28-q1-fy26-earnings-call
+  title: Q1 FY2026 Earnings Call
+  date: 2025-05-28
+  kind: earnings_call
+  speakers: [jensen-huang, colette-kress]
+  sources:
+    - {adapter: pdf, url: "https://s201.q4cdn.com/141608511/files/doc_financials/2026/q1/NVDA-Q1-2026-Earnings-Call-28-May-2025-5_00-PM-ET.pdf", tier: T2}
+
+- id: 2025-06-11-gtc-paris-2025-keynote
+  title: GTC Paris Keynote at VivaTech 2025
+  date: 2025-06-11
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=X9cHONwKkn4", tier: T1}
+
+- id: 2025-06-11-gtc-paris-2025-analyst-qa
+  title: GTC Paris Financial Analyst Q&A (June 2025)
+  date: 2025-06-11
+  kind: analyst_qa
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: ibm_video, url: "https://video.ibm.com/recorded/134396778", tier: T1}
+
+- id: 2025-08-27-q2-fy26-earnings-call
+  title: Q2 FY2026 Earnings Call
+  date: 2025-08-27
+  kind: earnings_call
+  speakers: [jensen-huang, colette-kress]
+  sources:
+    - {adapter: pdf, url: "https://s201.q4cdn.com/141608511/files/doc_financials/2026/q2/NVDA-Q2-2026-Earnings-Call-27-August-2025-5_00-PM-ET.pdf", tier: T2}
+
+- id: 2025-10-28-gtc-dc-2025-keynote
+  title: GTC Washington, D.C. 2025 Keynote
+  date: 2025-10-28
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=lQHK61IDFH4", tier: T1}
+
+- id: 2025-11-19-q3-fy26-earnings-call
+  title: Q3 FY2026 Earnings Call
+  date: 2025-11-19
+  kind: earnings_call
+  speakers: [jensen-huang, colette-kress]
+  sources:
+    - {adapter: pdf, url: "https://s201.q4cdn.com/141608511/files/doc_financials/2026/q3/NVDA-Q3-2026-Earnings-Call-19-November-2025-5_00-PM-ET.pdf", tier: T2}
+
+# ---------- 2026 ----------
+- id: 2026-01-05-ces-2026-keynote
+  title: NVIDIA Live at CES 2026
+  date: 2026-01-05
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=0NBILspM4c4", tier: T1}
+
+- id: 2026-01-05-ces-2026-analyst-qa
+  title: CES Financial Analyst Q&A (January 2026)
+  date: 2026-01-05
+  kind: analyst_qa
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: ibm_video, url: "https://video.ibm.com/recorded/134654723", tier: T1}
+
+- id: 2026-02-02-lilly-drug-discovery
+  title: "NVIDIA & Lilly: The AI Revolution in Drug Discovery, with David Ricks"
+  date: 2026-02-02
+  kind: panel
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=zbiEYMapsvw", tier: T1}
+  note: date is the upload date
+
+- id: 2026-02-05-dassault-3dexperience-world
+  title: CEO Fireside Chat with Pascal Daloz at 3DEXPERIENCE World 2026
+  date: 2026-02-05
+  kind: conference
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=3e6dR82pmdU", tier: T1}
+  note: date is the upload date
+
+- id: 2026-02-25-q4-fy26-earnings-call
+  title: Q4 FY2026 Earnings Call
+  date: 2026-02-25
+  kind: earnings_call
+  speakers: [jensen-huang, colette-kress]
+  sources:
+    - {adapter: pdf, url: "https://s201.q4cdn.com/141608511/files/doc_financials/2026/q4/NVDA-Q4-2026-Earnings-Call-25-February-2026-5_00-PM-ET.pdf", tier: T2}
+
+- id: 2026-03-16-gtc-2026-keynote
+  title: GTC 2026 Keynote
+  date: 2026-03-16
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=jw_o0xr8MWU", tier: T1}
+
+- id: 2026-03-17-gtc-2026-analyst-qa
+  title: GTC Financial Analyst Q&A (March 2026)
+  date: 2026-03-17
+  kind: analyst_qa
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: ibm_video, url: "https://video.ibm.com/recorded/134740555", tier: T1}
+
+- id: 2026-05-20-q1-fy27-earnings-call
+  title: Q1 FY2027 Earnings Call
+  date: 2026-05-20
+  kind: earnings_call
+  speakers: [jensen-huang, colette-kress]
+  sources:
+    - {adapter: pdf, url: "https://s201.q4cdn.com/141608511/files/doc_financials/2027/q1/NVDA-Q1-2027-Earnings-Call-20-May-2026-5_00-PM-ET.pdf", tier: T2}
+
+- id: 2026-05-31-gtc-taipei-2026-keynote
+  title: GTC Taipei 2026 Keynote
+  date: 2026-05-31
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=wSp6AiNIrsY", tier: T1}
+  note: date from IR (Pacific time); uploaded 2026-06-01
+
+- id: 2026-06-01-gtc-taipei-2026-analyst-qa
+  title: GTC Taipei Financial Analyst Q&A (June 2026)
+  date: 2026-06-01
+  kind: analyst_qa
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: ibm_video, url: "https://video.ibm.com/recorded/134842643", tier: T1}
+
+- id: 2026-06-03-microsoft-build-nadella
+  title: Conversation with Satya Nadella at Microsoft Build 2026
+  date: 2026-06-03
+  kind: panel
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=HyicRmHu17w", tier: T1}
+  note: date is the upload date
+
+- id: 2026-08-26-q2-fy27-earnings-call
+  title: Q2 FY2027 Earnings Call
+  date: 2026-08-26
+  kind: earnings_call
+  speakers: [jensen-huang, colette-kress]
+  sources:
+    - {adapter: pdf, url: "https://s201.q4cdn.com/141608511/files/content_files/TRANSCRIPT_-NVIDIA-Corp-NVDA-US-Q2-2027-Earnings-Call-26-August-2026-5_00-PM-ET.pdf", tier: T2}
+
+- id: 2026-10-21-gtc-berlin-2026-keynote
+  title: GTC Berlin 2026 Keynote
+  date: 2026-10-21
+  kind: keynote
+  speakers: [jensen-huang]
+  sources:
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=v-NGxyPjcrE", tier: T1}
+  note: date from IR; uploaded 2026-10-23
+
+- id: 2026-11-11-8k-ceo-resignation
+  title: "8-K Item 5.02: CEO resignation; Colette Kress named interim CEO"
+  date: 2026-11-11
+  kind: filing
+  speakers: [nvidia]
+  sources:
+    - {adapter: edgar, url: "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm", tier: T1}
+  note: filed 2026-11-12. Recorded for tenure dates only; the matter itself is out of MVP scope
+
+- id: 2026-11-17-q3-fy27-earnings-call
+  title: Q3 FY2027 Earnings Call
+  date: 2026-11-17
+  kind: earnings_call
+  speakers: [colette-kress]
+  sources:
+    - {adapter: pdf, url: "https://s201.q4cdn.com/141608511/files/content_files/NVDA-3Q27-Earnings-Transcript.pdf", tier: T2}
+  note: "company participants per the transcript: Colette Kress (interim CEO, still CFO) and Harvey C. Jones (Board Chair, not in the alias table). Jensen Huang did not take part"
+
+- id: 2026-11-22-8k-ceo-reinstatement
+  title: "8-K Item 5.02: CEO reinstated; Colette Kress's interim CEO role ends"
+  date: 2026-11-22
+  kind: filing
+  speakers: [nvidia]
+  sources:
+    - {adapter: edgar, url: "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm", tier: T1}
+  note: filed 2026-11-23. Recorded for tenure dates only

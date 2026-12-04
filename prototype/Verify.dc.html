@@ -100,14 +100,14 @@ class Component extends DCLogic {
     const pill = 'align-self: flex-start; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 16px; ';
     const claims = [
       { claim: 'Jensen Huang said quantum computers are 15 to 30 years away', verdict: 'Quote exists · headline oversimplified', verdictStyle: pill + 'background: #FBE6D8; color: #5E2306',
-        verdictNote: 'Based on verbatim media quotes for now; upgraded to T1 once matched against the official recording.',
+        verdictNote: 'Matched against the official recording at 1:03:57. The words are a machine transcript (Whisper medium), not yet human-reviewed.',
         chain: [
           { tier: 'T3', kind: 'News headline', source: 'Syndicated news reports', date: '2025-01-08', body: 'Headlines framed it as “Huang says quantum computers are 15 to 30 years away”, turning the two ends of a range into the conclusion.', status: 'Retelling · cannot be shown as a quote' },
-          { tier: 'T3', kind: 'Verbatim media quote', source: 'The Register', date: '2025-01-08', body: '“15 years for very useful quantum computers would probably be on the early side… 30 is probably on the late side… if you picked 20, I think a whole bunch of us would believe it.”', status: 'Consistent across outlets · not yet matched to the recording' },
-          { tier: 'T1', kind: 'Original recording', source: 'Official replay on NVIDIA’s investor site · CES Financial Analyst Q&A', date: '2025-01-07', body: 'The full 1:31:39 Q&A. Once the timestamp is found, the quote links straight to the recording.', status: 'Found · being transcribed' }
+          { tier: 'T3', kind: 'Verbatim media quote', source: 'The Register', date: '2025-01-08', body: '“15 years for very useful quantum computers would probably be on the early side… 30 is probably on the late side… if you picked 20, I think a whole bunch of us would believe it.”', status: 'Matches the recording except one word: the recording says “computers, that would”' },
+          { tier: 'T1', kind: 'Original recording · 1:03:57', source: 'Official replay on NVIDIA’s investor site · CES Financial Analyst Q&A', date: '2025-01-07', body: '“And so if you kind of said 15 years for very useful quantum computers, that would probably be on the early side. If you said 30 is probably on the late side, but if you picked 20, I think a whole bunch of us would believe it.”', status: '✓ Found in the recording · jumps to 1:03:57' }
         ],
         checks: [
-          { icon: '…', mark: wait, q: 'Does the quote actually exist?', a: 'Verbatim quotes match across outlets; the official recording has been found and is being transcribed.' },
+          { icon: '✓', mark: ok, q: 'Does the quote actually exist?', a: 'Yes, at 1:03:57 in the official replay. Media quotes drop one word (“that”); the meaning is unchanged.' },
           { icon: '✓', mark: ok, q: 'Did he say it, or is it a retelling?', a: 'He said it himself, answering a question at NVIDIA’s analyst Q&A.' },
           { icon: '!', mark: warn, q: 'Was it clipped or taken out of context?', a: '“15 to 30 years” are the two ends of a range; the number he leaned toward was 20. 72 days later at GTC he said publicly that he had been wrong.' },
           { icon: '✓', mark: ok, q: 'Is the original source reliable?', a: 'Official replay on the company’s investor site: T1.' }

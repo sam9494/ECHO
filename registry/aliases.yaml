@@ -1,0 +1,15 @@
+# 指向同一位發言者的各種名字寫法。每一筆都引用一份出現這個寫法的文件。
+# 只列出在已抓取文件中實際讀到的寫法。
+
+- {speaker_id: jensen-huang, name: Jensen Huang, seen_in: "https://s201.q4cdn.com/141608511/files/doc_financials/2026/q1/NVDA-Q1-2026-Earnings-Call-28-May-2025-5_00-PM-ET.pdf"}
+- {speaker_id: jensen-huang, name: Jen-Hsun Huang, seen_in: "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm"}
+- {speaker_id: jensen-huang, name: Jen Hsun Huang, seen_in: "https://s201.q4cdn.com/141608511/files/doc_financials/2026/q2/NVDA-Q2-2026-Earnings-Call-27-August-2025-5_00-PM-ET.pdf"}
+- {speaker_id: jensen-huang, name: Jensen, seen_in: "https://s201.q4cdn.com/141608511/files/doc_financials/2026/q1/NVDA-Q1-2026-Earnings-Call-28-May-2025-5_00-PM-ET.pdf"}
+
+- {speaker_id: colette-kress, name: Colette M. Kress, seen_in: "https://s201.q4cdn.com/141608511/files/doc_financials/2026/q1/NVDA-Q1-2026-Earnings-Call-28-May-2025-5_00-PM-ET.pdf"}
+- {speaker_id: colette-kress, name: Colette Kress, seen_in: "https://s201.q4cdn.com/141608511/files/content_files/NVDA-3Q27-Earnings-Transcript.pdf"}
+- {speaker_id: colette-kress, name: Colette, seen_in: "https://s201.q4cdn.com/141608511/files/doc_financials/2026/q1/NVDA-Q1-2026-Earnings-Call-28-May-2025-5_00-PM-ET.pdf"}
+
+# 公司本身當發言者：申報文件、新聞稿。永遠不和個人的言論比較。
+- {speaker_id: nvidia, name: NVIDIA, seen_in: "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm"}
+- {speaker_id: nvidia, name: NVIDIA Corporation, seen_in: "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm"}

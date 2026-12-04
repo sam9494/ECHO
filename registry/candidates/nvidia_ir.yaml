@@ -1,0 +1,307 @@
+events:
+- date: '2024-12-03'
+  title: UBS Global Technology and AI Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/UBS-Global-Technology-and-AI-Conference-2024-gkvVBXunWI/default.aspx
+  webcast_url: https://event.webcasts.com/viewer/event.jsp?ei=1695212&tp_key=36f25a3d07
+  webcast_host: webcasts
+- date: '2024-11-20'
+  title: NVIDIA 3rd Quarter FY25 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/NVIDIA-3rd-Quarter-FY25-Financial-Results/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/313193359
+  webcast_host: q4
+- date: '2024-09-11'
+  title: Goldman Sachs Communacopia + Technology Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/Goldman-Sachs-Communacopia--Technology-Conference-24/default.aspx
+  webcast_url: https://event.webcasts.com/starthere.jsp?ei=1682965&tp_key=a487cb7159&tp_special=8
+  webcast_host: webcasts
+- date: '2024-08-28'
+  title: NVIDIA 2nd Quarter FY25 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/NVIDIA-2nd-Quarter-FY25-Financial-Results/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/134543346
+  webcast_host: q4
+- date: '2024-06-26'
+  title: NVIDIA 2024 Annual Meeting of Stockholders
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/2024-Annual-Meeting-of-Stockholders/default.aspx
+  webcast_url: null
+  webcast_host: none
+- date: '2024-06-05'
+  title: BofA Securities 2024 Global Technology Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/-BofA-Securities-2024-Global-Technology-Conference--2024-j1xlooT1wR/default.aspx
+  webcast_url: https://bofa.veracast.com/webcasts/bofa/globaltech2024/id8sBG2l.cfm
+  webcast_host: veracast
+- date: '2024-06-02'
+  title: Computex 2024
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/NVIDIA-Computex-2024-Keynote/default.aspx
+  webcast_url: null
+  webcast_host: none
+- date: '2024-05-22'
+  title: NVIDIA 1st Quarter FY25 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/NVIDIA-1st-Quarter-FY25-Financial-Results--2024-UOmEun3udV/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/107630624
+  webcast_host: q4
+- date: '2024-03-19'
+  title: GTC Financial Analyst Q&A
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/GTC-Financial-Analyst-QA--2024-AHYjXAy2he/default.aspx
+  webcast_url: null
+  webcast_host: none
+- date: '2024-03-18'
+  title: GTC 2024
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/NVIDIA-GTC-2024-Keynote-2024-xqJQDxOTEb/default.aspx
+  webcast_url: null
+  webcast_host: none
+- date: '2024-03-05'
+  title: TD Cowen’s 44th Annual Health Care Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/TD-Cowens-44th-Annual-Health-Care-Conference/default.aspx
+  webcast_url: https://wsw.com/webcast/cowen154/nvda/2008262
+  webcast_host: other
+- date: '2024-03-04'
+  title: Morgan Stanley Technology, Media & Telecom Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/Morgan-Stanley-Technology-Media--Telecom-Conference/default.aspx
+  webcast_url: https://event.webcasts.com/starthere.jsp?ei=1656580&tp_key=2abf936830&tp_special=8
+  webcast_host: webcasts
+- date: '2024-02-21'
+  title: NVIDIA 4th Quarter FY24 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/NVIDIA-Q4-FY24-Earnings-Call-2024--4s8TN5sqa/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/382151216
+  webcast_host: q4
+- date: '2024-01-09'
+  title: JP Morgan CES Virtual Fireside Chat
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/JP-Morgan-CES-Virtual-Fireside-Chat-2024-zDYwERj1nU/default.aspx
+  webcast_url: https://openexc.zoom.us/webinar/register/WN_X1617_JSTeCbCWffPulGHA
+  webcast_host: other
+- date: '2024-01-08'
+  title: J.P. Morgan Healthcare Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2024/JP-Morgan-Healthcare-Conference-2024-KwxXOv7uMk/default.aspx
+  webcast_url: null
+  webcast_host: none
+- date: '2025-12-02'
+  title: UBS Global Tech and AI Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/UBS-Global-Tech-and-AI-Conference/default.aspx
+  webcast_url: https://cc.webcasts.com/ubsx001/120125a_js/?entity=27_PIUUKRP
+  webcast_host: webcasts
+- date: '2025-11-19'
+  title: NVIDIA 3rd Quarter FY26 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/NVIDIA-3rd-Quarter-FY26-Financial-Results/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/615721276
+  webcast_host: q4
+- date: '2025-10-28'
+  title: GTC Washington DC 2025
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/GTC-Washington-DC-2025-2025-7Ku19EGpuF/default.aspx
+  webcast_url: https://www.youtube.com/watch?v=lQHK61IDFH4
+  webcast_host: youtube
+- date: '2025-09-08'
+  title: Goldman Sachs Communacopia + Technology Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/Goldman-Sachs-Communacopia--Technology-Conference-2025-kM_WWYGvuH/default.aspx
+  webcast_url: https://event.webcasts.com/starthere.jsp?ei=1731240&tp_key=caf058da80&tp_special=8
+  webcast_host: webcasts
+- date: '2025-08-27'
+  title: NVIDIA 2nd Quarter FY26 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/NVIDIA-2nd-Quarter-FY26-Financial-Results/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/991689799
+  webcast_host: q4
+- date: '2025-06-25'
+  title: NVIDIA 2025 Annual Meeting of Stockholders
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/2025-Annual-Meeting-of-Stockholders/default.aspx
+  webcast_url: https://east.virtualshareholdermeeting.com/vsm/web?pvskey=NVDA2025
+  webcast_host: other
+- date: '2025-06-11'
+  title: GTC Paris Financial Analyst Q&A
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/GTC-Paris-Financial-Analyst-QA-2025-R6MGNKGWfD/default.aspx
+  webcast_url: https://video.ibm.com/channel/24737246/video/fg3k48
+  webcast_host: ibm_video
+- date: '2025-06-11'
+  title: GTC Paris 2025
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/GTC-Paris-2025-2025-eI2TaWZD38/default.aspx
+  webcast_url: null
+  webcast_host: none
+- date: '2025-06-10'
+  title: Rosenblatt's 5th Annual Age of AI Scaling Summit
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/Rosenblatts-5th-Annual-Age-of-AI-Scaling-Summit--2025-c9LTVG2juA/default.aspx
+  webcast_url: https://wsw.com/webcast/rblt4/nvda/1742728
+  webcast_host: other
+- date: '2025-06-10'
+  title: Nasdaq Investor Conference in Partnership with Jefferies
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/Nasdaq-Investor-Conference-in-Partnership-with-Jefferies-2025-t7snIp5AsA/default.aspx
+  webcast_url: https://investor.nvidia.com/files/doc_events/2025/Jun/25-06-10-Jefferies-NASDAQ-NVDA.mp4
+  webcast_host: nvidia_page
+- date: '2025-06-04'
+  title: BofA Securities Global Technology Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/BofA-Securities-Global-Technology-Conference-2025-QnAQqeFepG/default.aspx
+  webcast_url: https://bofa.veracast.com/webcasts/bofa/globaltech2025/idJe8EhT.cfm
+  webcast_host: veracast
+- date: '2025-05-28'
+  title: NVIDIA 1st Quarter FY26 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/NVIDIA-1st-Quarter-FY26-Financial-Results-2025-YYyKaAqbFg/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/988346217
+  webcast_host: q4
+- date: '2025-05-18'
+  title: GTC Taipei 2025
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/GTC-Taipei-2025-2025-ql1Dyc9fxk/default.aspx
+  webcast_url: null
+  webcast_host: none
+- date: '2025-03-19'
+  title: GTC Financial Analyst Q&A
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/GTC-Financial-Analyst-QA--2025-cPQi-MfNdU/default.aspx
+  webcast_url: null
+  webcast_host: none
+- date: '2025-03-18'
+  title: GTC 2025
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/GTC-2025-2025-piRb7Y2nU-/default.aspx
+  webcast_url: null
+  webcast_host: none
+- date: '2025-03-05'
+  title: Morgan Stanley Technology, Media & Telecom Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/Morgan-Stanley-Technology-Media--Telecom-Conference-2025-rd2h7ouSXv/default.aspx
+  webcast_url: https://event.webcasts.com/viewer/event.jsp?ei=1708066&tp_key=3730fca772
+  webcast_host: webcasts
+- date: '2025-03-03'
+  title: TD Cowen 45th Annual Health Care Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/TD-Cowen-45th-Annual-Health-Care-Conference-2025-RjqB6zAA3P/default.aspx
+  webcast_url: https://wsw.com/webcast/cowen177/nvda/2014707
+  webcast_host: other
+- date: '2025-02-26'
+  title: NVIDIA 4th Quarter FY25 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/NVIDIA-4th-Quarter-FY25-Financial-Results/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/380205494
+  webcast_host: q4
+- date: '2025-01-13'
+  title: J.P. Morgan Healthcare Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/JP-Morgan-Healthcare-Conference-2025-zf8a9M4pmG/default.aspx
+  webcast_url: null
+  webcast_host: none
+- date: '2025-01-07'
+  title: CES Financial Analyst Q&A
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/CES-Financial-Analyst-QA/default.aspx
+  webcast_url: https://video.ibm.com/recorded/134164455
+  webcast_host: ibm_video
+- date: '2025-01-07'
+  title: J.P. Morgan CES Fireside Chat
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2025/JP-Morgan-CES-Fireside-Chat--2025-S_PasurNXk/default.aspx
+  webcast_url: https://jp-morgan-ces-fireside-chat-with-nvidia-cfo-jan-2025.open-exchange.net/
+  webcast_host: other
+- date: '2026-12-01'
+  title: UBS Global Technology and AI Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/UBS-Global-Technology-and-AI-Conference-2026-v2uBKdJHGN/default.aspx
+  webcast_url: https://event.webcasts.com/starthere.jsp?ei=1784403&tp_key=cb0bc55dae&tp_special=8
+  webcast_host: webcasts
+- date: '2026-11-17'
+  title: NVIDIA 3rd Quarter FY27 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/NVIDIA-3rd-Quarter-FY27-Financial-Results/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/902213296
+  webcast_host: q4
+- date: '2026-10-21'
+  title: GTC Berlin 2026 Keynote
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/GTC-Berlin-2026-Keynote/default.aspx
+  webcast_url: https://www.nvidia.com/en-eu/gtc/keynote/
+  webcast_host: nvidia_page
+- date: '2026-09-10'
+  title: Goldman Sachs Communacopia + Technology Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/Goldman-Sachs-Communacopia--Technology-Conference-2026-dNGa4j3cy5/default.aspx
+  webcast_url: https://event.webcasts.com/starthere.jsp?ei=1773081&tp_key=ebd2e72a00&tp_special=8
+  webcast_host: webcasts
+- date: '2026-08-26'
+  title: NVIDIA 2nd Quarter FY27 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/NVIDIA-2nd-Quarter-FY27-Financial-Results/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/842602961
+  webcast_host: q4
+- date: '2026-06-24'
+  title: NVIDIA 2026 Annual Meeting of Stockholders
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/NVIDIA-2026-Annual-Meeting-of-Stockholders/default.aspx
+  webcast_url: https://east.virtualshareholdermeeting.com/vsm/web?pvskey=NVDA2026
+  webcast_host: other
+- date: '2026-06-04'
+  title: BofA Securities Global Technology Conference 2026
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/BofA-Securities-Global-Technology-Conference-2026-2026-MJH1Ebjp0z/default.aspx
+  webcast_url: https://bofa.veracast.com/webcasts/bofa/globaltech2026/3k0u78.cfm
+  webcast_host: veracast
+- date: '2026-06-01'
+  title: GTC Taipei 2026 Financial Analyst Q&A
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/GTC-Taipei-2026-Financial-Analyst-QA-2026-S5trxC7pSg/default.aspx
+  webcast_url: https://video.ibm.com/recorded/134842643
+  webcast_host: ibm_video
+- date: '2026-05-31'
+  title: GTC Taipei 2026 Keynote
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/GTC-Taipei-2026-2026-Hj3BIdi1C3/default.aspx
+  webcast_url: https://www.nvidia.com/en-tw/gtc/taipei/keynote/
+  webcast_host: nvidia_page
+- date: '2026-05-28'
+  title: TD Cowen 54th Annual Technology, Media & Telecom Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/D-Cowen-54th-Annual-Technology-Media--Telecom-Conference-2026-TKdsv_tGi6/default.aspx
+  webcast_url: https://event.summitcast.com/view/GSXkFLqLwmvLB7AnnUj3ti/Tfrd6xvHsxPoU9WjEn6ZGd
+  webcast_host: other
+- date: '2026-05-20'
+  title: NVIDIA 1st Quarter FY27 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/NVIDIA-1st-Quarter-FY27-Financial-Results/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/345403167
+  webcast_host: q4
+- date: '2026-03-17'
+  title: GTC 2026 Financial Analyst Q&A
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/GTC-2026-Financial-Analyst-QA--2026-WhYGbCb3Uk/default.aspx
+  webcast_url: https://video.ibm.com/recorded/134740555
+  webcast_host: ibm_video
+- date: '2026-03-16'
+  title: GTC 2026 Keynote
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/GTC-2026-Keynote-2026-HhZOL0SIV4/default.aspx
+  webcast_url: https://www.nvidia.com/gtc/keynote/
+  webcast_host: nvidia_page
+- date: '2026-03-04'
+  title: Morgan Stanley Technology, Media & Telecom Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/Morgan-Stanley-Technology-Media--Telecom-Conference--2026-3bhrpKRhCx/default.aspx
+  webcast_url: https://event.webcasts.com/starthere.jsp?ei=1752488&tp_key=e833e2d782&language=en-us
+  webcast_host: webcasts
+- date: '2026-02-25'
+  title: NVIDIA 4th Quarter FY26 Financial Results
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/NVIDIA-4th-Quarter-FY26-Financial-Results-2026-sO6kGS3C2P/default.aspx
+  webcast_url: https://events.q4inc.com/attendee/412427890
+  webcast_host: q4
+- date: '2026-01-12'
+  title: J.P. Morgan 2026 Healthcare Conference
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/JP-Morgan-2026-Healthcare-Conference--2026-bU_HxQ7faY/default.aspx
+  webcast_url: https://jpmorgan.metameetings.net/events/healthcare26/sessions/317528-nvidia-corp/webcast?gpu_only=true&kiosk=true
+  webcast_host: other
+- date: '2026-01-06'
+  title: J.P. Morgan CES Fireside Chat
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/JP-Morgan-CES-Fireside-Chat-2026-NcS_10Uaux/default.aspx
+  webcast_url: https://jp-morgan-ces-fireside-chat-with-jan-2026.open-exchange.net/
+  webcast_host: other
+- date: '2026-01-05'
+  title: CES Financial Analyst Q&A
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/Financial-Analyst-QA-with-NVIDIA-CEO-and-CFO/default.aspx
+  webcast_url: https://video.ibm.com/recorded/134654723
+  webcast_host: ibm_video
+- date: '2026-01-05'
+  title: NVIDIA Live at CES
+  detail_url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/NVIDIA-live-at-CES-with-Jensen/default.aspx
+  webcast_url: https://www.nvidia.com/en-us/events/ces/
+  webcast_host: nvidia_page
+transcripts:
+- fiscal_year: 2026
+  title: 'Transcript
+
+    of Fourth Quarter 2026, PDF file, (opens in new window)'
+  url: https://s201.q4cdn.com/141608511/files/doc_financials/2026/q4/NVDA-Q4-2026-Earnings-Call-25-February-2026-5_00-PM-ET.pdf
+- fiscal_year: 2026
+  title: "Transcript\n                                         of Third Quarter 2026,\
+    \ PDF file, (opens in new window)"
+  url: https://s201.q4cdn.com/141608511/files/doc_financials/2026/q3/NVDA-Q3-2026-Earnings-Call-19-November-2025-5_00-PM-ET.pdf
+- fiscal_year: 2026
+  title: "Transcript\n                                         of Second Quarter 2026,\
+    \ PDF file, (opens in new window)"
+  url: https://s201.q4cdn.com/141608511/files/doc_financials/2026/q2/NVDA-Q2-2026-Earnings-Call-27-August-2025-5_00-PM-ET.pdf
+- fiscal_year: 2026
+  title: "Transcript\n                                         of First Quarter 2026,\
+    \ PDF file, (opens in new window)"
+  url: https://s201.q4cdn.com/141608511/files/doc_financials/2026/q1/NVDA-Q1-2026-Earnings-Call-28-May-2025-5_00-PM-ET.pdf
+- fiscal_year: 2027
+  title: 'Transcript
+
+    of Third Quarter 2027, PDF file, (opens in new window)'
+  url: https://s201.q4cdn.com/141608511/files/content_files/NVDA-3Q27-Earnings-Transcript.pdf
+- fiscal_year: 2027
+  title: "Transcript\n                                         of Second Quarter 2027,\
+    \ PDF file, (opens in new window)"
+  url: https://s201.q4cdn.com/141608511/files/content_files/TRANSCRIPT_-NVIDIA-Corp-NVDA-US-Q2-2027-Earnings-Call-26-August-2026-5_00-PM-ET.pdf
+- fiscal_year: 2027
+  title: "Transcript\n                                         of First Quarter 2027,\
+    \ PDF file, (opens in new window)"
+  url: https://s201.q4cdn.com/141608511/files/doc_financials/2027/q1/NVDA-Q1-2027-Earnings-Call-20-May-2026-5_00-PM-ET.pdf

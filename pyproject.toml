@@ -1,0 +1,31 @@
+[project]
+name = "echo-statements"
+version = "0.1.0"
+description = "ECHO — Public Statement Intelligence. Phase 0: raw source ingestion (L0)."
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "playwright>=1.45",
+    "pydantic>=2.7",
+    "typer>=0.12",
+    "pyyaml>=6.0",
+    "yt-dlp>=2026.10.26",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+echoctl = "echo.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/echo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: hits real websites; run manually with -m live"]
+addopts = "-m 'not live'"

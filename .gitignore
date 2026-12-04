@@ -1,1 +1,10 @@
 .DS_Store
+.env
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# Raw source files (audio, video, PDFs) stay local: copyrighted, not redistributed.
+data/*
+!data/manifest.jsonl
+poc/out/
