@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ECHO Position Tracking</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F2}
+a{color:#2447C9}a:hover{color:#16308F}
+.nav a{color:#3D424C;text-decoration:none}.nav a:hover{color:#15171C}
+</style>
+</helmet>
+<div style="min-height: 1180px; background: #F6F5F2; color: #15171C; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+<header class="nav" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 16px 40px; background: #FFFFFF; border-bottom: 1px solid #E3E1DC">
+<a href="Main.dc.html" style="display: flex; align-items: baseline; gap: 10px; color: #15171C"><span style="font-weight: 700; font-size: 20px; letter-spacing: 0.12em">ECHO</span><span style="font-size: 12px; color: #5B606B">Public Statement Intelligence</span></a>
+<nav style="display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 14px; flex: 1 1 auto">
+<a href="Main.dc.html">Search</a>
+<a href="Evidence.dc.html">Evidence</a>
+<a href="Position.dc.html" style="color: #15171C; font-weight: 600">Positions</a>
+<a href="Verify.dc.html">Verify</a>
+<a href="Monitor.dc.html">Monitor</a>
+<a href="Graph.dc.html">Graph</a>
+</nav>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 36px 40px 64px">
+<p style="margin: 0; font-size: 13px; color: #5B606B">Jensen Huang · NVIDIA CEO</p>
+<h1 style="margin: 4px 0 20px; font-size: 30px; line-height: 1.3">Position tracking</h1>
+
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #E3E1DC; margin-bottom: 28px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ isQuantum }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+<section style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 24px 24px 20px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #5B606B; font-family: 'JetBrains Mono', monospace"><span>2025-01</span><span>2025-07</span><span>2026-01</span><span>2026-07</span><span>2026-12</span></div>
+<div style="position: relative; height: 56px; margin-top: 8px">
+<div style="position: absolute; left: 0; right: 0; top: 27px; height: 2px; background: #E3E1DC"></div>
+<div style="position: absolute; left: 0.8%; right: 89.3%; top: 25px; height: 6px; background: #C2410C; border-radius: 3px"></div>
+<sc-for list="{{ points }}" as="p" hint-placeholder-count="3">
+<button type="button" onClick="{{ p.pick }}" aria-label="{{ p.date }} {{ p.short }}" style="{{ p.dot }}"></button>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 13px; color: #5B606B">Orange segment = detected change (within 72 days). Click a dot to see the statement.</p>
+</div>
+
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{ points }}" as="p" hint-placeholder-count="3">
+<li style="display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ p.change }}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-start; margin-left: 24px; padding: 6px 12px; border-radius: 999px; background: #FBE6D8; color: #5E2306; font-size: 13px; font-weight: 600">{{ p.change }}</div>
+</sc-if>
+<article style="{{ p.card }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: #5B606B">
+<span style="{{ p.badge }}">{{ p.tier }}</span>
+<b style="color: #15171C">{{ p.date }}</b><span>{{ p.venue }}</span>
+</div>
+<div style="font-size: 17px; font-weight: 600">{{ p.value }}</div>
+<blockquote style="margin: 0; color: #3D424C">“{{ p.quote }}”</blockquote>
+<div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px">
+<a href="{{ p.href }}">{{ p.cta }}</a>
+<span style="color: #5B606B">{{ p.status }}</span>
+</div>
+</article>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 20px 22px">
+<h2 style="margin: 0 0 12px; font-size: 15px">Change summary</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px; font-size: 14px">
+<dt style="color: #5B606B">Type</dt><dd style="margin: 0">Value changed → he said he had been wrong</dd>
+<dt style="color: #5B606B">Gap</dt><dd style="margin: 0">72 days</dd>
+<dt style="color: #5B606B">New timeline</dt><dd style="margin: 0">None given (in statements indexed so far)</dd>
+<dt style="color: #5B606B">Assessment</dt><dd style="margin: 0">Flagged by the system, needs human review</dd>
+</dl>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 20px 22px">
+<h2 style="margin: 0 0 8px; font-size: 15px">Silent drops</h2>
+<p style="margin: 0; font-size: 14px; color: #3D424C">Indexed public events since 2025-03 where he gave a timeline for quantum computers: <b>[Not collected]</b> of [Not collected]</p>
+<p style="margin: 8px 0 0; font-size: 13px; color: #5B606B">The denominator needs the full text of every event.</p>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 20px 22px; font-size: 13px; color: #5B606B">
+Only statements by the <b style="color: #15171C">same speaker</b> are compared. Documents issued in the company’s name are listed separately and don’t count as him changing his mind.
+</section>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{ isRoadmap }}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 24px; overflow-x: auto">
+<h2 style="margin: 0 0 4px; font-size: 16px">Product roadmap: promised vs. actual</h2>
+<p style="margin: 0 0 16px; font-size: 13px; color: #5B606B">Dates often appear only on slides, so slide OCR is required. Actual ship dates come from filings and press releases.</p>
+<table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; color: #5B606B; border-bottom: 1px solid #E3E1DC"><th style="padding: 10px 8px">Platform</th><th style="padding: 10px 8px">First stated timeline</th><th style="padding: 10px 8px">Latest statement</th><th style="padding: 10px 8px">Actual</th><th style="padding: 10px 8px">Slip</th></tr></thead>
+<tbody>
+<sc-for list="{{ roadmap }}" as="r" hint-placeholder-count="4">
+<tr style="border-bottom: 1px solid #F0EEE9"><td style="padding: 12px 8px; font-weight: 600">{{ r }}</td><td style="padding: 12px 8px; color: #5B606B">[Not collected]</td><td style="padding: 12px 8px; color: #5B606B">[Not collected]</td><td style="padding: 12px 8px; color: #5B606B">[Not collected]</td><td style="padding: 12px 8px; color: #5B606B">—</td></tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+</sc-if>
+
+<sc-if value="{{ isGpu }}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 24px">
+<h2 style="margin: 0 0 4px; font-size: 16px">GPU useful life (candidate topic)</h2>
+<p style="margin: 0; font-size: 14px; color: #3D424C">Tracks what he says about GPU lifespan, depreciation and replacement cycles, compared with the depreciation period in company filings (listed separately as company statements). [Not collected]</p>
+</section>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { topic: 'q', sel: 1 }; }
+  renderVals() {
+    const { topic, sel } = this.state;
+    const badge = (t) => 'padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px; ' +
+      (t === 'T1' ? 'background: #15171C; color: #FFFFFF' : t === 'T2' ? 'background: #DCE4FB; color: #16308F' : 'background: #FBE6D8; color: #8A3409');
+    const pts = [
+      { date: '2025-01-07', x: 0.8, tier: 'T3', venue: 'CES 2025 Financial Analyst Q&A', short: 'about 20 years', value: 'Useful quantum computers: about 20 years away (15 early, 30 late)', quote: '15 years for very useful quantum computers would probably be on the early side… 30 is probably on the late side… if you picked 20, I think a whole bunch of us would believe it', href: 'Verify.dc.html', cta: 'View evidence chain', status: 'Verbatim media quote · recording being transcribed' },
+      { date: '2025-03-20', x: 10.7, tier: 'T1', venue: 'GTC 2025 · Quantum Day panel', short: 'said he was wrong', value: 'Said his January timeline was wrong; invited quantum companies to explain', quote: 'this is the first event in history where where a company where a company CEO invites all of the guests to explain why he was wrong', href: 'Evidence.dc.html', cta: '▶ Jump to 0:05:15', status: 'Auto-captions · not yet human-reviewed', change: 'Change detected · 72 days later' },
+      { date: '2026-03-16', x: 60.1, tier: 'T2', venue: 'GTC 2026 keynote', short: 'quantum-GPU hybrid systems', value: '35 companies building quantum-GPU hybrid systems with NVIDIA', quote: 'There are 35 different companies here building with us the next generation of quantum GPU hybrid systems.', href: 'Evidence.dc.html', cta: 'View transcript passage', status: 'Timestamp pending' }
+    ];
+    const tabBase = 'padding: 10px 16px; min-height: 44px; border: 0; background: transparent; font: inherit; font-size: 15px; cursor: pointer; margin-bottom: -1px; ';
+    const tabs = [['q', 'Quantum computing'], ['r', 'Product roadmap'], ['g', 'GPU useful life']].map(([k, label]) => ({
+      label, on: k === topic, pick: () => this.setState({ topic: k }),
+      style: tabBase + (k === topic ? 'border-bottom: 2px solid #15171C; color: #15171C; font-weight: 600' : 'border-bottom: 2px solid transparent; color: #5B606B')
+    }));
+    return {
+      tabs, isQuantum: topic === 'q', isRoadmap: topic === 'r', isGpu: topic === 'g',
+      roadmap: ['Hopper', 'Blackwell', 'Rubin', 'Feynman'],
+      points: pts.map((p, i) => ({ ...p, change: p.change || '', badge: badge(p.tier), pick: () => this.setState({ sel: i }),
+        dot: `position: absolute; left: calc(${p.x}% - 11px); top: 17px; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; padding: 0; ` + (i === sel ? 'background: #15171C; border: 3px solid #FFF3C4; box-shadow: 0 0 0 2px #15171C' : 'background: #FFFFFF; border: 3px solid #15171C'),
+        card: 'background: #FFFFFF; border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; ' + (i === sel ? 'border: 2px solid #15171C' : 'border: 1px solid #E3E1DC') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ECHO Search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F2}
+a{color:#2447C9}a:hover{color:#16308F}
+.nav a{color:#3D424C;text-decoration:none}.nav a:hover{color:#15171C}
+</style>
+</helmet>
+<div style="min-height: 1280px; background: #F6F5F2; color: #15171C; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+<header class="nav" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 16px 40px; background: #FFFFFF; border-bottom: 1px solid #E3E1DC">
+<a href="Main.dc.html" style="display: flex; align-items: baseline; gap: 10px; color: #15171C"><span style="font-weight: 700; font-size: 20px; letter-spacing: 0.12em">ECHO</span><span style="font-size: 12px; color: #5B606B">Public Statement Intelligence</span></a>
+<nav style="display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 14px; flex: 1 1 auto">
+<a href="Main.dc.html" style="color: #15171C; font-weight: 600">Search</a>
+<a href="Evidence.dc.html">Evidence</a>
+<a href="Position.dc.html">Positions</a>
+<a href="Verify.dc.html">Verify</a>
+<a href="Monitor.dc.html">Monitor</a>
+<a href="Graph.dc.html">Graph</a>
+</nav>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 48px 40px 64px">
+<h1 style="margin: 0; font-size: 40px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">The search engine for what people actually said.</h1>
+<p style="margin: 10px 0 28px; color: #5B606B; font-size: 16px">Every quote traced back to its source: who said it, where, and at which second.</p>
+
+<form style="display: flex; flex-wrap: wrap; gap: 12px" onSubmit="{{ noop }}">
+<label for="q" style="position: absolute; left: -9999px">Search public statements</label>
+<input id="q" value="Jensen Huang quantum computers how many years" style="flex: 1 1 420px; min-width: 0; height: 52px; padding: 0 18px; font: inherit; font-size: 17px; border: 1px solid #C9C6BF; border-radius: 10px; background: #FFFFFF; color: #15171C">
+<button type="submit" style="height: 52px; padding: 0 28px; border: 0; border-radius: 10px; background: #15171C; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Search</button>
+</form>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 36px; font-size: 13px">
+<span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DC">Speaker: Jensen Huang</span>
+<span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DC">Topic: Quantum computing</span>
+<span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DC">Time: 2025 – 2026</span>
+<span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DC">Language: English</span>
+<button type="button" onClick="{{ toggleT1 }}" aria-pressed="{{ onlyT1 }}" style="{{ t1Style }}">T1 primary sources only</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 13px; color: #5B606B">{{ countLabel }}</div>
+<sc-for list="{{ results }}" as="r" hint-placeholder-count="4">
+<article style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; color: #5B606B">
+<span style="{{ r.badge }}">{{ r.tier }}</span>
+<span style="color: #15171C; font-weight: 600">{{ r.date }}</span>
+<span>{{ r.venue }}</span>
+<span style="font-family: 'JetBrains Mono', monospace; color: #15171C">{{ r.ts }}</span>
+</div>
+<blockquote style="margin: 0; font-size: 17px; line-height: 1.65; color: #15171C">“{{ r.quote }}”</blockquote>
+<div style="font-size: 13px; color: #5B606B">{{ r.capacity }} · {{ r.note }}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; font-weight: 500">
+<a href="{{ r.href }}">{{ r.cta }}</a>
+<a href="Verify.dc.html">View evidence chain</a>
+<a href="Position.dc.html">Add to timeline</a>
+</div>
+</article>
+</sc-for>
+</section>
+
+<aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px">
+<section style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 20px 22px">
+<h2 style="margin: 0 0 12px; font-size: 15px">Position summary · Quantum computing</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<li><b>2025-01</b>  Useful quantum computers about 20 years away<br><span style="color: #5B606B; font-size: 13px">CES analyst Q&amp;A · T3, pending check</span></li>
+<li><b>2025-03</b>  Said publicly he had been wrong<br><span style="color: #5B606B; font-size: 13px">GTC Quantum Day · T1</span></li>
+<li><b>2026-03</b>  35 companies building quantum-GPU hybrid systems with NVIDIA<br><span style="color: #5B606B; font-size: 13px">GTC 2026 keynote · T2</span></li>
+</ol>
+<a href="Position.dc.html" style="display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 500">See full timeline</a>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 20px 22px">
+<h2 style="margin: 0 0 12px; font-size: 15px">Source tiers</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px 10px; font-size: 13px">
+<dt style="font-weight: 700">T1</dt><dd style="margin: 0">Original recording, own post, regulatory filing</dd>
+<dt style="font-weight: 700">T2</dt><dd style="margin: 0">Official transcript</dd>
+<dt style="font-weight: 700">T3</dt><dd style="margin: 0">Media quote, third-party upload</dd>
+<dt style="font-weight: 700">T4</dt><dd style="margin: 0">Secondary compilation, Wikipedia</dd>
+</dl>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { onlyT1: false }; }
+  renderVals() {
+    const badge = (t) => {
+      const base = 'padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px; letter-spacing: 0.04em;';
+      if (t === 'T1') return base + 'background: #15171C; color: #FFFFFF';
+      if (t === 'T2') return base + 'background: #DCE4FB; color: #16308F';
+      return base + 'background: #FBE6D8; color: #8A3409';
+    };
+    const all = [
+      { tier: 'T1', date: '2025-03-20', venue: 'GTC 2025 · Quantum Day panel', ts: '0:05:15', quote: 'this is the first event in history where where a company where a company CEO invites all of the guests to explain why he was wrong', capacity: 'Himself · moderating as NVIDIA CEO', note: 'Official YouTube auto-captions, not yet human-reviewed', href: 'Evidence.dc.html', cta: '▶ Jump to 0:05:15' },
+      { tier: 'T1', date: '2025-03-20', venue: 'GTC 2025 · Quantum Day panel', ts: '0:02:08', quote: 'some of the time I I say something right and and sometimes sometimes it comes out wrong', capacity: 'Himself · moderating as NVIDIA CEO', note: 'Official YouTube auto-captions, not yet human-reviewed', href: 'Evidence.dc.html', cta: '▶ Jump to 0:02:08' },
+      { tier: 'T3', date: '2025-01-07', venue: 'CES 2025 Financial Analyst Q&A', ts: 'Timestamp pending', quote: '15 years for very useful quantum computers would probably be on the early side… 30 is probably on the late side… if you picked 20, I think a whole bunch of us would believe it', capacity: 'Himself · answering an analyst', note: 'Verbatim media quote (The Register); official 1:31:39 replay being transcribed', href: 'Verify.dc.html', cta: 'Check recording status' },
+      { tier: 'T2', date: '2026-03-16', venue: 'GTC 2026 keynote', ts: 'Timestamp pending', quote: 'There are 35 different companies here building with us the next generation of quantum GPU hybrid systems.', capacity: 'Himself · keynote as NVIDIA CEO', note: 'Transcript', href: 'Evidence.dc.html', cta: 'View transcript passage' }
+    ];
+    const list = (this.state.onlyT1 ? all.filter((r) => r.tier === 'T1') : all).map((r) => ({ ...r, badge: badge(r.tier) }));
+    const on = this.state.onlyT1;
+    return {
+      results: list,
+      countLabel: `${list.length} statements · sorted by relevance`,
+      onlyT1: on,
+      t1Style: 'padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'background: #15171C; color: #FFFFFF; border: 1px solid #15171C' : 'background: #FFFFFF; color: #15171C; border: 1px dashed #8C8A84'),
+      toggleT1: () => this.setState({ onlyT1: !on }),
+      noop: (e) => e.preventDefault()
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：技術選型報告</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .hero { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; margin: 8px 0 24px; }
+  .hero .name { font-size: 1.5rem; font-weight: 700; }
+  .hero .tagline { font-size: 1.15rem; color: var(--accent); margin: 4px 0 12px; font-style: italic; }
+  .hero p { margin: 6px 0; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.bad { border-left-color: var(--bad); }
+  .callout p { margin: 6px 0; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+  .cards div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .cards b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+  .cards span { color: var(--muted); font-size: .92rem; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .88rem; line-height: 1.6; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  blockquote { margin: 14px 0; padding: 10px 18px; border-left: 4px solid var(--line); color: var(--fg); background: var(--card); border-radius: 0 6px 6px 0; }
+  @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="00_產品定位.html">00 產品定位</a><a href="01_資料來源可行性報告.html">01 資料來源可行性報告</a><b>02 技術選型報告</b><a href="prototype/Main.dc.html">前端 prototype</a></nav>
+
+<h1>ECHO：技術選型報告</h1>
+<div class="meta">依據：前端 prototype 6 個畫面（<code>prototype/</code>）、00 產品定位、01 資料來源可行性報告 · 2026-12-04</div>
+
+<div class="hero">
+<div class="name">一句話結論</div>
+<p><b>Python + FastAPI 後端，PostgreSQL 一套包辦</b>關聯、全文、向量、關係圖和工作佇列。<b>Next.js 前端</b>，轉錄<b>在本機跑</b>。</p>
+<p>LLM 只負責「<b>標出原文在哪裡</b>」，標出來的結果一定經過程式逐字驗證才算數。</p>
+<p><b>範圍：產品全部只用英文</b>，包括資料來源、搜尋和介面。中文來源和跨語言檢索延後到 phase 4。這份文件本身維持中文。</p>
+<p class="small">原則：少一個系統，就少一個要維運的東西；每一層都能單獨換掉、重跑，再用評測比較新舊版本。</p>
+</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#s1">從畫面倒推技術需求</a></li>
+<li><a href="#s2">選型原則</a></li>
+<li><a href="#s3">架構總覽</a></li>
+<li><a href="#s4">逐項選型</a></li>
+<li><a href="#s5">刻意不選的東西</a></li>
+<li><a href="#s6">動工前要先驗證的假設</a></li>
+<li><a href="#s7">對應分階段計畫</a></li>
+<li><a href="#s8">前端 prototype 怎麼打開</a></li>
+</ol></div>
+
+<h2 id="s1">1. 從畫面倒推技術需求</h2>
+<p>每個畫面上的元素，都對應到背後必須存在的資料和能力。下面的選型就是從這張表推出來的。</p>
+<table>
+<tr><th>畫面</th><th>畫面上要的東西</th><th>背後需要的能力</th></tr>
+<tr><td>0 搜尋首頁</td><td>英文原文搜尋、依出處等級篩選、依相關度排序</td><td>混合檢索（全文 + 向量），可以和發言者、時間、出處等級一起過濾</td></tr>
+<tr><td>① 原始證據</td><td>跳到第幾秒、展開前後文、「✓ 與原文一致」</td><td>每個字都帶時間戳的逐字稿；段落錨點；逐字比對器；影片播放器 API</td></tr>
+<tr><td>② 立場追蹤</td><td>時間軸、立場值、「72 天後改口」、悄悄不再提</td><td>有型別的立場值（日期／年數／區間／贊成反對）；用規則比對；每場活動有沒有處理過、談了什麼的涵蓋率表（當分母）</td></tr>
+<tr><td>③ 真偽驗證</td><td>從媒體轉述一路追回原始錄影的證據鏈</td><td>模糊比對：找出媒體引言在原始逐字稿裡的位置；出處等級規則</td></tr>
+<tr><td>④ 監控</td><td>有新發言就通知、每週重點</td><td>排程抓取、只處理新增的內容、寄送通知；摘要只能引用資料庫裡的言論</td></tr>
+<tr><td>⑤ 知識圖譜</td><td>人物、公司、場合、議題之間的關係；跨人物比較</td><td>實體與關係表、任期、別名表、多跳查詢</td></tr>
+</table>
+
+<h2 id="s2">2. 選型原則</h2>
+<ol>
+<li><b>一個人維運得動</b>：PostgreSQL 能解決的，就不再加新系統。</li>
+<li><b>可驗證優先</b>：LLM 的輸出一律經過程式檢查，包括逐字、時間戳和發言者。</li>
+<li><b>每一層都能重跑</b>：L0 原始檔不可改。後面每一層都能用新版本重算，再用評測比較。</li>
+<li><b>本機優先，雲端可換</b>：轉錄和嵌入在本機跑，介面先抽象好，之後要換雲端服務也容易。</li>
+<li><b>選成熟、無聊的技術</b>：文件多、問題好查，也好跟別人解釋為什麼這樣選。</li>
+</ol>
+
+<h2 id="s3">3. 架構總覽</h2>
+<pre>[來源] YouTube · 投資人網站重播 · SEC EDGAR · 逐字稿 PDF · X API
+   │  抓取 worker（httpx / Playwright / yt-dlp / ffmpeg）
+   ▼
+L0 原始檔 ─────────── 物件儲存（本機資料夾 → S3 相容），用 sha256 命名，不可改
+   │  轉錄、解析 worker（WhisperX · PyMuPDF · OCR）
+   ▼
+L1 帶錨點的文字 ───── PostgreSQL：segments（時間戳／頁碼／發言者）
+   │  切段 + 嵌入（BGE-M3）
+   ▼
+L2 全文 + 向量索引 ── PostgreSQL：tsvector（英文）+ pgvector
+   │  LLM 標出原文片段 → 程式逐字驗證
+   ▼
+L3 言論 → L4 主題與立場 → L5 變化（用 SQL 規則比對）
+   │
+   ▼
+FastAPI ── Next.js 前端（6 個畫面）· 通知寄送 · 每週重點</pre>
+<p class="small">所有 worker 都從同一個 PostgreSQL 佇列拿工作。重跑某一層時，用（來源的 sha256, 處理流程版本）當鍵，不會重複處理。</p>
+
+<h2 id="s4">4. 逐項選型</h2>
+
+<h3>4.1 後端</h3>
+<table>
+<tr><th>項目</th><th>選擇</th><th>替代方案</th><th>理由</th></tr>
+<tr><td>語言、框架</td><td><b>Python 3.12 + FastAPI + pydantic v2</b></td><td>Node.js / TypeScript、Go</td><td>轉錄、OCR、嵌入和 LLM SDK 都是 Python 的生態系；pydantic 可以同時定義 API 和 LLM 的結構化輸出</td></tr>
+<tr><td>工作佇列</td><td><b>PostgreSQL 佇列</b>（Procrastinate，或 <code>FOR UPDATE SKIP LOCKED</code>）</td><td>Celery + Redis、Temporal</td><td>任務量小，少架一個 Redis。等需要長流程的重試和編排時，再換 Temporal 或 Prefect</td></tr>
+</table>
+
+<h3>4.2 前端</h3>
+<table>
+<tr><th>項目</th><th>選擇</th><th>替代方案</th><th>理由</th></tr>
+<tr><td>框架</td><td><b>Next.js（React + TypeScript）+ Tailwind</b></td><td>Vite 單頁應用、SvelteKit</td><td>每則言論、每個人物都要有能分享、能被搜尋引擎收錄的網址，所以需要伺服器端渲染（SSR）。prototype 的元件可以直接改寫</td></tr>
+<tr><td>影片播放</td><td><b>YouTube IFrame Player API</b>（<code>seekTo</code>）；自己存的檔案用 HTML5 video</td><td>—</td><td>「跳到那一秒」靠的是播放器 API。IBM Video 這類沒有嵌入 API 的來源，就外連並附上時間點</td></tr>
+<tr><td>時間軸</td><td>資料點少時<b>自己畫 SVG</b>，多了改用 ECharts</td><td>D3、Recharts</td><td>一個主題只有幾十個點，自己畫最好控制</td></tr>
+<tr><td>知識圖譜</td><td><b>Cytoscape.js</b></td><td>React Flow、Sigma.js</td><td>內建圖演算法和版面配置。節點上萬時再換 Sigma.js</td></tr>
+</table>
+
+<h3>4.3 資料庫：PostgreSQL 一套</h3>
+<p>一個人物的言論只有數千則，遠低於單機上限。放在同一個資料庫，交易一致性能保證「言論、出處、錨點」三者永遠對得上。</p>
+<table>
+<tr><th>用途</th><th>選擇</th><th>替代方案</th><th>什麼時候換</th></tr>
+<tr><td>向量</td><td><b>pgvector</b>（HNSW 索引）</td><td>Weaviate、Qdrant、Pinecone</td><td>一個 SQL 就能把「語意相近」和出處等級、發言者、時間一起篩。原計畫在 phase 4 做 Weaviate 對照實驗</td></tr>
+<tr><td>全文</td><td>內建 <b>tsvector</b>（english 字典）</td><td>ParadeDB（BM25）</td><td>第一版只有英文，內建的就夠用。之後加中文時再評估 PGroonga（PostgreSQL 內建分詞不支援中文）</td></tr>
+<tr><td>關係圖</td><td><b>關聯表 + 遞迴查詢</b>（edges：起點、終點、關係類型、起訖時間、出處）</td><td>Neo4j、Apache AGE</td><td>目前的關係都在兩跳以內，任期用起訖時間表達。等「找出觀點相近的人」需要多跳查詢時，評估 AGE（仍在 PostgreSQL 裡）</td></tr>
+<tr><td>原始檔</td><td><b>本機資料夾 → S3 相容</b>（MinIO 或 Cloudflare R2），用 sha256 命名</td><td>直接存進資料庫</td><td>音訊和影片很大。sha256 能讓同一份來源自動去重，也是重跑的鍵</td></tr>
+</table>
+
+<h3>4.4 資料抓取</h3>
+<table>
+<tr><th>來源</th><th>工具</th><th>備註</th></tr>
+<tr><td>一般網頁</td><td>httpx；需要 JavaScript 的頁面用 Playwright</td><td>每個來源寫一個轉接器（adapter），不用 Scrapy 這類大型框架</td></tr>
+<tr><td>YouTube</td><td>yt-dlp</td><td>現在需要安裝 deno；先抓官方字幕或自動字幕</td></tr>
+<tr><td>投資人網站重播（IBM Video）</td><td>ffmpeg 直接讀 m3u8</td><td><span class="tag bad">實測失敗</span> 2026-12-04 用 yt-dlp 抓 CES 2025 分析師問答會的重播，卡在 0 byte</td></tr>
+<tr><td>SEC</td><td>EDGAR API</td><td>User-Agent 需要附聯絡信箱；每秒最多 10 次</td></tr>
+<tr><td>X</td><td>官方 API</td><td>每讀一則約 $0.005（見 01 報告）。X 的使用條款禁止爬取，所以不爬</td></tr>
+</table>
+<p class="small">規則：每個來源都記錄 robots.txt 和使用條款的判斷；遇到 CAPTCHA 或機器人驗證就停，不繞過。</p>
+
+<h3>4.5 轉錄與發言者</h3>
+<table>
+<tr><th>項目</th><th>選擇</th><th>替代方案</th><th>理由</th></tr>
+<tr><td>語音轉文字</td><td><b>WhisperX</b>（faster-whisper large-v3 + 詞級對齊）</td><td>mlx-whisper（Apple Silicon 上較快）、雲端語音辨識</td><td>「跳到那一秒」需要每個字都有時間戳；目標是引言起點誤差在 1 秒內</td></tr>
+<tr><td>分辨發言者</td><td><b>pyannote</b>（WhisperX 內建整合）</td><td>雲端服務</td><td>座談、法說會都是多人發言，只能比對同一位發言者的話</td></tr>
+<tr><td>策略</td><td colspan="3">有官方字幕或逐字稿就先用，轉錄只用來補缺口。轉錄結果和字幕不一致時，標成「待人工校對」</td></tr>
+</table>
+
+<h3>4.6 文件解析與 OCR</h3>
+<table>
+<tr><th>項目</th><th>選擇</th><th>理由</th></tr>
+<tr><td>PDF</td><td><b>PyMuPDF</b>（取代 pypdf）+ 正規化（字距、連字號、空白）</td><td>能保留每個字的座標，引言可以定位到頁碼和位置。01 報告發現有些逐字稿 PDF 的字母是分開排列的</td></tr>
+<tr><td>投影片</td><td>ffmpeg 在場景切換時擷取畫面 + <b>PaddleOCR</b></td><td>產品路線圖的時程常常只出現在投影片上，嘴巴沒說</td></tr>
+</table>
+
+<h3>4.7 檢索</h3>
+<pre>查詢 ─┬─ 全文（tsvector）──────────┐
+      └─ 向量（pgvector, BGE-M3）────┴─ RRF 合併 ─ 重排序（bge-reranker-v2-m3）─ 結果
+                                     ↑ 同時套用：發言者、時間、出處等級、語言</pre>
+<p>嵌入模型選 <b>BGE-M3</b>：英文表現好，可以在本機跑，也沒有呼叫費。它本身支援多語言，之後加中文時不用換模型。品質不夠時，再用評測比較雲端嵌入服務。</p>
+
+<h3>4.8 LLM 的角色（範圍刻意縮小）</h3>
+<table>
+<tr><th>LLM 做的事</th><th>輸出</th><th>程式怎麼檢查</th></tr>
+<tr><td>標出原文片段</td><td>片段的<b>字元起訖位置</b>，不改寫</td><td>正規化後做字串比對，不一致就丟掉；片段必須落在同一位發言者的段落內</td></tr>
+<tr><td>判斷主題</td><td>主題 id（可以有多個）</td><td>只能從主題表裡選</td></tr>
+<tr><td>轉成立場值</td><td>有型別的值（日期／年數／區間／贊成反對）</td><td>pydantic schema 驗證；附上原文片段 id</td></tr>
+<tr><td>寫每週重點</td><td>短文 + 引用的言論 id</td><td>每個 id 都必須存在；正文不能出現資料庫裡沒有的引言</td></tr>
+</table>
+<ul>
+<li><b>模型</b>：Claude Sonnet 5.5 做抽取，Claude Haiku 5.5 做大量分類。呼叫介面要抽象化，phase 4 用 Ollama 或 vLLM 跑本地模型來比較。</li>
+<li><b>結構化輸出</b>：用 pydantic schema 產生 JSON，格式不對就重試。</li>
+<li><b>不用 LangChain、LlamaIndex</b>：自己寫一層薄薄的程式，每一步都看得到、測得到。</li>
+</ul>
+
+<h3>4.9 立場變化偵測</h3>
+<ul>
+<li>以<b>同一發言者、同一主題</b>為單位，用 SQL 規則比對有型別的立場值。數值變了、時程延後了，都是確定性的判斷。</li>
+<li>LLM 只做初篩：「這兩句是不是在談同一件事」。</li>
+<li><b>悄悄不再提</b>：靠涵蓋率表判斷，表裡記錄每個來源有沒有處理過、談了哪些主題。沒有這張表就沒有分母。</li>
+<li>以個人身分說的話和以公司名義發的文件分開記。公司文件裡的說法跟他不一樣，不算他本人改口。</li>
+</ul>
+
+<h3>4.10 監控與通知</h3>
+<table>
+<tr><th>項目</th><th>選擇</th></tr>
+<tr><td>排程</td><td>APScheduler（或系統 cron），定期檢查 YouTube 頻道 RSS、投資人網站的活動頁和 EDGAR，發現新來源就丟進佇列</td></tr>
+<tr><td>通知</td><td>Email：Resend 或 Amazon SES。之後再加瀏覽器推播（Web Push）</td></tr>
+<tr><td>帳號</td><td>phase 1–2 不做帳號；監控功能上線時用 Auth.js</td></tr>
+</table>
+
+<h3>4.11 評測、可觀測性、部署</h3>
+<table>
+<tr><th>項目</th><th>選擇</th><th>重點</th></tr>
+<tr><td>評測</td><td><b>pytest + 自建黃金資料集</b>（30–50 題）</td><td>每次改 prompt 或模型，都在 GitHub Actions 自動跑一次</td></tr>
+<tr><td>可觀測性</td><td><b>OpenTelemetry + Langfuse</b>（自架）</td><td>從第一天就記錄每次 LLM 呼叫的輸入、輸出、延遲和成本</td></tr>
+<tr><td>部署</td><td><b>Docker Compose</b>（api、worker、postgres、minio）；前端放 Vercel，後端一台 VM</td><td>轉錄在本機 Mac 跑完再上傳，不需要租 GPU。不需要 Kubernetes</td></tr>
+</table>
+<p>評測指標：</p>
+<table>
+<tr><th>指標</th><th>目標</th></tr>
+<tr><td>顯示的引言和原文逐字一致</td><td><b>100%</b>（硬性，不一致就不顯示）</td></tr>
+<tr><td>發言者歸屬正確率</td><td>待第一次評測後訂</td></tr>
+<tr><td>時間戳誤差</td><td>≤ 1 秒</td></tr>
+<tr><td>檢索 Recall@10</td><td>待第一次評測後訂</td></tr>
+<tr><td>立場變化偵測的精確率</td><td>待第一次評測後訂</td></tr>
+</table>
+
+<h2 id="s5">5. 刻意不選的東西</h2>
+<table>
+<tr><th>技術</th><th>不選的理由</th><th>什麼情況會重新考慮</th></tr>
+<tr><td>Elasticsearch / OpenSearch</td><td>維運很重，PostgreSQL 的全文檢索就夠用</td><td>資料量到數百萬則，或需要複雜的聚合查詢</td></tr>
+<tr><td>Pinecone</td><td>綁定託管服務，也沒辦法和出處、發言者在同一個查詢裡一起篩</td><td>—</td></tr>
+<tr><td>Neo4j</td><td>現在的關係都在兩跳以內；多一套資料庫要同步</td><td>多跳查詢變成主要負載</td></tr>
+<tr><td>LangChain / LlamaIndex</td><td>抽象太厚，很難逐步驗證每一步做了什麼</td><td>—</td></tr>
+<tr><td>中文來源、跨語言檢索</td><td>第一版先把英文做到可驗證。中文來源大多是翻譯或媒體轉述（T3），價值較低</td><td>phase 4</td></tr>
+<tr><td>Kafka</td><td>量太小</td><td>同時監控上百位人物</td></tr>
+<tr><td>模型微調、LoRA</td><td>還沒有評測基準前，沒辦法判斷有沒有變好</td><td>phase 4 選配：評測顯示抽取品質卡在某個上限時</td></tr>
+</table>
+
+<h2 id="s6">6. 動工前要先驗證的假設</h2>
+<table>
+<tr><th>假設</th><th>怎麼驗證</th><th>失敗的備案</th></tr>
+<tr><td>WhisperX 在多人座談的詞級時間戳誤差 ≤ 1 秒</td><td>拿 Quantum Day 的 10 句話，和官方自動字幕對照</td><td>改用 mlx-whisper，再加強制對齊</td></tr>
+<tr><td>投資人網站的 IBM Video 重播抓得下來</td><td>用 ffmpeg 直接讀 m3u8</td><td>從瀏覽器擷取串流網址，或人工下載</td></tr>
+<tr><td>混合檢索比單用全文好</td><td>評測集上比較：只用 tsvector、只用向量、兩者合併</td><td>效果差不多，就先只用全文，少一個元件</td></tr>
+<tr><td>LLM 能準確回傳原文的字元位置</td><td>50 段逐字稿</td><td>先切好句子，讓 LLM 改成回傳句子 id</td></tr>
+<tr><td>PostgreSQL 佇列撐得住</td><td>phase 1 實際跑一輪</td><td>Celery 或 Temporal</td></tr>
+</table>
+
+<h2 id="s7">7. 對應分階段計畫</h2>
+<table>
+<tr><th>階段</th><th>這個階段引入的技術</th><th>對應的畫面</th></tr>
+<tr><td>0 資料</td><td>抓取轉接器、L0 原始檔儲存、WhisperX、PyMuPDF</td><td>—</td></tr>
+<tr><td>1 言論庫 + 搜尋</td><td>PostgreSQL + pgvector + 全文、FastAPI、Next.js、逐字驗證器、評測 CI、OpenTelemetry + Langfuse</td><td>搜尋首頁、① 原始證據</td></tr>
+<tr><td>2 主題、時間軸</td><td>立場值 schema、引言模糊比對</td><td>② 立場追蹤、③ 真偽驗證</td></tr>
+<tr><td>3 變化偵測</td><td>SQL 比對規則、涵蓋率表、排程、Email、帳號</td><td>④ 監控</td></tr>
+<tr><td>4 延伸</td><td>Cytoscape.js、中文來源與跨語言檢索（評估 PGroonga）、本地模型比較（Ollama / vLLM）、Weaviate 對照、選配 LoRA</td><td>⑤ 知識圖譜</td></tr>
+</table>
+<div class="callout"><p><b>下一步</b>：依這份選型，寫 phase 0–1 的實作報告，審核通過後才開始寫程式。</p></div>
+
+<h2 id="s8">8. 前端 prototype 怎麼打開</h2>
+<p>在 <code>prototype/</code> 資料夾，直接用瀏覽器打開 <a href="prototype/Main.dc.html"><code>prototype/Main.dc.html</code></a>，不需要安裝任何東西或執行建置。上方導覽列可以切換 6 個畫面。</p>
+<ul>
+<li>介面全部是英文。</li>
+<li>這些頁面原本是在設計畫布上做的。<code>prototype/support.js</code> 是一個小型的本機渲染器，讓它們能直接從硬碟打開。</li>
+<li>字型從 Google Fonts 載入，離線時會改用系統字型。</li>
+<li>引言都是真實的公開發言，也都核對過；標 [待收錄] 的是還沒蒐集的資料。</li>
+</ul>
+</main>
+</body>
+</html>

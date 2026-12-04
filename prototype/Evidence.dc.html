@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ECHO Original Evidence</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F2}
+a{color:#2447C9}a:hover{color:#16308F}
+.nav a{color:#3D424C;text-decoration:none}.nav a:hover{color:#15171C}
+</style>
+</helmet>
+<div style="min-height: 1460px; background: #F6F5F2; color: #15171C; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+<header class="nav" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 16px 40px; background: #FFFFFF; border-bottom: 1px solid #E3E1DC">
+<a href="Main.dc.html" style="display: flex; align-items: baseline; gap: 10px; color: #15171C"><span style="font-weight: 700; font-size: 20px; letter-spacing: 0.12em">ECHO</span><span style="font-size: 12px; color: #5B606B">Public Statement Intelligence</span></a>
+<nav style="display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 14px; flex: 1 1 auto">
+<a href="Main.dc.html">Search</a>
+<a href="Evidence.dc.html" style="color: #15171C; font-weight: 600">Evidence</a>
+<a href="Position.dc.html">Positions</a>
+<a href="Verify.dc.html">Verify</a>
+<a href="Monitor.dc.html">Monitor</a>
+<a href="Graph.dc.html">Graph</a>
+</nav>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 36px 40px 64px">
+<a href="Main.dc.html" style="font-size: 14px">← Back to results</a>
+<h1 style="margin: 10px 0 4px; font-size: 28px; line-height: 1.3">GTC 2025 · Quantum Day panel: “Quantum Computing: Where We Are and Where We’re Headed”</h1>
+<p style="margin: 0 0 24px; color: #5B606B">2025-03-20 · Moderated by Jensen Huang · NVIDIA Developer official YouTube · 2:03:20</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+<section style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="position: relative; aspect-ratio: 16 / 9; background: #15171C; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #FFFFFF">
+<a href="{{ ytUrl }}" aria-label="Play on YouTube from {{ cur.ts }}" style="width: 76px; height: 76px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="#15171C"></path></svg>
+</a>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 15px">Play from {{ cur.ts }}</div>
+<div style="font-size: 12px; color: #B9BCC4">Video embed area · the full product embeds the player and seeks to the quote</div>
+</div>
+
+<div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #5B606B; font-family: 'JetBrains Mono', monospace"><span>0:00:00</span><span>2 statements indexed in this video</span><span>2:03:20</span></div>
+<div style="position: relative; height: 10px; margin-top: 6px; background: #E3E1DC; border-radius: 5px">
+<div style="position: absolute; left: 1.7%; top: -5px; width: 4px; height: 20px; background: #C2410C; border-radius: 2px"></div>
+<div style="position: absolute; left: 4.3%; top: -5px; width: 4px; height: 20px; background: #C2410C; border-radius: 2px"></div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="{{ moments }}" as="m" hint-placeholder-count="2">
+<button type="button" onClick="{{ m.pick }}" style="{{ m.style }}"><span style="font-family: 'JetBrains Mono', monospace">{{ m.ts }}</span>  {{ m.label }}</button>
+</sc-for>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 22px 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px">
+<h2 style="margin: 0; font-size: 16px">Transcript and context</h2>
+<button type="button" onClick="{{ toggleWide }}" style="padding: 6px 14px; border: 1px solid #C9C6BF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">{{ wideLabel }}</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ segs }}" as="s" hint-placeholder-count="4">
+<div style="{{ s.row }}">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B606B; flex: 0 0 64px">{{ s.t }}</span>
+<p style="margin: 0; flex: 1 1 auto; min-width: 0">{{ s.text }}</p>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ cur.hint }}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 16px; padding: 12px 14px; background: #FBE6D8; border-radius: 8px; font-size: 14px; color: #5E2306"><b>Context note: </b>{{ cur.hint }}</div>
+</sc-if>
+</section>
+</section>
+
+<aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 20px 22px">
+<h2 style="margin: 0 0 12px; font-size: 15px">This statement</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 8px 10px; font-size: 14px">
+<dt style="color: #5B606B">Speaker</dt><dd style="margin: 0">Jensen Huang</dd>
+<dt style="color: #5B606B">Role</dt><dd style="margin: 0">NVIDIA CEO · panel moderator</dd>
+<dt style="color: #5B606B">Timestamp</dt><dd style="margin: 0; font-family: 'JetBrains Mono', monospace">{{ cur.ts }}</dd>
+<dt style="color: #5B606B">Source</dt><dd style="margin: 0"><span style="padding: 2px 8px; border-radius: 6px; background: #15171C; color: #FFFFFF; font-weight: 700; font-size: 12px">T1</span> Original recording</dd>
+<dt style="color: #5B606B">Text from</dt><dd style="margin: 0">YouTube auto-captions (en-orig)</dd>
+<dt style="color: #5B606B">Verbatim</dt><dd style="margin: 0">✓ Matches caption text</dd>
+<dt style="color: #5B606B">Human review</dt><dd style="margin: 0; color: #8A3409">Not yet reviewed</dd>
+<dt style="color: #5B606B">Fetched</dt><dd style="margin: 0">2026-12-04</dd>
+</dl>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px">Cite</h2>
+<p style="margin: 0; font-size: 13px; color: #3D424C; background: #F6F5F2; padding: 10px 12px; border-radius: 8px; word-break: break-all">Jensen Huang, GTC 2025 Quantum Day, 2025-03-20, {{ cur.ts }}. {{ ytUrl }}</p>
+<button type="button" style="height: 44px; border: 0; border-radius: 8px; background: #15171C; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Copy citation with timestamp link</button>
+<a href="Verify.dc.html" style="font-size: 14px">View evidence chain</a>
+<a href="Position.dc.html" style="font-size: 14px">Add to “Quantum computing” timeline</a>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1460}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 'B', wide: false }; }
+  renderVals() {
+    const data = {
+      A: { ts: '0:02:08', sec: 128, label: '“sometimes it comes out wrong”', hint: 'Right after this he says building CUDA took over 20 years, so “time horizons of 5 10 15 20 years is really nothing to me.” Clipping that line on its own flips what he meant.',
+        segs: [
+          { t: '0:02:06', text: '…I’m I’m trying to lower the bar here', wide: true },
+          { t: '0:02:08', text: 'some of the time I I say something right and and sometimes sometimes it comes out wrong.', hit: true },
+          { t: '0:02:16', text: 'And and uh so what happened was somebody asked me uh how long before a quantum computer uh will be will be useful and um and remember this is from somebody who’s built a computing platform', wide: false },
+          { t: '0:02:50', text: 'it’s taken us over 20 years. So the idea that time horizons of 5 10 15 20 years is really nothing to me.', wide: true }
+        ] },
+      B: { ts: '0:05:15', sec: 315, label: '“explain why he was wrong”', hint: '',
+        segs: [
+          { t: '0:04:55', text: 'wouldn’t it be amazing if the CEOs the technology leaders … were coming together for the very first time to talk about it', wide: true },
+          { t: '0:05:09', text: 'and um and of course in the process they could they could explain why I was wrong.', wide: false },
+          { t: '0:05:15', text: 'You know, this is going to be the this is the first event in history where where a company where a company CEO invites all of the guests to explain why he was wrong,', hit: true },
+          { t: '0:05:24', text: 'but I don’t know. So, that’s what makes this movie so great. That’s what makes this this event so great.', wide: true }
+        ] }
+    };
+    const { sel, wide } = this.state;
+    const cur = data[sel];
+    const btn = 'padding: 10px 16px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; min-height: 44px; ';
+    return {
+      cur,
+      ytUrl: 'https://www.youtube.com/watch?v=9XB-LsfpvCU&t=' + cur.sec + 's',
+      moments: ['A', 'B'].map((k) => ({ ts: data[k].ts, label: data[k].label, pick: () => this.setState({ sel: k }),
+        style: btn + (k === sel ? 'background: #15171C; color: #FFFFFF; border: 1px solid #15171C' : 'background: #FFFFFF; color: #15171C; border: 1px solid #C9C6BF') })),
+      segs: cur.segs.filter((s) => wide || !s.wide).map((s) => ({ ...s,
+        row: 'display: flex; gap: 14px; padding: 8px 10px; border-radius: 8px; ' + (s.hit ? 'background: #FFF3C4; font-weight: 600' : 'color: #3D424C') })),
+      wideLabel: wide ? 'Show less context' : 'Show more context',
+      toggleWide: () => this.setState({ wide: !wide })
+    };
+  }
+}
+</script>
+</body>
+</html>
