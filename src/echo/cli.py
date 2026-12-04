@@ -113,6 +113,34 @@ def fetch(
         raise typer.Exit(1)
 
 
+@app.command("measure-offsets")
+def measure_offsets(remeasure: bool = typer.Option(False, help="Measure again even if already recorded.")) -> None:
+    """Record where the official IBM replay player starts within each downloaded IBM file."""
+    from echo.adapters.ibm_video import measure_player_offset
+
+    manifest = Manifest(data_dir() / "manifest.jsonl")
+    rows = manifest.read()
+    changed, errors = 0, []
+    for i, o in enumerate(rows):
+        if o.adapter != "ibm_video" or (o.player_offset_s is not None and not remeasure):
+            continue
+        try:
+            offset = measure_player_offset(str(o.source_url))
+        except AdapterError as e:
+            errors.append(f"{o.event_id}: {e}")
+            continue
+        rows[i] = o.model_copy(update={"player_offset_s": offset})
+        changed += 1
+        typer.echo(f"{o.event_id}: player starts at {offset:.1f} s of the file")
+    if changed:
+        manifest.replace_all(rows)
+    for err in errors:
+        typer.echo(f"ERROR {err}", err=True)
+    typer.echo(f"done: {changed} offsets recorded")
+    if errors:
+        raise typer.Exit(1)
+
+
 @app.command()
 def verify() -> None:
     """Recompute every raw file's sha256 and compare with the manifest."""

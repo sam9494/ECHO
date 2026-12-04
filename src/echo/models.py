@@ -69,6 +69,14 @@ class RawObject(BaseModel):
     size_bytes: int
     media_type: str
     duration_s: float | None = None
+    # Where the official player starts within this file, in seconds. IBM Video replays can hide a
+    # lead-in (pre-show, silence): file time minus this offset is the time shown on the official
+    # replay. None means not measured; such files start where their replay starts.
+    player_offset_s: float | None = None
+
+    def replay_time_s(self, file_time_s: float) -> float:
+        """Time on the official replay for a time in this file."""
+        return file_time_s - (self.player_offset_s or 0.0)
 
 
 class Alias(BaseModel):

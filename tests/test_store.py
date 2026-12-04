@@ -42,3 +42,17 @@ def test_manifest_appends_once_per_file_and_url(tmp_path):
     assert not m.append(_obj())  # same bytes, same URL, same event: no second line
     assert m.append(_obj(url="https://example.com/mirror"))
     assert [o.source_url.unicode_string() for o in m.read()] == ["https://example.com/x", "https://example.com/mirror"]
+
+
+def test_replay_time_and_manifest_rewrite(tmp_path):
+    m = Manifest(tmp_path / "manifest.jsonl")
+    m.append(_obj())
+    m.append(_obj(url="https://example.com/y"))
+    assert "player_offset_s" not in (tmp_path / "manifest.jsonl").read_text()  # unset fields are not written
+    rows = m.read()
+    rows[0] = rows[0].model_copy(update={"player_offset_s": 2494.0})
+    m.replace_all(rows)
+    again = m.read()
+    assert again[0].player_offset_s == 2494.0 and again[1].player_offset_s is None
+    assert again[0].replay_time_s(3600.0) == 1106.0
+    assert again[1].replay_time_s(3600.0) == 3600.0

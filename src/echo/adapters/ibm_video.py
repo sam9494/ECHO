@@ -20,6 +20,14 @@ from echo.l0.store import RawStore
 from echo.models import Event, RawObject, SourceKind, SourceRef
 
 _RECORDED = re.compile(r"video\.ibm\.com/(?:embed/)?recorded/(\d+)")
+# Reads the player's position in the file (video.currentTime) and the time the player shows.
+_POSITION_JS = """() => {
+  const v = document.querySelector('video');
+  const shown = document.querySelector('.videoProgressLength.firstProgressText');
+  const length = document.querySelector('.videoLength');
+  return {file: v ? v.currentTime : 0, shown: shown ? shown.textContent.trim() : null,
+          length: length ? length.textContent.trim() : null};
+}"""
 _SEGMENT = re.compile(r'https://[^\s"]+')
 
 
@@ -28,6 +36,49 @@ def recorded_id(url: str) -> str:
     if not m:
         raise AdapterError(f"not an IBM Video recorded URL: {url}")
     return m.group(1)
+
+
+def parse_clock(text: str) -> int:
+    """'01:12:50' or '00:02' -> seconds."""
+    secs = 0
+    for part in text.strip().split(":"):
+        secs = secs * 60 + int(part)
+    return secs
+
+
+def offset_from_position(file_time_s: float, shown: str) -> float:
+    """Player start within the file. The shown clock has 1 s resolution, so the result is within about 1 s."""
+    return round(max(0.0, file_time_s - parse_clock(shown)), 1)
+
+
+def read_player_offset(page, timeout_s: int = 40) -> float:
+    """After play is pressed: wait until the video has a position, then compare it with the shown clock."""
+    for _ in range(timeout_s * 2):
+        pos = page.evaluate(_POSITION_JS)
+        if pos["file"] > 0 and pos["shown"]:
+            return offset_from_position(pos["file"], pos["shown"])
+        page.wait_for_timeout(500)
+    raise AdapterError("the IBM player never reported a playback position")
+
+
+def measure_player_offset(url: str) -> float:
+    """Open the official player for a recorded URL and measure where it starts within the file."""
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import sync_playwright
+
+    embed = f"https://video.ibm.com/embed/recorded/{recorded_id(url)}"
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_context(user_agent=BROWSER_UA, locale="en-US").new_page()
+            page.goto(embed, wait_until="domcontentloaded", timeout=60_000)
+            page.wait_for_timeout(4_000)
+            page.click("[class*=play]", timeout=8_000)
+            offset = read_player_offset(page)
+            browser.close()
+            return offset
+    except PlaywrightError as e:
+        raise AdapterError(f"browser error for {url}: {str(e).splitlines()[0]}") from e
 
 
 def segment_urls(playlist: str, host: str) -> list[str]:
@@ -51,7 +102,7 @@ def probe_duration(path: Path) -> float | None:
 
 class IBMVideoAdapter:
     name = "ibm_video"
-    version = "1"
+    version = "2"  # 2: records player_offset_s
     retries = 4  # CDN gateway errors (502/503/504) and timeouts are usually transient
 
     def _segment(self, ctx, page, url: str, label: str) -> bytes:
@@ -103,6 +154,7 @@ class IBMVideoAdapter:
                 page.wait_for_timeout(1_000)
             if "playlist" not in got or "chunk" not in got:
                 raise AdapterError(f"the IBM player did not request an audio playlist for {embed}")
+            offset = read_player_offset(page)
 
             urls = segment_urls(got["playlist"].text(), urlparse(got["chunk"]).netloc)
             out_path = Path(td) / "audio.mp4"
@@ -112,4 +164,4 @@ class IBMVideoAdapter:
             browser.close()
             obj = store_file(store, out_path, adapter=self, event=event, source_url=str(ref.url),
                              kind=SourceKind.AUDIO, media_type="audio/mp4", duration_s=probe_duration(out_path))
-        return [obj]
+        return [obj.model_copy(update={"player_offset_s": offset})]

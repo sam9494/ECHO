@@ -125,7 +125,7 @@
   speakers: [jensen-huang]
   sources:
     - {adapter: ibm_video, url: "https://video.ibm.com/recorded/134164455", tier: T1}
-  note: source of the quantum "15 to 30 years" remark at 1:03:57 (see poc/RESULTS.md)
+  note: source of the quantum "15 to 30 years" remark at 0:42:15 of the official replay, 1:03:57 of the raw file (see poc/RESULTS.md)
 
 - id: 2025-03-18-gtc-2025-keynote
   title: GTC 2025 Keynote

@@ -94,3 +94,12 @@ def test_network_errors_become_adapter_errors(tmp_path, event):
     with pytest.raises(AdapterError, match="network error"):
         PDFAdapter(_client(boom)).fetch(event, SourceRef(adapter="pdf", url="https://example.com/t.pdf", tier="T2"),
                                         RawStore(tmp_path))
+
+
+def test_player_clock_and_offset():
+    from echo.adapters.ibm_video import offset_from_position, parse_clock
+
+    assert parse_clock("01:12:50") == 4370 and parse_clock("00:02") == 2
+    assert offset_from_position(2493.97, "00:00") == 2494.0  # GTC 2025: player starts 41.6 min into the file
+    assert offset_from_position(0.4, "00:00") == 0.4
+    assert offset_from_position(1.2, "00:02") == 0.0  # never negative

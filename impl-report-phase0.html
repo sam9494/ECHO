@@ -116,7 +116,7 @@
 <li><b>原因</b>：播放清單網址帶有時效 token，裡面每一段的網址都用 <code>__host__</code> 佔位，由播放器換成實際的 CDN 主機。直接用 ffmpeg 讀取會被拒（403）。</li>
 <li><b>可行的做法</b>：用無頭瀏覽器打開官方嵌入播放器並按播放；在同一個工作階段取得音訊播放清單，再把 <code>__host__</code> 換成播放器實際使用的主機，逐段下載。片段網址本身不帶 token。</li>
 <li><b>結果</b>：918 段全部下載成功，得到 1:31:39 的 AAC 音訊（55.6 MB），依序下載花了約 8 分鐘。</li>
-<li><b>找到原話了，在 1:03:57。</b>先用 Whisper small 轉錄整段（1,146 段），用「quantum」找到位置，再用 medium 模型只重轉前後 75 秒（約 30 秒跑完）：
+<li><b>找到原話了，在檔案的 1:03:57（官方重播上是 0:42:15，2026-12-04 更正）。</b>先用 Whisper small 轉錄整段（1,146 段），用「quantum」找到位置，再用 medium 模型只重轉前後 75 秒（約 30 秒跑完）：
 <blockquote>“And so if you kind of said 15 years for very useful quantum computers, that would probably be on the early side. If you said 30 is probably on the late side, but if you picked 20, I think a whole bunch of us would believe it.”</blockquote>
 這句話可以從 T3（媒體轉述）升級成 <b>T1</b>（原始錄影）。</li>
 <li><b>前後文有媒體沒報的部分</b>：
@@ -334,7 +334,7 @@ echo verify                                              # 重算所有原始檔
 <tr><td>KR3 別名表、任期表</td><td><span class="tag ok">達成</span></td><td>9 個別名（黃仁勳有 Jensen Huang、Jen Hsun Huang、Jen-Hsun Huang 三種寫法）、4 段任期。對照 8-K 原文後修正：Kress 暫代 CEO 期間仍兼任財務長</td></tr>
 <tr><td>KR4 資料層 2 個假設</td><td><span class="tag ok">達成</span></td><td>IBM Video：抓得下來，但要用瀏覽器 session 的方法，不是 ffmpeg。時間戳：見 KR5</td></tr>
 <tr><td>KR5 跳得到引言</td><td><span class="tag ok">達成（改定義後）</span></td><td>原定義「誤差 ≤ 1 秒」9/10；改用「從引言前 1 秒開始播」後 10/10</td></tr>
-<tr><td>待決定</td><td><span class="tag warn">IBM 播放器起點偏移</span></td><td>官方播放器會跳過錄音開頭一段（GTC 2025 約 41.5 分鐘、GTC 2024 約 18.8 分鐘），所以檔案時間 ≠ 重播時間。CES 2025、2026 沒有偏移。要決定怎麼記錄這個偏移，見 poc/RESULTS.md 第 4 節</td></tr>
+<tr><td>已處理</td><td><span class="tag ok">IBM 播放器起點偏移</span></td><td>官方播放器會跳過錄音開頭一段，所以檔案時間 ≠ 重播時間。決定採 A：每段錄音量出偏移量記在 manifest（<code>player_offset_s</code>），原始檔不動。7 段裡 6 段有偏移，最大 GTC 2025 的 41.6 分鐘。CES 2025 也有 21.7 分鐘的偏移，所以引言在官方重播上是 0:42:15，不是之前寫的 1:03:57。見 poc/RESULTS.md 第 4 節</td></tr>
 </table>
 <p>和報告不同的地方：CLI 改名 <code>echoctl</code>（<code>echo</code> 和 shell 內建指令撞名）；YouTube 影音下載改用 Node 當 JavaScript runtime（不用另外裝 deno）；KR4、KR5 的定義有改，見 03 文件。</p>
 
