@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：北極星指標與 OKR</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .hero { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; margin: 8px 0 24px; }
+  .hero .name { font-size: 1.5rem; font-weight: 700; }
+  .hero .tagline { font-size: 1.15rem; color: var(--accent); margin: 4px 0 12px; font-style: italic; }
+  .hero p { margin: 6px 0; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.bad { border-left-color: var(--bad); }
+  .callout p { margin: 6px 0; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+  .cards div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .cards b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+  .cards span { color: var(--muted); font-size: .92rem; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .88rem; line-height: 1.6; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  blockquote { margin: 14px 0; padding: 10px 18px; border-left: 4px solid var(--line); color: var(--fg); background: var(--card); border-radius: 0 6px 6px 0; }
+  @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="00_產品定位.html">00 產品定位</a><a href="01_資料來源可行性報告.html">01 資料來源可行性報告</a><a href="02_技術選型報告.html">02 技術選型報告</a><b>03 北極星指標與 OKR</b><a href="prototype/Main.dc.html">前端 prototype</a></nav>
+
+<h1>ECHO：北極星指標與 OKR</h1>
+<div class="meta">依分階段計畫（Phase 0–4）訂定 · 2026-12-04</div>
+
+<div class="hero">
+<div class="name">北極星指標</div>
+<div class="tagline">每週「查證完成」次數（Weekly Verified Lookups）</div>
+<p>定義：使用者搜尋或查證後，<b>點開一則 T1／T2 言論的原始出處</b>（影片跳到那一秒，或文件翻到那一段）。每週計算這個次數。</p>
+<p class="small">OKR 裡的數字都是起始目標，實際做法是先量出基準線再調整。每個 phase 達到「過關條件」才進下一個 phase。</p>
+</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#nsm">北極星指標</a></li>
+<li><a href="#guard">護欄指標（每個 phase 都適用）</a></li>
+<li><a href="#p0">Phase 0：資料</a></li>
+<li><a href="#p1">Phase 1：言論庫和搜尋</a></li>
+<li><a href="#p2">Phase 2：主題和時間軸</a></li>
+<li><a href="#p3">Phase 3：變化偵測和監控</a></li>
+<li><a href="#p4">Phase 4：兌現查核和延伸</a></li>
+<li><a href="#map">總覽</a></li>
+</ol></div>
+
+<h2 id="nsm">1. 北極星指標</h2>
+<p><b>為什麼選它：</b>ECHO 的價值不在「找到一句話」，而在「確認這句話真的是他說的」。點開原始出處這個動作，代表使用者拿到了證據。</p>
+<table>
+<tr><th>沒選的指標</th><th>為什麼不適合</th></tr>
+<tr><td>搜尋次數</td><td>搜了沒點開，不代表他相信結果</td></tr>
+<tr><td>收錄言論數</td><td>只鼓勵衝量，不管能不能驗證</td></tr>
+<tr><td>註冊人數</td><td>和「拿到證據」這個價值無關</td></tr>
+</table>
+
+<h3>各 phase 看的主指標</h3>
+<p>北極星指標要有外部使用者才量得到，所以前幾個 phase 先看代理指標。</p>
+<table>
+<tr><th>Phase</th><th>主指標</th><th>定義</th></tr>
+<tr><td>0</td><td>可重跑的原始檔數</td><td>原始檔有 sha256、來源網址、抓取時間，能重新驗證</td></tr>
+<tr><td>1</td><td>可驗證言論數</td><td>同時符合三個條件：帶 T1／T2 錨點、逐字比對通過、發言者已確認</td></tr>
+<tr><td>2</td><td>試用者的查證任務成功率</td><td>給試用者一句話去查證，能在時間內找到原始出處的比例</td></tr>
+<tr><td>3 起</td><td><b>每週查證完成次數</b>（北極星）</td><td>見上方定義</td></tr>
+</table>
+
+<h3>支撐北極星的輸入指標</h3>
+<table>
+<tr><th>面向</th><th>指標</th></tr>
+<tr><td>覆蓋</td><td>已處理的公開活動數、可驗證言論數</td></tr>
+<tr><td>品質</td><td>發言者歸屬正確率、時間戳誤差</td></tr>
+<tr><td>檢索</td><td>評測集的 Recall@10、查詢延遲</td></tr>
+<tr><td>回訪</td><td>每週回訪的使用者數、每週重點 email 的開信率</td></tr>
+</table>
+
+<h2 id="guard">2. 護欄指標（每個 phase 都適用）</h2>
+<p>這些變差，北極星指標漲了也不算數。</p>
+<table>
+<tr><th>護欄</th><th>標準</th></tr>
+<tr><td>顯示的引言和原文不一致</td><td><b>0 則</b>（硬性）</td></tr>
+<tr><td>發言者張冠李戴</td><td>≤ 2%</td></tr>
+<tr><td>立場變化誤報</td><td>精確率 ≥ 0.8</td></tr>
+<tr><td>每則言論的處理成本</td><td>先量出基準線，之後不能上升</td></tr>
+</table>
+
+<h2 id="p0">3. Phase 0：資料</h2>
+<div class="callout"><p><b>O：把英文原始資料抓齊、存好，而且隨時能重跑</b></p></div>
+<table>
+<tr><th>KR</th><th>目標</th></tr>
+<tr><td>KR1</td><td>≥ 40 場英文公開活動的原始檔進入 L0（法說會、主題演講、分析師問答）</td></tr>
+<tr><td>KR2</td><td>100% 原始檔都有 sha256、來源網址、抓取時間，可以重新驗證</td></tr>
+<tr><td>KR3</td><td>別名表、任期表完成（任期以 SEC 8-K 為準）</td></tr>
+<tr><td>KR4</td><td>技術選型報告列出的 6 個假設都有驗證結果（包括 IBM Video 重播下載）</td></tr>
+<tr><td>KR5</td><td>拿 Quantum Day 的 10 句話對照：轉錄時間戳誤差 ≤ 1 秒的比例 ≥ 95%</td></tr>
+</table>
+<p><b>過關條件：</b>資料清單和驗證報告完成。</p>
+
+<h2 id="p1">4. Phase 1：言論庫和搜尋</h2>
+<div class="callout"><p><b>O1：每一句話都查得到出處</b></p></div>
+<table>
+<tr><th>KR</th><th>目標</th></tr>
+<tr><td>KR1</td><td>≥ 1,500 則可驗證言論</td></tr>
+<tr><td>KR2</td><td>顯示的引言逐字一致率 <b>100%</b>，每次更新都全量自動檢查</td></tr>
+<tr><td>KR3</td><td>發言者歸屬正確率 ≥ 98%（人工抽查 200 則）</td></tr>
+</table>
+<div class="callout"><p><b>O2：搜尋能可靠回答「他說過什麼」</b></p></div>
+<table>
+<tr><th>KR</th><th>目標</th></tr>
+<tr><td>KR1</td><td>50 題評測集的 Recall@10 ≥ 0.85</td></tr>
+<tr><td>KR2</td><td>查詢延遲 p95 &lt; 1.5 秒</td></tr>
+<tr><td>KR3</td><td>每次改 prompt 或模型，評測都在 CI 自動跑</td></tr>
+<tr><td>KR4</td><td>100% 的 LLM 呼叫都有追蹤記錄（輸入、輸出、延遲、成本）</td></tr>
+</table>
+<p><b>過關條件：</b>「搜尋」和「原始證據」兩個畫面可以用真實資料展示。</p>
+
+<h2 id="p2">5. Phase 2：主題和時間軸</h2>
+<div class="callout"><p><b>O1：一個主題能看出完整的立場軌跡</b></p></div>
+<table>
+<tr><th>KR</th><th>目標</th></tr>
+<tr><td>KR1</td><td>量子運算、產品路線圖兩個主題的時間軸完整</td></tr>
+<tr><td>KR2</td><td>立場值抽取正確率 ≥ 90%（人工標註比對）</td></tr>
+<tr><td>KR3</td><td>拿 20 則媒體引言，能追回原始出處的比例 ≥ 80%</td></tr>
+</table>
+<div class="callout"><p><b>O2：第一次驗證有人需要它</b></p></div>
+<table>
+<tr><th>KR</th><th>目標</th></tr>
+<tr><td>KR1</td><td>5 位外部試用者完成查證任務</td></tr>
+<tr><td>KR2</td><td>查證任務成功率 ≥ 80%</td></tr>
+</table>
+<p><b>過關條件：</b>「立場追蹤」和「真偽驗證」兩個畫面可以用真實資料展示。</p>
+
+<h2 id="p3">6. Phase 3：變化偵測和監控</h2>
+<div class="callout"><p><b>O1：自動找出立場變化</b></p></div>
+<table>
+<tr><th>KR</th><th>目標</th></tr>
+<tr><td>KR1</td><td>在標註過的資料上，變化偵測的精確率 ≥ 0.8，召回率有量出數字</td></tr>
+<tr><td>KR2</td><td>量子運算 2025 年 1 月到 3 月的改口能被自動偵測，並設成回歸測試</td></tr>
+<tr><td>KR3</td><td>涵蓋率表覆蓋 100% 已收錄活動，「悄悄不再提」算得出分母</td></tr>
+<tr><td>KR4</td><td>新活動公開後 24 小時內處理完</td></tr>
+</table>
+<div class="callout"><p><b>O2：讓人願意回來</b></p></div>
+<table>
+<tr><th>KR</th><th>目標</th></tr>
+<tr><td>KR1</td><td>10 位外部試用者，其中 ≥ 5 位連續 3 週每週回訪</td></tr>
+<tr><td>KR2</td><td>北極星指標達到每週 ≥ 50 次</td></tr>
+<tr><td>KR3</td><td>每週重點 email 的開信率 ≥ 40%</td></tr>
+</table>
+<p><b>過關條件：</b>「監控」畫面和每週重點 email 上線。</p>
+
+<h2 id="p4">7. Phase 4：兌現查核和延伸</h2>
+<div class="callout"><p><b>O1：說好的和實際的對得起來</b></p></div>
+<table>
+<tr><th>KR</th><th>目標</th></tr>
+<tr><td>KR1</td><td>路線圖四代平台（Hopper 到 Feynman）的「第一次公布 vs 實際」全部填完</td></tr>
+<tr><td>KR2</td><td>財測和實際財報的對照涵蓋 [待定] 季</td></tr>
+</table>
+<div class="callout"><p><b>O2：流程能套用到第二個人</b></p></div>
+<table>
+<tr><th>KR</th><th>目標</th></tr>
+<tr><td>KR1</td><td>新增第二位人物，兩週內達到 ≥ 300 則可驗證言論</td></tr>
+<tr><td>KR2</td><td>「知識圖譜」畫面能比較兩人對同一主題的立場</td></tr>
+</table>
+<div class="callout"><p><b>O3：每個技術決定都有數字</b></p></div>
+<table>
+<tr><th>KR</th><th>目標</th></tr>
+<tr><td>KR1</td><td>3 份對照實驗報告：pgvector vs Weaviate、本地模型 vs Claude、混合檢索 vs 只用全文</td></tr>
+<tr><td>KR2</td><td>每則言論的處理成本比 Phase 1 基準線低 [待定]%</td></tr>
+</table>
+<p class="small">中文來源和跨語言檢索也在這個 phase 評估，是否做依前面的結果決定。</p>
+
+<h2 id="map">8. 總覽</h2>
+<table>
+<tr><th>Phase</th><th>Objective</th><th>主指標</th><th>過關後能展示的畫面</th></tr>
+<tr><td>0 資料</td><td>原始資料抓齊、可重跑</td><td>可重跑的原始檔數</td><td>—</td></tr>
+<tr><td>1 言論庫和搜尋</td><td>每句話查得到出處；搜尋可靠</td><td>可驗證言論數</td><td>搜尋、原始證據</td></tr>
+<tr><td>2 主題和時間軸</td><td>看出立場軌跡；第一次驗證需求</td><td>查證任務成功率</td><td>立場追蹤、真偽驗證</td></tr>
+<tr><td>3 變化偵測和監控</td><td>自動找出變化；讓人回來</td><td><b>每週查證完成次數</b></td><td>監控</td></tr>
+<tr><td>4 兌現查核和延伸</td><td>說好 vs 實際；套用到第二人；決定有數字</td><td>每週查證完成次數</td><td>知識圖譜</td></tr>
+</table>
+<div class="callout warn"><p><b>底線：</b>顯示的引言逐字一致率 100%，比任何成長數字都優先。這一條沒過，該 phase 就不算完成。</p></div>
+</main>
+</body>
+</html>
