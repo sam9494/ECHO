@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：產品定位</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .hero { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; margin: 8px 0 24px; }
+  .hero .name { font-size: 1.5rem; font-weight: 700; }
+  .hero .tagline { font-size: 1.15rem; color: var(--accent); margin: 4px 0 12px; font-style: italic; }
+  .hero p { margin: 6px 0; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.bad { border-left-color: var(--bad); }
+  .callout p { margin: 6px 0; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+  .cards div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .cards b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+  .cards span { color: var(--muted); font-size: .92rem; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .88rem; line-height: 1.6; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  blockquote { margin: 14px 0; padding: 10px 18px; border-left: 4px solid var(--line); color: var(--fg); background: var(--card); border-radius: 0 6px 6px 0; }
+  @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+
+<nav class="pages"><b>00 產品定位</b><a href="01_資料來源可行性報告.html">01 資料來源可行性報告</a></nav>
+
+<h1>ECHO：產品定位</h1>
+<div class="meta">第一個案例：黃仁勳（Jensen Huang）／NVIDIA · 整理日：2026-12-04</div>
+
+<div class="hero">
+  <div class="name">ECHO</div>
+  <div class="small" style="margin-top:2px">Public Statement Intelligence</div>
+  <div class="tagline">The search engine for what people actually said.</div>
+  <p>讓使用者能夠<b>追蹤、驗證、比較</b>一個人的公開言論，並且找出他的立場是否發生改變。</p>
+  <p>它不只是搜尋名言，而是建立一個<b>可以查詢、追蹤、驗證</b>的公開言論資料庫。</p>
+</div>
+
+<div class="toc">
+  <b>目錄</b>
+  <ol>
+    <li><a href="#core">核心功能</a></li>
+    <li><a href="#why">為什麼第一個案例選黃仁勳</a></li>
+    <li><a href="#verify">「驗證」驗證的是什麼</a></li>
+    <li><a href="#provenance">出處等級與不能違反的規則</a></li>
+    <li><a href="#speaker">發言者歸屬：誰說的、以什麼身分說的</a></li>
+    <li><a href="#model">資料模型</a></li>
+    <li><a href="#stance">立場變化偵測</a></li>
+    <li><a href="#risk">風險與產品設計</a></li>
+    <li><a href="#diff">跟現有工具差在哪</a></li>
+    <li><a href="#mvp">MVP 範圍與評測</a></li>
+    <li><a href="#phases">分階段計畫</a></li>
+    <li><a href="#skills">用到的技術</a></li>
+  </ol>
+</div>
+
+<h2 id="core">1. 核心功能</h2>
+<div class="cards">
+  <div><b>搜尋：他說過什麼</b><span>用自然語言查詢（中文或英文），回傳逐字原文、時間、場合，每一則都附出處等級，可以一鍵跳到原始出處或影片時間點</span></div>
+  <div><b>追蹤：他怎麼說的</b><span>以「主題」為單位排出時間軸，看同一件事從第一次提到現在，說法怎麼演變</span></div>
+  <div><b>比較：他改口了嗎</b><span>自動標出立場變化、目標延後、悄悄不再提的事，也比較他本人的說法和他的公司在正式文件裡的寫法</span></div>
+</div>
+
+<h2 id="why">2. 為什麼第一個案例選黃仁勳</h2>
+<table>
+  <tr><th>條件</th><th>黃仁勳／NVIDIA 的狀況</th></tr>
+  <tr><td>大量可以追溯到原始出處的言論</td><td>每年 GTC、Computex 等主題演講都有官方影片；GTC 2026 還有<b>官方逐字稿</b>，附影片時間點連結。近幾季的法說會都有官方逐字稿</td></tr>
+  <tr><td>有可以驗證的立場變化</td><td><b>量子運算</b>：2025 年 1 月說實用的量子電腦「15 年算早、30 年算晚、20 年比較可能」，兩個多月後在 GTC 的 Quantum Day 公開說自己講錯了。這是教科書等級的改口案例</td></tr>
+  <tr><td>有可以核對的承諾</td><td><b>產品路線圖</b>：Blackwell → Rubin → Feynman 每年一代，推出時間可以對照實際；公司每季也給<b>數字財測</b>（營收 ± 3%、毛利率區間），可以用財報確定性核對</td></tr>
+  <tr><td>本人和公司的說法可以比較</td><td>NVIDIA 上市多年，有完整的 10-K、10-Q、8-K</td></tr>
+  <tr><td>社群貼文</td><td>X 帳號 @JensenHuang 已確認是本人（認證、NVIDIA 組織徽章、簡介連到 NVIDIA 官方介紹頁）。但 2026 年 7 月 24 日才發第一則，到 12 月初共 22 則，只能當<b>補充來源</b></td></tr>
+  <tr><td>多語言</td><td>他的演講以英文為主，但 NVIDIA 官方影片附有繁體中文字幕，台灣媒體也大量用中文報導。可以做<b>用中文查、找到英文原話</b>的跨語言檢索。<br><span class="small">注意：實測的繁中字幕內容和英文逐句對應，判斷是翻譯，不是他說的中文原話，所以不能當成引言。</span></td></tr>
+</table>
+<p class="small">另外，2026 年 11 月發生了辭職與復職事件，讓「以什麼身分說話」變成真實需求（見第 5 節），但也帶來高敏感主題的風險（見第 8 節）。</p>
+
+<h2 id="verify">3. 「驗證」驗證的是什麼</h2>
+<p>「驗證」可以有兩種意思，兩者是不同的產品：</p>
+<table>
+  <tr><th></th><th>A. 這句話是不是他說的（出處驗證）</th><th>B. 他說的內容有沒有兌現（兌現查核）</th></tr>
+  <tr><td>例子</td><td>「黃仁勳真的說過量子電腦還要 15 到 30 年嗎？在哪裡說的？原話是什麼？」</td><td>「他說的下一代架構有照時程推出嗎？」</td></tr>
+  <tr><td>正確答案從哪來</td><td>原始影片、官方逐字稿、申報文件</td><td>外部世界的實際結果：產品發表、財報數字</td></tr>
+  <tr><td>能不能套用到任何人</td><td><span class="tag ok">可以</span></td><td><span class="tag warn">很難</span>，每個領域要各自接資料</td></tr>
+  <tr><td>在產品中的角色</td><td><b>核心</b></td><td><b>垂直功能</b>，只在「有日期或數字的承諾」這種可驗證的情境開啟</td></tr>
+</table>
+<p>標語「what people <i>actually said</i>」的重點是 A。</p>
+<p>另外要注意：「15 到 30 年」是<b>媒體的濃縮說法</b>，他的原意是「15 年算早、30 年算晚、20 年比較可能」。這正好示範了為什麼要回到原話：二手轉述常常會把意思改掉。</p>
+
+<h2 id="provenance">4. 出處等級與不能違反的規則</h2>
+<p>每一則言論都標示出處等級，搜尋結果直接顯示。<b>只有 T1 和 T2 能標成「確認說過」。</b></p>
+<table>
+  <tr><th>等級</th><th>來源</th><th>例子</th></tr>
+  <tr><td><span class="tag ok">T1 一手</span></td><td>原始錄影（精確到時間點）、本人貼文、申報文件原文</td><td>NVIDIA 官方 YouTube 第 45 分 10 秒、本人 X 貼文、10-K 某一節</td></tr>
+  <tr><td><span class="tag ok">T2 官方整理</span></td><td>官方逐字稿</td><td>GTC 2026 官方逐字稿、法說會逐字稿</td></tr>
+  <tr><td><span class="tag warn">T3 媒體引述</span></td><td>新聞報導裡的引言、第三方上傳的影片</td><td>「據 NBC 報導，黃仁勳表示…」、中央社中文報導</td></tr>
+  <tr><td><span class="tag bad">T4 二手彙整</span></td><td>別人整理的清單、維基百科</td><td>維基百科條目</td></tr>
+</table>
+
+<div class="callout warn">
+  <p><b>不能違反的規則：顯示出來的引言，必須能在原文中逐字找到。</b></p>
+  <p>LLM 只負責「找」和「歸類」，不負責「寫」引言。每一則引言在存進資料庫和顯示之前，都要用程式做字串比對，對不上就不顯示。這個產品只要出現一句捏造的引言，可信度就全毀了。</p>
+  <p>比對前要先<b>正規化空白和斷字</b>。實測發現有一份法說會逐字稿 PDF 抽出來的文字是「每個字母之間都有空格」，不處理的話任何引言都會比對失敗。</p>
+  <p><b>翻譯不是原文。</b>中文介面可以顯示翻譯，但要標示「翻譯」，並且一律附上原文。實測發現 YouTube 上的繁中字幕就是翻譯，不能當成他說的話。</p>
+</div>
+
+<h2 id="speaker">5. 發言者歸屬：誰說的、以什麼身分說的</h2>
+<p>產品追蹤的是「一個人」，但資料來源裡混著好幾種發言者。<b>出處是真的，不代表話是他說的。</b>每一則言論都要記錄：</p>
+<table>
+  <tr><th>欄位</th><th>可能的值</th><th>例子</th></tr>
+  <tr><td><b>speaker</b>（誰說的）</td><td>人或組織</td><td>黃仁勳、Colette Kress（財務長）、NVIDIA</td></tr>
+  <tr><td><b>capacity</b>（以什麼身分說的）</td><td>個人／以職位身分／公司文件</td><td>主題演講是 CEO 身分；10-K 是公司文件</td></tr>
+</table>
+
+<h3>以 NVIDIA 案例來看</h3>
+<table>
+  <tr><th>歸屬</th><th>來源</th><th>能不能標成「黃仁勳說的」</th></tr>
+  <tr><td><span class="tag ok">黃仁勳本人</span></td><td>主題演講、訪談、國會作證、法說會中他自己發言的段落</td><td><span class="tag ok">可以</span></td></tr>
+  <tr><td><span class="tag warn">NVIDIA 公司</span></td><td>10-K、10-Q、8-K、新聞稿、官方部落格</td><td><span class="tag bad">不行</span>。字句是公司的</td></tr>
+  <tr><td><span class="tag warn">其他高層</span></td><td>法說會中財務長 Kress 的段落、<b>CFO Commentary 裡的財測</b></td><td><span class="tag bad">不行</span>。例如「下一季營收 1,300 億美元 ± 3%」是財務長和公司的說法，不是黃仁勳</td></tr>
+</table>
+
+<h3>資料盤點時就遇到的真實問題</h3>
+<table>
+  <tr><th>問題</th><th>實際狀況</th><th>設計上的處理</th></tr>
+  <tr>
+    <td><b>同一個人有好幾個名字</b></td>
+    <td>逐字稿裡有時寫「Jensen Huang」，有時寫「Jen Hsun Huang」；8-K 寫「Jen-Hsun Huang」；中文是「黃仁勳」</td>
+    <td>建立<b>別名表</b>，所有名字都對應到同一個 Speaker</td>
+  </tr>
+  <tr>
+    <td><b>職位會變</b></td>
+    <td>根據 NVIDIA 的 8-K：2026-11-11 董事會接受他辭去 CEO 和董事職務，由 Kress 暫代 CEO；2026-11-22 董事會讓他復職。中間這 11 天，他說的話<b>不是以 CEO 身分</b>說的</td>
+    <td>職位關係要有<b>任期起訖</b>，而且可以有多段。capacity 依言論日期自動判斷，<b>不看個人簡介</b>：他 11-18 在 X 發的聲明是在非 CEO 期間，簡介卻寫著 CEO</td>
+  </tr>
+  <tr>
+    <td><b>引用貼文裡嵌著別人的原文</b></td>
+    <td>他 2026-08-08 的 X 貼文引用了馬斯克的貼文「SpaceX 承諾只用 NVIDIA GPU」。同一個頁面上兩個人的字放在一起，但這句是<b>馬斯克</b>說的</td>
+    <td>貼文要拆成「本人的字」和「被引用的內容」，被引用的部分歸給原作者</td>
+  </tr>
+  <tr>
+    <td><b>貼文會被編輯</b></td>
+    <td>2026-09-03 那則貼文有「已編輯」標記</td>
+    <td>言論要存<b>抓取時間</b>和<b>版本</b>；引言比對要對到當時的版本</td>
+  </tr>
+</table>
+
+<p>這樣產品就有兩種比較，介面上要清楚區分：</p>
+<ul>
+  <li><b>同一個人的立場變化</b>：黃仁勳 2025 年 1 月和 3 月對量子運算怎麼說。這是核心功能。</li>
+  <li><b>本人說法 vs 他的公司的正式說法</b>：他在台上怎麼說，NVIDIA 在 10-K 怎麼寫。要標清楚是<b>兩個不同的發言者</b>，不能說成「他改口」。</li>
+</ul>
+
+<h2 id="model">6. 資料模型</h2>
+<pre>Speaker 發言者：人（黃仁勳、Kress）或組織（NVIDIA）
+ ├─ Alias 別名：Jensen Huang、Jen-Hsun Huang、Jen Hsun Huang、黃仁勳、@JensenHuang
+ ├─ Affiliation 職位關係：黃仁勳 — NVIDIA — CEO — 任期起訖（可以有多段）
+ └─ Statement 言論
+      原文（逐字）、語言、時間、場合、出處網址、媒體時間點、出處等級、前後文
+      抓取時間、版本（貼文會被編輯）、被引用的他人內容（另外歸屬）
+      speaker（誰說的）、capacity（個人／以職位身分／公司文件）
+      歸屬信心（來自逐字稿標示或說話者辨識；信心低就不歸給任何人）
+      └─ 對應到 Topic 主題（例如「實用量子電腦的時程」）
+           └─ Position 立場：某個發言者在某個時間點的立場值，以及支持它的言論
+                立場值有型別：日期、年數、數字區間、支持／反對、自由文字
+                └─ Change 變化：同一個發言者，從什麼變成什麼、什麼時候變的、證據</pre>
+<p><b>Change 只比較同一個發言者。</b>黃仁勳和 NVIDIA 說法不同，屬於「本人 vs 公司」的比較，不算他改口。</p>
+<p>另外有一張<b>實際結果</b>表（產品實際發表日期、每季營收和毛利率），只在兌現查核功能使用，用 SQL 做確定性比對。</p>
+
+<h2 id="stance">7. 立場變化偵測</h2>
+<div class="flow">
+  <span class="box">擷取言論</span><span class="arrow">→</span>
+  <span class="box">逐字驗證</span><span class="arrow">→</span>
+  <span class="box">歸屬發言者</span><span class="arrow">→</span>
+  <span class="box">歸到主題</span><span class="arrow">→</span>
+  <span class="box">轉成有型別的立場值</span><span class="arrow">→</span>
+  <span class="box">依時間比較</span><span class="arrow">→</span>
+  <span class="box">標出變化</span>
+</div>
+<p><b>最難的地方是「同一件事的不同說法要能對上」</b>，而且還可能跨語言。例如「very useful quantum computers」「實用的量子電腦」「quantum advantage」講的是同一件事，字面卻完全不同。</p>
+<table>
+  <tr><th>變化類型</th><th>NVIDIA 案例</th><th>難度</th></tr>
+  <tr><td>立場值改變</td><td>量子運算：「還要 20 年左右」→「我講錯了」</td><td><span class="tag ok">低</span></td></tr>
+  <tr><td>目標延後</td><td>產品路線圖上某一代的推出年份往後移</td><td><span class="tag warn">中</span>：年份常常只出現在<b>投影片</b>上，口頭沒講（見第 12 節的多模態）</td></tr>
+  <tr><td>本人說法和公司正式說法不一致</td><td>演講的樂觀說法 vs 10-K 風險因素的寫法（兩個發言者）</td><td><span class="tag warn">中</span></td></tr>
+  <tr><td>悄悄不再提</td><td>某個曾經主打的產品或概念，之後的演講完全不提</td><td><span class="tag bad">高</span>：要偵測「沒有出現」</td></tr>
+</table>
+
+<h2 id="risk">8. 風險與產品設計</h2>
+<table>
+  <tr><th>風險</th><th>設計上的對策</th></tr>
+  <tr><td>斷章取義</td><td>每則言論都附前後文，並可以一鍵跳到原始出處</td></tr>
+  <tr><td>誹謗風險</td><td>介面用「說法改變」「時程延後」這類描述，不下「說謊」這種結論</td></tr>
+  <tr><td>捏造引言</td><td>只顯示逐字比對通過的原文（見第 4 節）</td></tr>
+  <tr><td>歸屬錯誤</td><td>別名表、任期起訖、逐字稿按發言者切分、影片用說話者辨識，信心低就不歸屬（見第 5 節）</td></tr>
+  <tr><td>翻譯失真</td><td>翻譯一律標示，並附原文</td></tr>
+  <tr><td>收錄對象</td><td>只收錄公眾人物的公開言論</td></tr>
+  <tr><td>著作權</td><td>公開的 repo 只存抽出來的言論、短引文和原始連結，不放第三方全文</td></tr>
+</table>
+
+<div class="callout bad">
+  <p><b>高敏感主題：2026 年 11 月的辭職事件</b></p>
+  <p>這個事件目前還在進行中：有董事會的獨立調查和國會聽證，報導中還牽涉到其他當事人。</p>
+  <p><b>MVP 不收錄個人行為相關的主題。</b>理由有三：事實還沒有定論；牽涉到其他當事人，不一定是公眾人物；產品不需要靠爭議話題吸引注意，反而會模糊焦點。</p>
+  <p>職位變動本身（8-K 揭露的辭職和復職日期）仍然要記錄，因為它影響 capacity 的判斷。這只用到申報文件裡的事實，不做任何推論。</p>
+</div>
+
+<h2 id="diff">9. 跟現有工具差在哪</h2>
+<table>
+  <tr><th>現有工具</th><th>缺什麼</th></tr>
+  <tr><td>Google 搜尋</td><td>沒有時間軸，也不會整理出立場變化；搜到的多半是二手轉述</td></tr>
+  <tr><td>名言網站</td><td>很多引言沒有出處，常常是假的</td></tr>
+  <tr><td>事實查核網站</td><td>靠人工、一次查一則，不會追蹤同一個人在一個主題上的長期變化</td></tr>
+  <tr><td>YouTube 搜尋</td><td>只能找影片，不能跨影片找「他在哪幾場講過量子運算」，也不能跨語言</td></tr>
+</table>
+<p>差異化就是兩件事：<b>每句話都有出處等級和發言者歸屬</b>，以及<b>以主題為單位的立場時間軸</b>。</p>
+
+<h2 id="mvp">10. MVP 範圍與評測</h2>
+<div class="callout">
+  <p><b>產品願景很大，MVP 很小：一個人（黃仁勳）、兩個主題（量子運算、產品路線圖）。</b></p>
+  <p>量子運算有明確的改口案例，產品路線圖有可以核對的時程。先把出處驗證、發言者歸屬、立場變化偵測做到能用評測量化，再擴大到其他主題和人物。</p>
+</div>
+<p class="small"><b>候補主題：GPU 能用幾年。</b>他在 X 上說「A100 機群從 2020 到 2029 年都能執行任務」（2026-08-13），也說 NVIDIA 算力「耐用」（2026-09-08）。這類說法有年份可以核對，又重複出現，適合第 2 階段加入。</p>
+<table>
+  <tr><th>對象</th><th>指標</th><th>目標</th><th>正確答案從哪來</th></tr>
+  <tr><td>出處</td><td>引言逐字比對通過率</td><td><b>100%</b>，程式自動檢查</td><td>原文本身</td></tr>
+  <tr><td>發言者歸屬</td><td>歸給黃仁勳的言論中，真的是他說的比例</td><td><b>接近 100%</b>，寧可不歸屬也不歸錯</td><td>逐字稿的說話者標示；影片人工抽查</td></tr>
+  <tr><td>檢索</td><td>recall@k、時間正確率、跨語言檢索的命中率</td><td>先建基準線再改進</td><td>人工標註的中英文問答集</td></tr>
+  <tr><td>主題歸類</td><td>準確率</td><td>同上</td><td>人工標註</td></tr>
+  <tr><td>立場變化</td><td>偵測的精確率和召回率</td><td>同上</td><td>量子運算改口的新聞報導（每筆對回原始影片後使用）</td></tr>
+  <tr><td>兌現查核</td><td>判定正確率</td><td>同上</td><td>產品實際發表日期；CFO Commentary 的財測對照下一季財報</td></tr>
+</table>
+<p>資料來源的實測結果見 <a href="01_資料來源可行性報告.html">01 資料來源可行性報告</a>。</p>
+
+<h2 id="phases">11. 分階段計畫</h2>
+<table>
+  <tr><th>階段</th><th>做什麼</th><th>做完能展示什麼</th></tr>
+  <tr><td><b>0. 資料</b></td><td>EDGAR、法說會逐字稿和 CFO Commentary、GTC 官方逐字稿、YouTube 字幕和音訊的擷取和快取；別名表和職位任期表</td><td>原始資料庫和資料清單</td></tr>
+  <tr><td><b>1. 言論庫和搜尋</b></td><td>言論擷取、按發言者切分、逐字驗證、出處等級、混合檢索、附引用的回答；評測集同時建好</td><td>「他說過什麼」的搜尋，每則都可以點回原始出處或影片時間點</td></tr>
+  <tr><td><b>2. 主題和時間軸</b></td><td>主題歸類、有型別的立場值、時間過濾的檢索；加入中文來源和跨語言檢索</td><td>「量子運算」的立場時間軸，中英文都能查</td></tr>
+  <tr><td><b>3. 變化偵測</b></td><td>立場改變、時程延後（含投影片上的年份）、本人和公司說法比較、悄悄不再提</td><td>自動標出的變化清單，每一筆都附證據</td></tr>
+  <tr><td><b>4. 兌現查核和加分項</b></td><td>路線圖對照實際發表、財測對照財報；地端模型對照；評測接進 CI；OTel 追蹤；選配：微調小模型做立場分類</td><td>實驗報告：每個改動的效果都有數字</td></tr>
+</table>
+<p class="small">做到第 2 階段就有可以展示的成果。實驗報告比功能完整更有說服力。</p>
+
+<h2 id="skills">12. 用到的技術</h2>
+<table>
+  <tr><th>領域</th><th>具體技術</th><th>在專案哪裡用到</th></tr>
+  <tr><td><b>資料擷取</b></td><td>REST API 串接、遵守速率限制、本地快取、增量更新、無頭瀏覽器（Playwright）</td><td>EDGAR、NVIDIA 投資人網站、X 官方 API</td></tr>
+  <tr><td><b>長文件處理</b></td><td>大型 HTML 和 PDF 解析、修復字母間距和斷字、依章節結構切 chunk、保留段落位置以便引用</td><td>10-K、10-Q、法說會逐字稿 PDF、X 長文</td></tr>
+  <tr><td><b>多模態</b></td><td>Whisper 語音轉文字、YouTube 自動字幕、時間戳對齊、說話者辨識（例如 pyannote）、投影片 OCR（路線圖年份常常只在投影片上）</td><td>主題演講影片</td></tr>
+  <tr><td><b>多語言</b></td><td>中英跨語言檢索、多語 embedding、區分原文和翻譯</td><td>官方影片的繁中翻譯字幕、台灣媒體的中文報導</td></tr>
+  <tr><td><b>檢索</b></td><td>混合檢索（關鍵字＋向量）、metadata 和時間過濾、reranker、向量資料庫（Weaviate 或 pgvector）</td><td>言論搜尋、時間軸</td></tr>
+  <tr><td><b>結構化抽取</b></td><td>structured outputs、pydantic 驗證、信心門檻、言論和立場的抽取</td><td>言論擷取、立場值轉換</td></tr>
+  <tr><td><b>實體正規化</b></td><td>人名別名對應、有任期的職位關係、不同說法歸到同一主題（embedding 分群加 LLM 判定）</td><td>發言者歸屬、主題歸類</td></tr>
+  <tr><td><b>時間推理</b></td><td>時間感知檢索、變化點偵測、「沒有出現」的偵測</td><td>立場變化、悄悄不再提</td></tr>
+  <tr><td><b>防幻覺和護欄</b></td><td>逐字比對驗證、引用驗證、證據不足時拒答、prompt injection 防禦（言論內容是不可信的輸入）</td><td>所有顯示引言的地方</td></tr>
+  <tr><td><b>評測</b></td><td>評測集設計、精確率和召回率、LLM-as-judge 的校準、評測接進 CI</td><td>每個階段</td></tr>
+  <tr><td><b>地端推論</b></td><td>用 Ollama 或 vLLM 跑開源權重模型，比較品質、延遲、成本；Whisper 地端 vs YouTube 自動字幕的品質比較</td><td>第 4 階段</td></tr>
+  <tr><td><b>可觀測性和成本</b></td><td>OTel 串起整條 pipeline、逐查詢記錄 token 和延遲</td><td>所有 LLM 呼叫</td></tr>
+  <tr><td><b>微調（選配）</b></td><td>用 LoRA 微調小模型做立場分類，跟直接下 prompt 比較準確率和成本</td><td>第 4 階段</td></tr>
+</table>
+<div class="callout">
+  <p><b>重點不是單一技術，而是一條完整的鏈：</b>從爬取、解析、轉錄、抽取、歸屬、檢索、驗證到評測，每一段都要做，也都要有數字。</p>
+</div>
+
+</main>
+</body>
+</html>

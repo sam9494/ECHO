@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：資料來源可行性報告（黃仁勳）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .lead { font-size: 1.08rem; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.bad { border-left-color: var(--bad); }
+  .callout p { margin: 6px 0; }
+  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+  .summary div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .summary b { display: block; font-size: 1.6rem; line-height: 1.2; }
+  .summary span { color: var(--muted); font-size: .9rem; }
+  .summary .ok b { color: var(--ok); } .summary .warn b { color: var(--warn); } .summary .bad b { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .small { font-size: .88rem; color: var(--muted); }
+  @media (max-width: 720px) { .summary { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+
+<nav class="pages"><a href="00_產品定位.html">00 產品定位</a><b>01 資料來源可行性報告</b></nav>
+
+<h1>資料來源可行性報告：第一個案例 黃仁勳／NVIDIA</h1>
+<div class="meta">ECHO · 實測日：2026-12-04（curl、無頭瀏覽器、使用者已登入的瀏覽器、實際下載並解析內容）</div>
+
+<p class="lead">這份報告回答一個問題：<b>以黃仁勳和 NVIDIA 作為 <a href="00_產品定位.html">ECHO</a> 的第一個案例，需要的資料拿不拿得到？</b>每個來源都實際測試過，不是只看網站說明。</p>
+
+<div class="summary">
+  <div class="ok"><b>9 / 10</b><span>第 1 階段需要的來源，驗證可取得</span></div>
+  <div class="warn"><b>1</b><span>待找：量子運算 2025 年 1 月發言的原始錄影</span></div>
+  <div class="bad"><b>2</b><span>取得不到（參議院網站、付費逐字稿網站），都已經不需要</span></div>
+</div>
+
+<div class="callout">
+  <p><b>結論：一手來源很完整。</b>NVIDIA 上市多年，有完整的申報文件；投資人網站每季提供<b>法說會逐字稿</b>和 <b>CFO Commentary</b>（含數字財測）；GTC 2026 主題演講還有<b>官方逐字稿</b>，附影片時間點連結。</p>
+  <p>主要的工程挑戰不在「拿不拿得到」，而在<b>發言者歸屬</b>（名字有多種寫法、職位在 2026 年 11 月有變動）和<b>多模態</b>（路線圖年份常常只出現在投影片上）。</p>
+</div>
+
+<div class="toc">
+  <b>目錄</b>
+  <ol>
+    <li><a href="#context">必須先知道的背景：2026 年 11 月的職位變動</a></li>
+    <li><a href="#verify">逐項驗證結果</a></li>
+    <li><a href="#keynotes">主題演講影片</a></li>
+    <li><a href="#x">X 貼文</a></li>
+    <li><a href="#blocked">取得不到的來源</a></li>
+    <li><a href="#speaker">發言者歸屬</a></li>
+    <li><a href="#findings">驗證中的發現</a></li>
+    <li><a href="#gaps">已知的資料缺口</a></li>
+    <li><a href="#phase1">第 1 階段的資料範圍</a></li>
+    <li><a href="#compliance">使用規則與法律注意事項</a></li>
+    <li><a href="#next">下一步</a></li>
+    <li><a href="#sources">參考來源</a></li>
+  </ol>
+</div>
+
+<h2 id="context">1. 必須先知道的背景：2026 年 11 月的職位變動</h2>
+<p>以下只列<b>申報文件和本人公開說法</b>，不做任何推論：</p>
+<table>
+  <tr><th>日期</th><th>事件</th><th>出處</th></tr>
+  <tr><td>2026-11-11</td><td>「董事會接受黃仁勳辭去總裁、CEO 和董事職務，即時生效」，由財務長 Colette M. Kress 擔任暫代 CEO</td><td>NVIDIA 8-K（2026-11-12 申報，Item 5.02）</td></tr>
+  <tr><td>2026-11-17</td><td>Q3 FY2027 法說會。逐字稿顯示這場由 Kress 以暫代 CEO 身分主持，<b>黃仁勳沒有出席</b></td><td>官方逐字稿</td></tr>
+  <tr><td>2026-11-22</td><td>「董事會讓黃仁勳復任總裁、CEO 和董事，即時生效」，Kress 回任財務長</td><td>NVIDIA 8-K（2026-11-23 申報，Item 5.02）</td></tr>
+  <tr><td>2026-12-03</td><td>在參議院銀行委員會作證</td><td>新聞報導和聽證影片</td></tr>
+</table>
+
+<div class="callout bad">
+  <p><b>對產品的兩個影響：</b></p>
+  <p>① <b>capacity 要依日期判斷</b>：11-11 到 11-22 這 11 天，他說的話不是以 CEO 身分說的。職位關係要能有多段任期。</p>
+  <p>② <b>高敏感主題不進 MVP</b>：事件還在調查中，又牽涉到其他當事人。職位變動的日期要記錄（影響 capacity），但事件內容本身不收錄。詳見 <a href="00_產品定位.html#risk">00 產品定位第 8 節</a>。</p>
+</div>
+
+<h2 id="verify">2. 逐項驗證結果</h2>
+<p class="small">驗證標準：不只看狀態碼，而是實際下載檔案、解析出文字，確認內容。</p>
+<table>
+  <tr><th>來源</th><th>發言者</th><th>等級</th><th>驗證結果</th><th>取得方式</th></tr>
+  <tr><td><b>法說會官方逐字稿</b></td><td><span class="tag warn">多人</span></td><td>T2</td><td><span class="tag ok">通過</span> 已下載 Q1 FY2026（2025-05-28）、Q1 FY2027（2026-05-20）、Q3 FY2027（2026-11-17），各 15～16 頁；Q2 FY2027（2026-08-26）連結已找到</td><td>無頭瀏覽器在投資人網站找到連結，PDF 本身用 curl 下載</td></tr>
+  <tr><td><b>CFO Commentary</b></td><td><span class="tag warn">財務長／NVIDIA</span></td><td>T1</td><td><span class="tag ok">通過</span> Q3 FY2027 共 9 頁，有 <b>Outlook</b> 一節：下一季營收 1,300 億美元 ± 3%、毛利率 71.0%～72.0%。Q1、Q2 連結已找到</td><td>同上</td></tr>
+  <tr><td><b>GTC 2026 官方逐字稿</b></td><td><span class="tag ok">黃仁勳</span></td><td>T2</td><td><span class="tag ok">通過</span> Markdown 格式約 1.7 萬字，分章節，每章附 YouTube 時間點連結；保留口語贅詞（例如「um」），接近逐字</td><td>curl（nvidia.com）</td></tr>
+  <tr><td>官方 YouTube 主題演講</td><td><span class="tag ok">黃仁勳</span></td><td>T1</td><td><span class="tag ok">通過</span> 見<a href="#keynotes">第 3 節</a></td><td>yt-dlp</td></tr>
+  <tr><td>YouTube 自動字幕</td><td><span class="tag ok">黃仁勳</span></td><td>T1（機器轉錄）</td><td><span class="tag ok">通過</span> Computex 2025 的英文字幕 666 KB，附時間戳。另有繁中字幕 88 KB，但判斷是<b>翻譯</b>（見第 6 節）</td><td>yt-dlp，不用下載影片</td></tr>
+  <tr><td>8-K</td><td><span class="tag warn">NVIDIA</span></td><td>T1</td><td><span class="tag ok">通過</span> 2026-11-12、11-17、11-23 三份原文已下載，Item 5.02 內容確認</td><td>curl（EDGAR）</td></tr>
+  <tr><td>10-K、10-Q</td><td><span class="tag warn">NVIDIA</span></td><td>T1</td><td><span class="tag ok">通過</span> 申報清單取得：10-K 從 2022 到 2026 年共 5 份，10-Q 到 2026-08-26。未逐份下載，但下載方式和 8-K 相同</td><td>curl（EDGAR，CIK <code>1045810</code>）</td></tr>
+  <tr><td>維基百科架構條目</td><td>不是言論</td><td>實際結果</td><td><span class="tag ok">通過</span> Hopper、Blackwell、Rubin、Feynman 四個條目都存在</td><td>MediaWiki API</td></tr>
+  <tr><td>量子運算改口的新聞</td><td>第三方轉述</td><td>T3</td><td><span class="tag ok">通過</span> NBC（轉載 CNBC）全文可取得，可以當評測集種子</td><td>curl</td></tr>
+  <tr><td>量子運算 2025 年 1 月發言的<b>原始錄影</b></td><td><span class="tag ok">黃仁勳</span></td><td>T1</td><td><span class="tag warn">待找</span> 新聞只寫「1 月」，還沒找到原始場合的影片</td><td>—</td></tr>
+</table>
+
+<h3>第 2 階段才需要的來源</h3>
+<table>
+  <tr><th>來源</th><th>發言者</th><th>等級</th><th>驗證結果</th></tr>
+  <tr><td>中央社（中文新聞）</td><td>第三方轉述</td><td>T3</td><td><span class="tag ok">通過</span> 列表頁可取得，有多則黃仁勳相關標題。用於中英跨語言檢索</td></tr>
+  <tr><td>NVIDIA 新聞室、官方部落格</td><td><span class="tag warn">NVIDIA</span></td><td>T1</td><td><span class="tag warn">部分</span> 頁面可取得（200），但內容夾雜大量 script，要再寫解析</td></tr>
+  <tr><td>國會聽證影片（2026-12-03）</td><td>多人</td><td>T1／T3</td><td><span class="tag ok">通過</span> CNN 上傳的完整版 3:11:01。屬於高敏感主題，MVP 不收錄</td></tr>
+  <tr><td>季度簡報 PDF</td><td><span class="tag warn">NVIDIA</span></td><td>T1</td><td><span class="tag warn">部分</span> 連結已找到，未下載</td></tr>
+  <tr><td>X 貼文（@JensenHuang）</td><td><span class="tag ok">黃仁勳</span>，引用部分是他人</td><td>T1</td><td><span class="tag ok">通過</span> 已確認是本人帳號，共 22 則，讀到 21 則。見<a href="#x">第 3-1 節</a></td></tr>
+</table>
+
+<h2 id="keynotes">3. 主題演講影片</h2>
+<table>
+  <tr><th>場次</th><th>上傳者</th><th>長度</th><th>YouTube ID</th></tr>
+  <tr><td>GTC 2020（廚房演講，第 1 部分）</td><td><span class="tag warn">未顯示頻道</span></td><td>12:56</td><td><code>bOf2S7OzFEg</code></td></tr>
+  <tr><td>GTC 2024</td><td><span class="tag warn">Yahoo Finance</span></td><td>2:00:08</td><td><code>f8DKD78BrQA</code></td></tr>
+  <tr><td>Computex 2024</td><td><span class="tag ok">NVIDIA 官方</span></td><td>1:49:19</td><td><code>pKXDVsWZmUU</code></td></tr>
+  <tr><td>GTC 2025（3 月）</td><td><span class="tag ok">NVIDIA 官方</span></td><td>2:11:48</td><td><code>_waPvOwL9Z8</code></td></tr>
+  <tr><td>Computex 2025</td><td><span class="tag ok">NVIDIA 官方</span></td><td>1:42:52</td><td><code>TLzna9__DnI</code></td></tr>
+  <tr><td>GTC 2026（3 月）</td><td><span class="tag ok">NVIDIA 官方</span>，另有官方逐字稿</td><td>2:18:56</td><td><code>jw_o0xr8MWU</code></td></tr>
+  <tr><td>GTC Berlin 2026</td><td><span class="tag ok">NVIDIA 官方</span></td><td>1:31:59</td><td><code>v-NGxyPjcrE</code></td></tr>
+</table>
+<p class="small">GTC 2024 在官方頻道沒有搜到完整版，第三方上傳的要確認沒有剪輯才能標成 T1。2025 年 3 月的 Quantum Day 是 GTC 2025 的一場活動，影片還要另外找。</p>
+
+<h2 id="x">3-1. X 貼文</h2>
+<p class="small">確認方式：2026-12-04 用使用者已登入的 Brave 瀏覽器人工讀取，只讀不互動。未登入時只看得到最近 5 則，接著就會出現登入牆。</p>
+
+<table>
+  <tr><th>項目</th><th>結果</th></tr>
+  <tr><td>是不是本人</td><td><span class="tag ok">是</span> 藍勾勾認證、NVIDIA 組織徽章、簡介「Founder and CEO of NVIDIA」、連到 NVIDIA 新聞室的高階主管介紹頁；約 188 萬追蹤者</td></tr>
+  <tr><td>資料量</td><td>帳號 2026 年 6 月建立，<b>第一則貼文是 2026-07-24</b>，到 12 月初共 22 則（讀到 21 則；另 1 則可能是轉推，或頁面捲動時沒有載入）</td></tr>
+  <tr><td>內容類型</td><td>一般貼文、引用貼文（嵌著別人的原文）、自我回覆串、<b>X 長文</b>（兩篇，各約 7,000 字元）</td></tr>
+  <tr><td>跟 MVP 主題的交集</td><td><b>很少</b>：沒有提到量子運算，產品路線圖也很少。只能當補充來源</td></tr>
+</table>
+
+<h3>貼文清單</h3>
+<table>
+  <tr><th>日期</th><th>類型</th><th>內容摘要</th></tr>
+  <tr><td>07-24</td><td>貼文</td><td>第一則貼文：分享 NVIDIA 簽署的開放模型聯名信</td></tr>
+  <tr><td>07-27</td><td>貼文</td><td>資安：攻擊者已經有前沿 AI，防守方需要開放和封閉模型並用的生態系</td></tr>
+  <tr><td>08-04</td><td>貼文</td><td>發表自駕推理模型 Alpamayo 2 Super</td></tr>
+  <tr><td>08-08</td><td>引用</td><td>引用馬斯克的貼文。<b>被引用的那句「SpaceX 承諾只用 NVIDIA GPU」是馬斯克說的</b></td></tr>
+  <tr><td>08-10</td><td>貼文</td><td>DGX-1 十週年</td></tr>
+  <tr><td>08-11</td><td>X 長文</td><td>〈NVIDIA AI Factory Compute Is Becoming an Investable Asset Class〉，約 7,700 字元</td></tr>
+  <tr><td>08-11</td><td>貼文</td><td>AI 工廠成為可投資的資產類別，感謝 BlackRock 等合作夥伴</td></tr>
+  <tr><td>08-11</td><td>引用</td><td>引用 NVIDIA AI 帳號：Nemotron 3.5 Lightning</td></tr>
+  <tr><td>08-13</td><td>貼文</td><td><b>「A100 機群從 2020 到 2029 年都能執行任務」</b>：有年份、可核對</td></tr>
+  <tr><td>08-15</td><td>引用</td><td>歡送暑期實習生</td></tr>
+  <tr><td>08-17</td><td>X 長文</td><td>〈Securing the Infrastructure of Intelligence〉，約 7,100 字元</td></tr>
+  <tr><td>08-31</td><td>引用</td><td>回應 Gavin Baker：AI 讓製造業回到美國</td></tr>
+  <tr><td>09-03</td><td>貼文</td><td>和 Hugging Face 合作推開放模型。<b>有「已編輯」標記</b></td></tr>
+  <tr><td>09-07</td><td>貼文</td><td>GPT-6 Astra 用約 10 萬顆 Grace Blackwell 訓練</td></tr>
+  <tr><td>09-08</td><td>引用</td><td>「NVIDIA 算力是可替代、耐用、很好出租的資產」</td></tr>
+  <tr><td>09-28</td><td>貼文＋自我回覆</td><td>推出 NVIDIA Open Agent Safety Platform，接著自己回覆補充參考設計</td></tr>
+  <tr><td>10-01</td><td>貼文</td><td>白宮的超級智慧協議</td></tr>
+  <tr><td>10-08</td><td>引用</td><td>回應 Satya Nadella：跟 Microsoft 合作的 Windows 新篇章</td></tr>
+  <tr><td>10-27</td><td>引用</td><td>感謝 GTC Berlin</td></tr>
+  <tr><td>11-18</td><td>貼文</td><td>個人聲明，發在<b>非 CEO 期間</b>（11-11～11-22）。屬於 MVP 不收錄的高敏感主題；只用來驗證 capacity 的判斷</td></tr>
+</table>
+<p class="small">日期依瀏覽器顯示的時區。</p>
+
+<h3>從 X 貼文得到的設計規則</h3>
+<table>
+  <tr><th>發現</th><th>設計規則</th></tr>
+  <tr><td>引用貼文的頁面同時有他和別人的字</td><td>拆成「本人的字」和「被引用的內容」，被引用的部分歸給原作者</td></tr>
+  <tr><td>貼文會被編輯</td><td>存抓取時間和版本；引言比對要對到當時的版本</td></tr>
+  <tr><td>11-18 的聲明發在非 CEO 期間，簡介卻寫 CEO</td><td>capacity 依日期和 8-K 的任期判斷，不看個人簡介</td></tr>
+  <tr><td>一般貼文和約 7,000 字元的 X 長文並存</td><td>切 chunk 要依內容類型分開設計</td></tr>
+  <tr><td>「A100 用到 2029 年」「算力耐用」重複出現</td><td>候補主題「GPU 能用幾年」，第 2 階段加入</td></tr>
+</table>
+
+<div class="callout warn">
+  <p><b>正式取得要用官方 API，不要爬網頁。</b>這次用瀏覽器只是人工確認。X 的條款禁止自動爬取；官方 API 依官方文件每讀一則 $0.005，22 則約 0.11 美元，之後增量更新也很便宜。</p>
+</div>
+
+<h2 id="blocked">4. 取得不到的來源</h2>
+<table>
+  <tr><th>來源</th><th>結果</th><th>原因</th><th>影響和替代</th></tr>
+  <tr><td>參議院銀行委員會網站</td><td><span class="tag bad">403</span></td><td>curl 和無頭瀏覽器都被 Akamai 擋下。<b>沒有嘗試繞過</b></td><td>聽證會屬於高敏感主題，MVP 不需要；要用時改用 CNN 的完整影片</td></tr>
+  <tr><td>X（@JensenHuang）</td><td><span class="tag warn">未登入受限</span></td><td>未登入只看得到最近 5 則。<span class="tag ok">已解決</span>：用已登入的瀏覽器確認是本人帳號、共 22 則（見<a href="#x">第 3-1 節</a>）</td><td>正式取得改用官方 API</td></tr>
+  <tr><td>Seeking Alpha、Nasdaq 逐字稿</td><td><span class="tag bad">403</span></td><td>擋機器人、有付費牆（先前測試時確認）</td><td>不需要：NVIDIA 投資人網站有官方逐字稿</td></tr>
+</table>
+<p class="small">NVIDIA 投資人網站（investor.nvidia.com）用 curl 會得到 403，但用無頭瀏覽器可以正常載入，沒有出現驗證頁。</p>
+
+<h2 id="speaker">5. 發言者歸屬</h2>
+<table>
+  <tr><th>歸屬</th><th>來源</th><th>能不能標成「黃仁勳說的」</th></tr>
+  <tr><td><span class="tag ok">黃仁勳本人</span></td><td>主題演講、訪談、法說會中他自己發言的段落</td><td><span class="tag ok">可以</span></td></tr>
+  <tr><td><span class="tag warn">NVIDIA 公司</span></td><td>10-K、10-Q、8-K、新聞室、部落格、季度簡報</td><td><span class="tag bad">不行</span></td></tr>
+  <tr><td><span class="tag warn">財務長 Kress</span></td><td>法說會中她的段落、CFO Commentary（包括所有數字財測）；2026-11-11～22 期間是暫代 CEO</td><td><span class="tag bad">不行</span></td></tr>
+  <tr><td>第三方</td><td>新聞、維基百科</td><td>線索：要回去找原始出處</td></tr>
+</table>
+
+<h3>法說會逐字稿的發言占比</h3>
+<p class="small">按逐字稿的發言者段落粗估字數，只當作數量級參考。</p>
+<table>
+  <tr><th>場次</th><th>黃仁勳</th><th>Kress</th><th>其他</th><th>逐字稿裡的名字寫法</th></tr>
+  <tr><td>Q1 FY2026（2025-05）</td><td>約六成</td><td>約三成五</td><td>投資人關係主管、分析師</td><td>Jensen Huang</td></tr>
+  <tr><td>Q1 FY2027（2026-05）</td><td>約六成五</td><td>約三成</td><td>同上</td><td><b>Jen Hsun Huang</b></td></tr>
+  <tr><td>Q3 FY2027（2026-11）</td><td><b>未出席</b></td><td>以暫代 CEO 身分主持</td><td>同上</td><td>—</td></tr>
+</table>
+
+<h2 id="findings">6. 驗證中的發現</h2>
+<table>
+  <tr><th>發現</th><th>細節</th><th>對設計的影響</th></tr>
+  <tr>
+    <td><b>同一個人有好幾個名字</b></td>
+    <td>逐字稿有「Jensen Huang」和「Jen Hsun Huang」兩種寫法；8-K 寫「Jen-Hsun Huang」；中文是「黃仁勳」</td>
+    <td>要建<b>別名表</b>，所有寫法都對應到同一個發言者；X 帳號 @JensenHuang 也要列進去</td>
+  </tr>
+  <tr>
+    <td><b>路線圖年份不在口頭裡</b></td>
+    <td>新聞報導 GTC 2026 的路線圖顯示 Feynman 預計 2028 年推出，但官方逐字稿裡「2028」出現 <b>0 次</b>。年份只在投影片上</td>
+    <td>時程承諾要從<b>投影片</b>抽取：影片截圖加 OCR，或對照官方簡報。這是多模態的真實需求</td>
+  </tr>
+  <tr>
+    <td><b>繁中字幕是翻譯</b></td>
+    <td>Computex 2025 的繁中字幕語句通順，和英文逐句對應，判斷是翻譯字幕，不是他說的中文</td>
+    <td>翻譯<b>不能</b>當成引言。中文只能用來檢索，顯示時要附英文原話</td>
+  </tr>
+  <tr>
+    <td><b>PDF 抽取會壞掉</b></td>
+    <td>Q3 FY2027 逐字稿抽出來的文字是字母間距格式（例如「C o l e t t e  K r e s s」），字數被算成 3.6 萬（正常約 8,500）</td>
+    <td>解析時要偵測並修復字母間距，必要時改用 OCR；逐字比對前一定要正規化</td>
+  </tr>
+  <tr>
+    <td><b>媒體轉述會改掉原意</b></td>
+    <td>量子運算常被報導成「15 到 30 年」。他的意思是「15 年算早、30 年算晚、20 年比較可能」（依新聞引述，還要用原始錄影確認）</td>
+    <td>這是展示「回到原話」價值的最好例子</td>
+  </tr>
+</table>
+
+<h2 id="gaps">7. 已知的資料缺口</h2>
+<table>
+  <tr><th>缺口</th><th>影響</th><th>處理</th></tr>
+  <tr><td>量子運算 2025 年 1 月發言的原始錄影</td><td><b>高</b>：這是 MVP 的核心改口案例</td><td>從新聞報導回推場合和日期，找原始影片；找不到就先以 T3 標示</td></tr>
+  <tr><td>2025 年 3 月 Quantum Day 的影片</td><td>高：改口的另一端</td><td>在 NVIDIA 官方頻道或 GTC 2025 的場次頁找</td></tr>
+  <tr><td>GTC 2024 官方完整版</td><td>中</td><td>先用第三方上傳版，跟官方逐字稿或新聞交叉比對</td></tr>
+  <tr><td>自動字幕是機器轉錄</td><td>中：可能有聽錯的字</td><td>官方逐字稿優先；沒有逐字稿的場次，用地端 Whisper 再轉一次做比對</td></tr>
+  <tr><td>2024 年以前的法說會逐字稿</td><td>低</td><td>投資人網站可以選年份，還沒測到最早有哪一年</td></tr>
+</table>
+
+<h2 id="phase1">8. 第 1 階段的資料範圍</h2>
+<table>
+  <tr><th>項目</th><th>範圍</th><th>來源</th><th>可取得</th></tr>
+  <tr><td>主題</td><td><b>量子運算</b>、<b>產品路線圖</b>（Hopper → Blackwell → Rubin → Feynman）</td><td>—</td><td>—</td></tr>
+  <tr><td>本人言論</td><td>GTC 2024～2026、Computex 2024～2025 主題演講</td><td>GTC 2026 官方逐字稿；其他場次用 YouTube 自動字幕</td><td><span class="tag ok">是</span></td></tr>
+  <tr><td>本人言論</td><td>法說會中他的段落（FY2026～FY2027）</td><td>官方逐字稿，按發言者切分</td><td><span class="tag ok">是</span></td></tr>
+  <tr><td>改口案例</td><td>2025 年 1 月和 3 月的量子運算發言</td><td>原始錄影</td><td><span class="tag warn">待找</span></td></tr>
+  <tr><td>公司說法</td><td>10-K 風險因素和業務說明</td><td>EDGAR</td><td><span class="tag ok">是</span></td></tr>
+  <tr><td>職位任期</td><td>CEO 任期，含 2026-11-11～22 的中斷</td><td>8-K</td><td><span class="tag ok">是</span></td></tr>
+  <tr><td>實際結果</td><td>各代架構的實際推出時間</td><td>維基百科、新聞室</td><td><span class="tag ok">是</span></td></tr>
+  <tr><td>評測集種子</td><td>量子運算改口</td><td>NBC 等新聞（每筆對回原始錄影後使用）</td><td><span class="tag ok">是</span></td></tr>
+</table>
+
+<h2 id="compliance">9. 使用規則與法律注意事項</h2>
+<table>
+  <tr><th>來源</th><th>規則</th><th>做法</th></tr>
+  <tr><td>SEC EDGAR</td><td>User-Agent 必須包含聯絡 email；每秒最多 10 次請求</td><td>聯絡 email 放在設定檔，不寫進程式碼。測試時用的是假信箱，正式使用要換成真實的聯絡方式</td></tr>
+  <tr><td>NVIDIA 投資人網站</td><td>curl 會被擋，要用瀏覽器</td><td>只用無頭瀏覽器讀取公開頁面，找到 PDF 連結後直接下載；不登入、不繞過任何驗證</td></tr>
+  <tr><td>YouTube</td><td>依平台條款</td><td>字幕和音訊只在本機處理；不公開散布音檔或完整逐字稿</td></tr>
+  <tr><td>X</td><td>條款禁止自動爬取</td><td>正式取得用官方 API；用瀏覽器只做人工確認</td></tr>
+  <tr><td>第三方新聞</td><td>有著作權</td><td>公開的 repo 只存抽出來的言論、短引文和原始連結，不放全文</td></tr>
+  <tr><td>高敏感主題</td><td>進行中的調查、牽涉其他當事人</td><td>MVP 不收錄；職位變動只記錄 8-K 揭露的日期</td></tr>
+</table>
+<p class="small">作品要標明「不構成投資建議」。</p>
+
+<h2 id="next">10. 下一步</h2>
+<ol>
+  <li><b>找量子運算改口的兩段原始錄影</b>（2025 年 1 月、2025 年 3 月 Quantum Day）。這是 MVP 最重要的一組資料。</li>
+  <li><b>安裝 <code>deno</code></b>，讓 yt-dlp 可以完整抓取 YouTube 格式。</li>
+  <li><b>寫實作報告</b>：第 0～1 階段（資料擷取、言論庫和搜尋）的架構、評測設計、時程，審核通過後才開始寫程式。分階段計畫見 <a href="00_產品定位.html#phases">00 產品定位</a>。</li>
+</ol>
+
+<h2 id="sources">11. 參考來源</h2>
+<h3>實測過的端點</h3>
+<ul>
+  <li><a href="https://data.sec.gov/submissions/CIK0001045810.json">NVIDIA 申報清單 API</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm">8-K：辭職（2026-11-12）</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm">8-K：復職（2026-11-23）</a></li>
+  <li><a href="https://investor.nvidia.com/financial-info/quarterly-results/default.aspx">NVIDIA 季度財報頁</a> · <a href="https://s201.q4cdn.com/141608511/files/content_files/NVDA-3Q27-Earnings-Transcript.pdf">Q3 FY2027 逐字稿</a> · <a href="https://s201.q4cdn.com/141608511/files/doc_financials/2027/Q327/Q3FY27-CFO-Commentary.pdf">Q3 FY2027 CFO Commentary</a> · <a href="https://s201.q4cdn.com/141608511/files/doc_financials/2027/q1/NVDA-Q1-2027-Earnings-Call-20-May-2026-5_00-PM-ET.pdf">Q1 FY2027 逐字稿</a> · <a href="https://s201.q4cdn.com/141608511/files/doc_financials/2026/q1/NVDA-Q1-2026-Earnings-Call-28-May-2025-5_00-PM-ET.pdf">Q1 FY2026 逐字稿</a></li>
+  <li><a href="https://www.nvidia.com/gtc/keynote/transcript.md">GTC 2026 官方逐字稿</a></li>
+  <li>YouTube：<a href="https://www.youtube.com/watch?v=jw_o0xr8MWU">GTC 2026</a> · <a href="https://www.youtube.com/watch?v=_waPvOwL9Z8">GTC 2025</a> · <a href="https://www.youtube.com/watch?v=f8DKD78BrQA">GTC 2024</a> · <a href="https://www.youtube.com/watch?v=TLzna9__DnI">Computex 2025</a> · <a href="https://www.youtube.com/watch?v=pKXDVsWZmUU">Computex 2024</a> · <a href="https://www.youtube.com/watch?v=v-NGxyPjcrE">GTC Berlin 2026</a></li>
+  <li><a href="https://x.com/JensenHuang">X：@JensenHuang</a> · <a href="https://docs.x.com/x-api/getting-started/pricing">X API 定價</a></li>
+  <li><a href="https://www.nbcnews.com/business/business-news/nvidia-ceo-huang-says-was-wrong-timeline-quantum-surprised-comments-hu-rcna197507">NBC：量子運算改口</a> · <a href="https://www.cna.com.tw/list/ait.aspx">中央社科技新聞列表</a></li>
+</ul>
+<h3>背景</h3>
+<ul>
+  <li><a href="https://www.sec.gov/os/accessing-edgar-data">SEC：Accessing EDGAR Data</a></li>
+  <li><a href="https://www.itpro.com/technology/jensen-huang-quantum-computing-backtrack">ITPro：量子運算改口</a> · <a href="https://fortune.com/2025/01/09/nvidia-ceo-jensen-huang-tanks-quantum-computing-stocks/">Fortune：2025 年 1 月的發言</a></li>
+  <li><a href="https://www.tweaktown.com/news/110521/nvidia-updates-roadmap-with-new-details-on-its-next-gen-gpu-feynman-coming-in-2028/index.html">TweakTown：GTC 2026 路線圖</a></li>
+  <li><a href="https://www.cnbc.com/2026/11/12/nvidia-jensen-huang-ceo-live-updates.html">CNBC：辭職</a> · <a href="https://techcrunch.com/2026/12/03/the-board-did-not-ask-me-to-leave-jensen-huang-says/">TechCrunch：國會作證</a></li>
+</ul>
+
+</main>
+</body>
+</html>
