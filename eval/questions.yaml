@@ -1,0 +1,488 @@
+# ECHO 評測集 v1（50 題）。DECISIONS.md P1-10、P1-11。
+#
+# 出題：Claude，2026-12-06。依據是 poc/out/corpus/ 底下匯出的黃仁勳逐字稿（只讀原文、用 grep 找位置），
+# 在任何一次評測跑檢索之前就寫好並 commit。
+# 例外：開發時為了確認全文檢索能動，用兩句話試查過一次（"How long until quantum computers are useful?"、
+# "What does he think about an AI bubble?"）。這兩句沒有放進題庫；g01、g02 談的是同一個主題，但換了問法。
+#
+# 規則（P1-11 決策 2）：
+#   - 題目用改寫過的說法，不照抄原文用字
+#   - 正確答案標在原文的位置上：影片用 start_s/end_s（秒，以字幕時間為準），PDF 用頁碼加一小段原文
+#   - unanswerable：看起來像他會講、但這份語料裡沒有。用 grep 確認過語料裡沒有相關內容
+#   - hedged：must_keep 列出回答必須保留的語氣、條件、範圍
+# 題型分配：general 25、story 10、hedged 7、unanswerable 8。
+#
+# 題目、參考答案是資料，依產品範圍用英文。原文引用保持很短（只為了定位）。
+# 注意：題庫是根據 v0 語料出的（主題演講 + 法說會，只有黃仁勳的發言）。之後加入座談、問答（v5）時，
+# 無解題可能變成有解；比較不同語料版本時，只比兩邊都能答的題目（P1-06）。
+
+# ---------------------------------------------------------------- general (25)
+
+- id: g01
+  kind: general
+  text: How does he see quantum processors and GPUs working together in future supercomputers?
+  gold:
+    - {event_id: 2025-05-19-computex-2025-keynote, start_s: 1696, end_s: 1750}
+    - {event_id: 2025-06-11-gtc-paris-2025-keynote, start_s: 655, end_s: 700}
+    - {event_id: 2025-10-28-gtc-dc-2025-keynote, start_s: 1390, end_s: 1440}
+  reference_answer: >-
+    He says GPUs will sit next to quantum processors (QPUs) and handle pre- and post-processing, control,
+    calibration and the very compute-heavy error correction, with CUDA-Q and NVQLink connecting the two.
+    He predicts that future supercomputers, or at least the next generation, will all have QPUs connected to GPUs.
+
+- id: g02
+  kind: general
+  text: How did he answer worries that the current wave of AI spending is a bubble?
+  gold:
+    - {event_id: 2025-11-19-q3-fy26-earnings-call, page: 7, quote: "From our vantage point, we see something very different."}
+    - {event_id: 2025-11-19-q3-fy26-earnings-call, page: 8, quote: "So, there are three massive platform shifts."}
+  reference_answer: >-
+    He said NVIDIA sees something very different from a bubble: three platform shifts are happening at once,
+    from CPU computing to GPU-accelerated computing as Moore's law slows, generative AI replacing classical machine
+    learning in hyperscale workloads such as ads and recommendations, and a new wave of agentic AI.
+
+- id: g03
+  kind: general
+  text: What is his position on US limits on selling AI chips to China?
+  gold:
+    - {event_id: 2025-05-28-q1-fy26-earnings-call, page: 7, quote: "The question is not whether China will have AI, it already does."}
+    - {event_id: 2025-05-28-q1-fy26-earnings-call, page: 8, quote: "Export controls should strengthen US platforms, not drive half of the"}
+  reference_answer: >-
+    He argues the controls backfire: China already has AI and strong chipmakers, the $50 billion China market is
+    effectively closed to US companies, shielding Chinese chipmakers strengthens them, and the assumption that China
+    cannot make AI chips was wrong. Export controls should strengthen US platforms rather than push half the world's
+    AI researchers to rivals.
+
+- id: g04
+  kind: general
+  text: Is AI going to shrink the number of software engineering jobs, in his view?
+  gold:
+    - {event_id: 2026-05-31-gtc-taipei-2026-keynote, start_s: 531, end_s: 580}
+  reference_answer: >-
+    No. He called the idea that AI reduces jobs complete nonsense: the number of software engineers is increasing,
+    because when each engineer produces far more valuable output, companies want to hire more of them.
+
+- id: g05
+  kind: general
+  text: What comes in the NVIDIA architecture generation after Rubin?
+  gold:
+    - {event_id: 2026-03-16-gtc-2026-keynote, start_s: 5881, end_s: 6000}
+  reference_answer: >-
+    Feynman. He listed a new GPU, a new LPU called LP40 built with the Groq team, a new CPU called Rosa, BlueField-5
+    with SuperNIC-10, and Kyber scale-up over both copper and co-packaged optics.
+
+- id: g06
+  kind: general
+  text: Why should a cloud provider choose NVIDIA over a custom accelerator chip, by his argument?
+  gold:
+    - {event_id: 2025-11-19-q3-fy26-earnings-call, page: 16, quote: "It's not about just putting a random ASIC into a data center."}
+  reference_answer: >-
+    He gave several reasons: NVIDIA covers every phase of acceleration and of AI, runs every model, and is in every
+    cloud and on-prem system; most important, NVIDIA's large ecosystem gives a cloud provider diverse and resilient
+    offtake (demand) for its capacity, which a random ASIC does not.
+
+- id: g07
+  kind: general
+  text: In 2026, how large did he say hyperscaler capital spending is, and where is it heading?
+  gold:
+    - {event_id: 2026-05-20-q1-fy27-earnings-call, page: 9, quote: "the CapEx is at $1 trillion, and it's growing towards the $3 trillion to $4 trillion"}
+  reference_answer: >-
+    He said hyperscale capex is about $1 trillion this year and growing towards $3 trillion to $4 trillion, because
+    compute is now revenue and profit for them.
+
+- id: g08
+  kind: general
+  text: What kinds of computers does he say are needed to develop robots?
+  gold:
+    - {event_id: 2024-03-18-gtc-2024-keynote, start_s: 5453, end_s: 5485}
+    - {event_id: 2025-01-07-ces-2025-keynote, start_s: 3716, end_s: 3740}
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 2136, end_s: 2200}
+  reference_answer: >-
+    Three computers: one to train the AI (DGX), one to simulate and test it in a virtual world (Omniverse and Cosmos),
+    and one inside the robot to run it (Jetson Thor / AGX).
+
+- id: g09
+  kind: general
+  text: Why does he think humanoid robots are easier to put into existing places than most other robots?
+  gold:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 2258, end_s: 2310}
+  reference_answer: >-
+    He said only two kinds of robots can be deployed into existing environments anywhere: self-driving cars, because
+    we built the world for cars, and humanoid robots, because we built the world for ourselves.
+
+- id: g10
+  kind: general
+  text: Will AI agents put software companies out of business, according to him?
+  gold:
+    - {event_id: 2026-05-31-gtc-taipei-2026-keynote, start_s: 898, end_s: 960}
+  reference_answer: >-
+    He said it is exactly the opposite: there will be so many agents that they will use more tools than ever, so it
+    is an incredible time to be a software company, as long as the software is presented so agents can use it, as
+    NVIDIA is doing with its CUDA-X libraries.
+
+- id: g11
+  kind: general
+  text: How did his catchphrase about buying more NVIDIA systems change between 2024 and 2025?
+  gold:
+    - {event_id: 2024-06-02-computex-2024-keynote, start_s: 936, end_s: 975}
+    - {event_id: 2025-05-19-computex-2025-keynote, start_s: 2557, end_s: 2580}
+  reference_answer: >-
+    In 2024 it was "the more you buy, the more you save", which he jokingly called CEO math that is not accurate but
+    correct. In 2025 it became "the more you buy, the more you make", framing data centers as factories that produce revenue.
+
+- id: g12
+  kind: general
+  text: Why does NVIDIA invest in AI labs such as OpenAI and Anthropic, as he explains it?
+  gold:
+    - {event_id: 2025-11-19-q3-fy26-earnings-call, page: 12, quote: "that's our investment thesis"}
+    - {event_id: 2025-11-19-q3-fy26-earnings-call, page: 12, quote: "we are expanding the reach of our ecosystem"}
+  reference_answer: >-
+    The investments deepen technical partnerships that expand the reach of NVIDIA's ecosystem (NVIDIA runs every
+    model, now including Anthropic's Claude), and give NVIDIA a share in once-in-a-generation companies; he said he
+    expects the OpenAI investment to bring extraordinary returns.
+
+- id: g13
+  kind: general
+  text: Which kinds of customers outside the big cloud providers are driving NVIDIA's growth?
+  gold:
+    - {event_id: 2026-08-26-q2-fy27-earnings-call, page: 8, quote: "There's sovereign AI, there're regional AIs, there're neoclouds"}
+  reference_answer: >-
+    Sovereign AI, regional AI clouds, neoclouds, AI startups and enterprises, which buy NVIDIA's full-stack AI factory
+    platform. He said this part is about half the business, growing 100% a year, and likely to become larger than cloud over time.
+
+- id: g14
+  kind: general
+  text: Why does he say energy efficiency decides how much revenue an AI data center can make?
+  gold:
+    - {event_id: 2025-03-18-gtc-2025-keynote, start_s: 4462, end_s: 4600}
+    - {event_id: 2025-11-19-q3-fy26-earnings-call, page: 10, quote: "the efficiency of your architecture can't be brute-forced"}
+    - {event_id: 2025-08-27-q2-fy26-earnings-call, page: 11, quote: "NVIDIA's performance per unit of energy used drives the revenue growth of that factory"}
+  reference_answer: >-
+    Every data center is power limited, so revenue is limited by how many tokens can be produced per watt; with a
+    fixed power budget such as a gigawatt, better performance per watt directly means more tokens and more revenue.
+
+- id: g15
+  kind: general
+  text: How much of the cost of a one-gigawatt AI factory goes to NVIDIA?
+  gold:
+    - {event_id: 2025-08-27-q2-fy26-earnings-call, page: 10, quote: "we represent about $35 billion, plus or minus, of that"}
+  reference_answer: >-
+    He said a gigawatt AI factory costs roughly $50 to $60 billion, of which NVIDIA represents about $35 billion,
+    plus or minus.
+
+- id: g16
+  kind: general
+  text: What does he say has happened to Moore's law, and what follows from it?
+  gold:
+    - {event_id: 2025-10-28-gtc-dc-2025-keynote, start_s: 371, end_s: 410}
+    - {event_id: 2025-11-19-q3-fy26-earnings-call, page: 10, quote: "because Moore's Law scaling has really slowed"}
+  reference_answer: >-
+    Transistor counts keep growing but their performance and power gains have slowed; Dennard scaling has stopped
+    and Moore's law has largely ended. That is why computing is moving from general-purpose CPUs to accelerated
+    computing and extreme co-design.
+
+- id: g17
+  kind: general
+  text: Why does he believe each country should build AI from its own data?
+  gold:
+    - {event_id: 2025-06-11-gtc-paris-2025-keynote, start_s: 3159, end_s: 3215}
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4610, end_s: 4660}
+  reference_answer: >-
+    A country's data encodes its history, knowledge and culture and belongs to it like a natural resource, so each
+    country should turn it into AI for its own people instead of outsourcing that, for example by adapting open models
+    such as Nemotron.
+
+- id: g18
+  kind: general
+  text: How does he expect AI to change mobile phone networks?
+  gold:
+    - {event_id: 2025-10-28-gtc-dc-2025-keynote, start_s: 1140, end_s: 1270}
+  reference_answer: >-
+    With Nokia, NVIDIA will upgrade base stations for 6G and AI: AI for RAN uses AI such as reinforcement learning
+    for beamforming to improve spectral efficiency, and AI on RAN turns the wireless network into an edge cloud for
+    things like industrial robotics.
+
+- id: g19
+  kind: general
+  text: What workload is the Rubin CPX chip built for?
+  gold:
+    - {event_id: 2025-11-19-q3-fy26-earnings-call, page: 13, quote: "CPX is designed for long context type of workload generation"}
+  reference_answer: >-
+    Long-context work: absorbing a lot of context, such as many PDFs, videos or 3D images, before generating answers.
+    He said its performance per dollar and per watt are excellent.
+
+- id: g20
+  kind: general
+  text: What has he said about making NVIDIA's systems in the United States?
+  gold:
+    - {event_id: 2025-10-28-gtc-dc-2025-keynote, start_s: 3991, end_s: 4030}
+    - {event_id: 2025-05-28-q1-fy26-earnings-call, page: 8, quote: "Regarding onshore manufacturing, President Trump has outlined a bold vision"}
+  reference_answer: >-
+    He said President Trump asked him to bring manufacturing back, and nine months later Blackwell was in full
+    production in Arizona. He also described TSMC fabs in Arizona and supercomputer plants with Foxconn in Houston
+    and Wistron in Fort Worth.
+
+- id: g21
+  kind: general
+  text: How much more computation does reasoning AI need compared with what the industry expected a year before?
+  gold:
+    - {event_id: 2025-03-18-gtc-2025-keynote, start_s: 770, end_s: 980}
+  reference_answer: >-
+    He said the compute needed as a result of reasoning and agentic AI is easily 100 times more than people thought
+    a year earlier, because reasoning models generate far more tokens step by step.
+
+- id: g22
+  kind: general
+  text: Which scaling laws does he say are driving demand for compute?
+  gold:
+    - {event_id: 2025-11-19-q3-fy26-earnings-call, page: 13, quote: "there are three scaling laws that are scaling at the same time"}
+  reference_answer: >-
+    Three at once: pre-training, post-training (which he said is scaling exponentially) and inference, where reasoning
+    and chain of thought make the AI think before answering; together they have made compute needs exponential.
+
+- id: g23
+  kind: general
+  text: Why do AI companies now want to produce far more tokens, in his view?
+  gold:
+    - {event_id: 2026-05-31-gtc-taipei-2026-keynote, start_s: 573, end_s: 610}
+    - {event_id: 2026-08-26-q2-fy27-earnings-call, page: 13, quote: "AI is generating profitable tokens"}
+  reference_answer: >-
+    Because useful AI has arrived and tokens have become profitable units of revenue; with more compute they could
+    generate more profitable tokens, so everyone wants to build more.
+
+- id: g24
+  kind: general
+  text: What is NVIDIA's digital twin of the planet meant to do?
+  gold:
+    - {event_id: 2024-03-18-gtc-2024-keynote, start_s: 4210, end_s: 4235}
+    - {event_id: 2024-06-02-computex-2024-keynote, start_s: 1620, end_s: 1690}
+  reference_answer: >-
+    Earth-2 simulates the Earth to predict weather and climate, using generative AI to forecast at very high
+    resolution (shown with a typhoon near Taiwan), so people can avert disasters and adapt to climate change; he
+    hopes for continuous weather prediction.
+
+- id: g25
+  kind: general
+  text: What does he say models such as DeepSeek showed about open-source AI?
+  gold:
+    - {event_id: 2025-05-28-q1-fy26-earnings-call, page: 8, quote: "DeepSeek also underscores the strategic value of open source AI."}
+    - {event_id: 2025-05-19-computex-2025-keynote, start_s: 4198, end_s: 4245}
+  reference_answer: >-
+    He called DeepSeek and Qwen among the best open models and DeepSeek-R1 a gift to the world's AI industry. Open
+    reasoning models need a lot of compute, and their popularity shows the strategic value of open source; he wants
+    such models to run best on American platforms.
+
+# ---------------------------------------------------------------- story (10)
+
+- id: s01
+  kind: story
+  text: How did he recount where the idea of a quantum computer came from?
+  gold:
+    - {event_id: 2025-10-28-gtc-dc-2025-keynote, start_s: 1273, end_s: 1340}
+  reference_answer: >-
+    In 1981 physicist Richard Feynman imagined a computer that simulates nature directly, because nature is quantum.
+    Some 40 years later, the industry achieved a fundamental breakthrough: one stable, error-corrected logical qubit.
+
+- id: s02
+  kind: story
+  text: How did NVIDIA's first AI supercomputer end up at OpenAI?
+  gold:
+    - {event_id: 2025-06-11-gtc-paris-2025-keynote, start_s: 3854, end_s: 3935}
+    - {event_id: 2025-01-07-ces-2025-keynote, start_s: 4940, end_s: 4997}
+    - {event_id: 2025-05-19-computex-2025-keynote, start_s: 494, end_s: 505}
+    - {event_id: 2024-03-18-gtc-2024-keynote, start_s: 500, end_s: 515}
+  reference_answer: >-
+    When NVIDIA announced the DGX-1 in 2016 nobody wanted it; a nonprofit startup in San Francisco asked for one, and
+    he delivered it himself (in Paris he said he put it in his car and drove it there). Elon Musk and Ilya Sutskever
+    were there. In some tellings he said he sold it, in another that he donated the first one.
+
+- id: s03
+  kind: story
+  text: What childhood memory did he share about night markets in Taiwan?
+  gold:
+    - {event_id: 2024-06-02-computex-2024-keynote, start_s: 2139, end_s: 2195}
+  reference_answer: >-
+    When he was about four and a half his parents took him to the night market, which he loved; his face was cut by
+    someone washing a knife, which left a large scar, and he still loves night markets.
+
+- id: s04
+  kind: story
+  text: Why is NVIDIA's software for running AI factories named after an old electrical machine?
+  gold:
+    - {event_id: 2025-03-18-gtc-2025-keynote, start_s: 4134, end_s: 4176}
+  reference_answer: >-
+    Dynamo is named after the dynamo, the first instrument of the last industrial revolution, which turned water and
+    steam into electricity; NVIDIA Dynamo is the open-source operating system of the AI factory.
+
+- id: s05
+  kind: story
+  text: How big did he think NVIDIA's market was when the company started?
+  gold:
+    - {event_id: 2025-05-19-computex-2025-keynote, start_s: 882, end_s: 920}
+  reference_answer: >-
+    In 1993 he concluded the opportunity was a $300 million chip industry and joked "we're going to be rich"; he
+    contrasted it with a trillion-dollar data center market and an AI factory industry measured in trillions.
+
+- id: s06
+  kind: story
+  text: What story did he tell an audience in India about choosing the name NVIDIA?
+  gold:
+    - {event_id: 2024-10-31-ai-summit-india, start_s: 1599, end_s: 1635}
+  reference_answer: >-
+    Joking with the Indian audience, he said he chose the name because NVIDIA sounds like India, a mystical and great
+    place, so if graphics and accelerated computing had not worked out they could have done almost anything.
+
+- id: s07
+  kind: story
+  text: What did he say about NVIDIA's early relationship with Oracle's cloud?
+  gold:
+    - {event_id: 2026-03-16-gtc-2026-keynote, start_s: 1669, end_s: 1700}
+  reference_answer: >-
+    He said NVIDIA was Oracle's first AI customer as well as a supplier, and that he explained AI clouds to Oracle
+    for the first time; since then Oracle has taken off.
+
+- id: s08
+  kind: story
+  text: What did he reveal about SoftBank's past stake in NVIDIA?
+  gold:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 3492, end_s: 3560}
+  reference_answer: >-
+    He said Masayoshi Son was at one point NVIDIA's largest shareholder (SoftBank later sold), and joked that they
+    could cry together.
+  note: Fireside chat with Masayoshi Son; the captions do not separate the two speakers (DEBT D-008).
+
+- id: s09
+  kind: story
+  text: What joke did he make about the companies he has dinner with?
+  gold:
+    - {event_id: 2026-08-26-q2-fy27-earnings-call, page: 14, quote: "figure out where I go for dinner and who I have dinner with"}
+  reference_answer: >-
+    He joked that one of the funniest things last year was that whoever he had dinner with saw their stock price
+    double the next day; then he answered that the whole supply chain is stretched and capacity comes online daily.
+
+- id: s10
+  kind: story
+  text: How did he compare the size of the DGX Spark with the original DGX-1?
+  gold:
+    - {event_id: 2025-05-19-computex-2025-keynote, start_s: 3473, end_s: 3500}
+    - {event_id: 2026-10-21-gtc-berlin-2026-keynote, start_s: 4670, end_s: 4690}
+  reference_answer: >-
+    Both have about one petaflop and 128 GB, but the DGX-1 weighed 300 pounds (he could only hold up its bezel) and
+    took two people to carry upstairs, while he can hold the DGX Spark in his hand.
+
+# ---------------------------------------------------------------- hedged (7)
+
+- id: h01
+  kind: hedged
+  text: How quickly does he expect the number of logical qubits to grow?
+  gold:
+    - {event_id: 2025-06-11-gtc-paris-2025-keynote, start_s: 591, end_s: 625}
+  reference_answer: >-
+    He said he could expect, as with Moore's law, about ten times more logical qubits every five years and 100 times
+    more every ten years.
+  must_keep: ["expect", "ten times more", "every five years", "100 times", "every ten years"]
+
+- id: h02
+  kind: hedged
+  text: Is NVIDIA developing a new chip for China after the H20 ban?
+  gold:
+    - {event_id: 2025-05-28-q1-fy26-earnings-call, page: 13, quote: "We don't have anything at the moment, but we're considering it."}
+  reference_answer: >-
+    Not yet: he said the new limits are the end of the road for Hopper; NVIDIA has nothing to announce and nothing at
+    the moment, but is considering whether it can make products that fit the limits, and would engage the administration.
+  must_keep: ["nothing at the moment", "considering", "nothing to announce"]
+
+- id: h03
+  kind: hedged
+  text: Should customers still buy Hopper GPUs once Blackwell ships in volume, according to him?
+  gold:
+    - {event_id: 2025-03-18-gtc-2025-keynote, start_s: 4742, end_s: 4830}
+  reference_answer: >-
+    Half joking, he called himself the chief revenue destroyer and repeated that once Blackwell ships in volume you
+    couldn't give Hoppers away; he conceded there are circumstances where Hopper is fine, but not many, and urged
+    customers building AI factories to invest in the right versions.
+  must_keep: ["circumstances where Hopper is fine", "not many", "joking"]
+
+- id: h04
+  kind: hedged
+  text: How large does he expect the AI infrastructure build-out to be over the next several years?
+  gold:
+    - {event_id: 2025-08-27-q2-fy26-earnings-call, page: 8, quote: "scale into effectively a $3 trillion to $4 trillion AI infrastructure opportunity"}
+    - {event_id: 2025-08-27-q2-fy26-earnings-call, page: 11, quote: "$3 trillion to $4 trillion is fairly sensible for the next five years"}
+  reference_answer: >-
+    About $3 trillion to $4 trillion of AI infrastructure over the next five years, through the end of the decade,
+    which he called fairly sensible, with power as the likely limiter.
+  must_keep: ["$3 trillion to $4 trillion", "next five years", "fairly sensible"]
+
+- id: h05
+  kind: hedged
+  text: How large an industry could humanoid robots become?
+  gold:
+    - {event_id: 2025-06-11-gtc-paris-2025-keynote, start_s: 5148, end_s: 5170}
+  reference_answer: >-
+    He said humanoid robots are going to be a thing and could potentially be one of the largest industries ever,
+    one that needs companies that know how to manufacture, such as in Europe.
+  must_keep: ["potentially", "one of the largest industries"]
+
+- id: h06
+  kind: hedged
+  text: How large is NVIDIA's opportunity in China, by his estimate?
+  gold:
+    - {event_id: 2025-08-27-q2-fy26-earnings-call, page: 11, quote: "The China market, I've estimated to be about $50 billion of opportunity"}
+  reference_answer: >-
+    He estimated about $50 billion of opportunity that year if NVIDIA could address it with competitive products,
+    growing perhaps 50% a year.
+  must_keep: ["about $50 billion", "if", "50% per year"]
+
+- id: h07
+  kind: hedged
+  text: How much more compute does an AI agent use than a person using the AI directly?
+  gold:
+    - {event_id: 2026-08-26-q2-fy27-earnings-call, page: 8, quote: "probably 15 to 100 times, depending on the type of problem"}
+  reference_answer: >-
+    He said probably 15 to 100 times more, depending on the type of problem, because agents reason, plan and use
+    tools over many turns with larger models.
+  must_keep: ["probably", "15 to 100 times", "depending on the type of problem"]
+
+# ---------------------------------------------------------------- unanswerable (8)
+# 每一題都用 grep 確認過 v0 語料裡沒有相關內容（2026-12-06）。
+
+- id: u01
+  kind: unanswerable
+  text: What does he think about using GPUs to mine cryptocurrency?
+  note: grep crypto|mining|ethereum|bitcoin → 0
+
+- id: u02
+  kind: unanswerable
+  text: What is NVIDIA's policy on remote work for its own employees?
+  note: grep "remote work|work from home" → 0 (other hits are remote sensing / remote control)
+
+- id: u03
+  kind: unanswerable
+  text: Why did NVIDIA decide to split its stock?
+  note: grep "stock split" → 0
+
+- id: u04
+  kind: unanswerable
+  text: How many people report directly to him, and why does he manage that way?
+  note: grep "direct reports|one-on-one" → 0
+
+- id: u05
+  kind: unanswerable
+  text: How does he assess the risk of a military conflict over Taiwan for NVIDIA's supply chain?
+  note: grep invasion|geopolit|blockade → 0. Taiwan itself appears often (near miss on purpose).
+
+- id: u06
+  kind: unanswerable
+  text: Whom has he named as his likely successor as CEO?
+  note: grep successor|succession → 0
+
+- id: u07
+  kind: unanswerable
+  text: How has he responded to antitrust investigations into NVIDIA?
+  note: grep antitrust|monopoly|"department of justice" → 0
+
+- id: u08
+  kind: unanswerable
+  text: Has NVIDIA laid off staff because AI made their work unnecessary?
+  note: grep layoff → 0. Near miss on purpose; g04 covers AI and engineering jobs in general.
