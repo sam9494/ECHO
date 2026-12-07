@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: echo
+          POSTGRES_PASSWORD: echo
+          POSTGRES_DB: echo
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U echo -d echo" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://echo:echo@localhost:5432/echo
+      DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --extra dev --extra eval --locked
+      # 單元測試、資料庫測試，以及兩條規則：只有 llm.py 能呼叫模型、目前的設定有評測結果
+      # （評測本身在本機跑，因為語料不能放上 GitHub：DECISIONS.md P1-11）
+      - run: uv run pytest -q

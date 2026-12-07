@@ -10,10 +10,23 @@ dependencies = [
     "typer>=0.12",
     "pyyaml>=6.0",
     "yt-dlp>=2026.10.26",
+    "psycopg[binary]>=3.2",
+    "anthropic>=1.0",
+    "openai>=2.0",
+    "pymupdf>=1.26,<2",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# 評測工具。版本固定，升級前先確認沒有拉進 litellm（DECISIONS.md P1-08）
+eval = [
+    "deepeval==4.3.7",
+    "langfuse==5.3.0",
+]
+# 本機算向量（BGE-M3，DECISIONS.md P1-15）。會裝 torch，約 0.7 GB；CI 不裝，測試用假的嵌入模型
+embed = [
+    "sentence-transformers==6.3.0",
+]
 
 [project.scripts]
 echoctl = "echo.cli:app"
@@ -27,5 +40,9 @@ packages = ["src/echo"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["live: hits real websites; run manually with -m live"]
-addopts = "-m 'not live'"
+markers = [
+    "live: hits real websites; run manually with -m live",
+    "db: needs the local PostgreSQL (docker compose up -d)",
+]
+# deepeval 會註冊自己的 pytest 外掛（會改輸出、可能回傳使用數據），單元測試用不到，關掉
+addopts = "-m 'not live' -p no:deepeval"

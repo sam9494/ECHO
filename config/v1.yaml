@@ -1,0 +1,14 @@
+# v1：全文檢索和 BGE-M3 向量檢索各取前 50 名，用 RRF 合併後取前 10 名（DECISIONS.md P1-15）。
+# 除了檢索的欄位，其他都和 v0 相同：一次只改一個地方（P1-06）。
+version: v1
+chunker: fixed-100-15
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v1
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）

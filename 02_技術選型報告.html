@@ -194,10 +194,11 @@ FastAPI ── Next.js 前端（6 個畫面）· 通知寄送 · 每週重點</p
 <tr><td>標出原文片段</td><td>片段的<b>字元起訖位置</b>，不改寫</td><td>正規化後做字串比對，不一致就丟掉；片段必須落在同一位發言者的段落內</td></tr>
 <tr><td>判斷主題</td><td>主題 id（可以有多個）</td><td>只能從主題表裡選</td></tr>
 <tr><td>轉成立場值</td><td>有型別的值（日期／年數／區間／贊成反對）</td><td>pydantic schema 驗證；附上原文片段 id</td></tr>
+<tr><td>回答問題（RAG，2026-12-06 新增）</td><td>回答 + 每一句的出處 id；找不到就回答找不到</td><td>每個 id 都必須在這次檢索到的內容裡；引號內的字逐字比對；品質用評測集量（DeepEval + 自訂指標，見 DECISIONS.md P1-07）</td></tr>
 <tr><td>寫每週重點</td><td>短文 + 引用的言論 id</td><td>每個 id 都必須存在；正文不能出現資料庫裡沒有的引言</td></tr>
 </table>
 <ul>
-<li><b>模型</b>：Claude Sonnet 5.5 做抽取，Claude Haiku 5.5 做大量分類。呼叫介面要抽象化，phase 4 用 Ollama 或 vLLM 跑本地模型來比較。</li>
+<li><b>模型</b>：Claude Sonnet 5.5 做抽取，Claude Haiku 5.5 做大量分類。回答問題的 v0 用 Haiku 5.5，v2 再和 Sonnet、OpenAI 的模型比較。評審同時用 Claude 和 OpenAI，兩家都直接用官方 API（DECISIONS.md P1-08）。呼叫介面要抽象化，phase 4 用 Ollama 或 vLLM 跑本地模型來比較。</li>
 <li><b>結構化輸出</b>：用 pydantic schema 產生 JSON，格式不對就重試。</li>
 <li><b>不用 LangChain、LlamaIndex</b>：自己寫一層薄薄的程式，每一步都看得到、測得到。</li>
 </ul>

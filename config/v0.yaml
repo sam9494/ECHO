@@ -1,0 +1,12 @@
+# v0 基準版的實驗設定（DECISIONS.md P1-05）。這份檔案和 prompt 的內容一起算出 config_hash；
+# 改了任何一項，就要重跑評測（CI 會檢查）。
+version: v0
+chunker: fixed-100-15
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v1
+effort: low
+# 主評審。v0 用 30 題人工標註選出（P1-11 決策 4），選定後之後的版本都不換。
+judge: anthropic:claude-sonnet-5-5
+# 只在驗證評審時一起跑的其他評審（和 Sonnet 5.5 同價位）
+other_judges: [openai:gpt-6.2-sol]

@@ -1,0 +1,19 @@
+# 本機資料庫：PostgreSQL 17 + pgvector（v0 只用全文檢索，v1 起會用到向量）。
+# 只綁 127.0.0.1，密碼只在本機用。
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: echo
+      POSTGRES_PASSWORD: echo
+      POSTGRES_DB: echo
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - echo-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U echo -d echo"]
+      interval: 2s
+      retries: 30
+volumes:
+  echo-pg:

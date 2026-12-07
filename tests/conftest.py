@@ -1,3 +1,7 @@
+import os
+
+os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "YES")
+
 from datetime import date
 from pathlib import Path
 

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：Phase 1 實作報告（第 2 版）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .hero { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; margin: 8px 0 24px; }
+  .hero .name { font-size: 1.5rem; font-weight: 700; }
+  .hero .tagline { font-size: 1.15rem; color: var(--accent); margin: 4px 0 12px; font-style: italic; }
+  .hero p { margin: 6px 0; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.bad { border-left-color: var(--bad); }
+  .callout p { margin: 6px 0; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+  .cards div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .cards b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+  .cards span { color: var(--muted); font-size: .92rem; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .88rem; line-height: 1.6; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  blockquote { margin: 14px 0; padding: 10px 18px; border-left: 4px solid var(--line); color: var(--fg); background: var(--card); border-radius: 0 6px 6px 0; }
+  @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="00_產品定位.html">00 產品定位</a><a href="01_資料來源可行性報告.html">01 資料來源可行性報告</a><a href="02_技術選型報告.html">02 技術選型報告</a><a href="03_北極星指標與OKR.html">03 北極星指標與 OKR</a><a href="impl-report-phase0.html">Phase 0 實作報告</a><b>Phase 1 實作報告</b><a href="討論_言論類型與資料樣貌.html">討論：言論的類型</a></nav>
+
+<h1>Phase 1 實作報告（第 2 版）：先做 v0 基準版</h1>
+<div class="meta">ECHO · 2026-12-06 · 依據 DECISIONS.md P1-01 到 P1-10、03 北極星指標與 OKR（Phase 1，含新增的 O3）、02 技術選型報告</div>
+
+<div class="callout warn">
+<p><b>和第 1 版（2026-12-04）不同的地方：</b>第 1 版想一次把 Phase 1 全部做完。討論之後做了四個決定：</p>
+<ul>
+<li>ECHO 要做成 RAG，加上生成回答（P1-02）。</li>
+<li>先做最便宜的基準版 v0，每次改善都做對照實驗（P1-04）。</li>
+<li>chunk 和言論都要做，用評測來比較（P1-03）。</li>
+<li>評測用業界的工具（P1-07）。</li>
+</ul>
+<p>所以這一版只把 <b>v0 寫到可以動工的細節</b>，v1 到 v8 只列大綱。每一版開工前，另外補一份短的實作報告。</p>
+</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#goal">目標</a></li>
+<li><a href="#now">現況</a></li>
+<li><a href="#decide">關鍵決策點</a></li>
+<li><a href="#files">檔案清單</a></li>
+<li><a href="#iface">介面草稿</a></li>
+<li><a href="#test">測試策略</a></li>
+<li><a href="#accept">驗收對照</a></li>
+<li><a href="#debt">風險與技術債</a></li>
+</ol></div>
+
+<h2 id="goal">1. 目標</h2>
+<p><b>v0 做完後能做到兩件事：</b></p>
+<ol>
+<li><code>echoctl ask "How long until quantum computers are useful?"</code> 會回答一段附出處的答案，資料來源是 7 份法說會逐字稿和 13 場主題演講。</li>
+<li><code>echoctl eval</code> 會用 50 題評測集，量出 v0 在每個 KR 上的分數，再寫一筆實驗紀錄。之後每一版都拿來和它比。</li>
+</ol>
+
+<div class="flow">
+<span class="box">L0 原始檔<br><span class="small">PDF、字幕</span></span><span class="arrow">→</span>
+<span class="box">文字 + 錨點<br><span class="small">字詞時間或頁碼</span></span><span class="arrow">→</span>
+<span class="box">固定 chunk<br><span class="small">100 字、重疊 15 字</span></span><span class="arrow">→</span>
+<span class="box">全文檢索<br><span class="small">PostgreSQL，前 10 名</span></span><span class="arrow">→</span>
+<span class="box">Haiku 5.5 生成<br><span class="small">每句附出處</span></span><span class="arrow">→</span>
+<span class="box">程式驗證<br><span class="small">出處存在、逐字一致</span></span>
+</div>
+
+<h3>整個 Phase 1 的路線（P1-06）</h3>
+<table>
+<tr><th>版本</th><th>改什麼</th><th>這個實驗回答什麼</th></tr>
+<tr><td><b>v0</b></td><td><b>本報告</b>：上面那條最便宜的流程 + 評測工具</td><td>基準線在哪裡？評審可不可信？</td></tr>
+<tr><td>v1</td><td>加上向量（BGE-M3），和全文檢索混合（RRF）</td><td>混合檢索比只用全文好嗎？</td></tr>
+<tr><td>v2</td><td>生成模型：Haiku vs Sonnet vs OpenAI</td><td>品質好多少、貴多少？</td></tr>
+<tr><td>v3</td><td>用 WhisperX 轉錄，取代自動字幕；加入工作佇列</td><td>逐字稿品質影響多大？PostgreSQL 佇列撐得住嗎？</td></tr>
+<tr><td>v4</td><td>照結構切（B）；嵌入的文字和顯示的文字分開</td><td>照結構切比固定長度好嗎？</td></tr>
+<tr><td>v5</td><td>說話者分段、聲紋、人工確認、環節；加入座談和 IBM 問答</td><td>說話者歸屬正確率、聲紋能不能到 98%？</td></tr>
+<tr><td>v6</td><td>言論（C）：功能和屬性</td><td>言論比 chunk 好嗎？LLM 能準確回傳字元位置嗎？</td></tr>
+<tr><td>v7</td><td>加上重排序</td><td>多花的延遲值得嗎？</td></tr>
+<tr><td>v8</td><td>API 和兩個畫面</td><td>過關條件</td></tr>
+</table>
+
+<h2 id="now">2. 現況</h2>
+<table>
+<tr><th>東西</th><th>狀態</th></tr>
+<tr><td>法說會 PDF</td><td>7 份。發言者寫在獨立一行，例如 <code>Jen Hsun Huang</code>。有<b>兩種版面</b>：前 6 份是 FactSet 版，最新一份（Q3 FY27）是另一家廠商的版面</td></tr>
+<tr><td>主題演講字幕</td><td>13 場，共約 16.5 萬字。<b>5 場有 NVIDIA 上傳的字幕</b>（GTC 2024、AI Summit Japan、GTC Paris、GTC DC、GTC 2026），有標點，但時間只到每一行。<b>其他 8 場只有自動字幕</b>，沒有標點，但每個字都有時間</td></tr>
+<tr><td>資料庫、API 金鑰</td><td>都還沒有。Docker 有裝，但沒有啟動</td></tr>
+<tr><td>評測集</td><td>還沒有</td></tr>
+<tr><td>評測工具</td><td>DeepEval 4.3.7（2026-12-01）沒有依賴 litellm，但<b>預設會回傳使用數據</b>（posthog），要設定關掉。Ragas 0.4.4（2026-11-14）<b>強制安裝整組 langchain</b>，所以只放在獨立環境，不進專案（02 報告決定不用 LangChain）</td></tr>
+</table>
+<p class="small">v0 的語料約 18.5 萬字，切成約 2,200 塊 chunk。PostgreSQL 的全文檢索處理這個量，不到一秒。</p>
+
+<h2 id="decide">3. 關鍵決策點</h2>
+<p>大方向都已經在 DECISIONS.md 決定了。剩下 v0 動工前要拍板的四件事：</p>
+
+<h3>決策 1：怎麼判斷「檢索到的對不對」（這會影響 v1–v6 能不能公平比較）</h3>
+<p>Recall@10 需要每一題的「正確答案在哪裡」。問題是，A、B、C 三種切法切出來的單位都不一樣。如果正確答案寫成「chunk #812」，換一種切法就對不上了。</p>
+<table>
+<tr><th>選項</th><th>做法</th><th>問題</th></tr>
+<tr><td>A. 每種切法各標一次</td><td>每換一種切法，就重新標一次正確答案</td><td>工作量變成 3 倍；而且每次標的人和標法不同，比較就不公平</td></tr>
+<tr><td><b>B. 正確答案標在原文的位置上</b> <span class="tag ok">建議</span></td><td>正確答案標成「哪一場、第幾秒到第幾秒」或「哪份 PDF、第幾頁、哪一段原文」。檢索到的單位<b>和這段有重疊</b>，就算找到</td><td>重疊多少才算，要定一個規則：我建議「重疊至少 5 秒，或包含標註的那段原文」</td></tr>
+</table>
+<p><b>建議 B。</b>標一次就能用到 v8，A、B、C 三種切法都用同一份答案比較。這也是作品集裡值得一提的設計。</p>
+
+<h3>決策 2：評測題怎麼出</h3>
+<p>題型分配已經決定了（P1-10）：一般 25 題、故事 10 題、保留語氣 7 題、無解 8 題。剩下的是<b>誰出、怎麼出</b>。</p>
+<table>
+<tr><th>選項</th><th>代價</th><th>風險</th></tr>
+<tr><td>A. 你自己出 50 題</td><td>你要花 3–4 小時讀原文</td><td>最沒有偏差</td></tr>
+<tr><td><b>B. 我依固定程序出題，你檢查</b> <span class="tag ok">建議</span></td><td>你抽 10 題檢查，約 30 分鐘</td><td>我出的題目可能會偏向「好找」的。要靠下面的規則來壓低偏差</td></tr>
+</table>
+<p>B 的規則：</p>
+<ol>
+<li>題目要用<b>改寫過的說法</b>，不能照抄原文用字。例如原文是「15 years … early side」，題目就問「多久才會有實用的量子電腦」。</li>
+<li>題目和正確答案要在<b>跑第一次檢索之前</b>就寫好並 commit，不能看了結果才改。</li>
+<li>無解的 8 題，要選<b>看起來像他會講、但他沒講過</b>的，例如問他對某家公司的看法，但他在這些場合裡沒提過。</li>
+<li>保留語氣那 7 題，要列出<b>必須保留的字</b>，例如「probably」「if you picked 20」，KR4 會檢查這些字。</li>
+</ol>
+
+<h3>決策 3：評測在 CI 怎麼跑</h3>
+<p>repo 是公開的，語料有著作權，不能放上 GitHub，所以 GitHub 上的 CI 沒辦法跑完整的評測。</p>
+<table>
+<tr><th>選項</th><th>做法</th><th>問題</th></tr>
+<tr><td><b>A. 本機跑評測，CI 檢查結果</b> <span class="tag ok">建議</span></td><td>本機執行 <code>echoctl eval</code>，結果存成 JSON，裡面記錄當時設定的雜湊值，結果檔要 commit。CI 檢查兩件事：目前設定的雜湊有沒有對應的結果，以及結果有沒有過門檻。沒跑或沒過，CI 就失敗</td><td>要記得在本機跑；但忘了跑時 CI 會擋下來，不會漏掉</td></tr>
+<tr><td>B. 用這台 Mac 當 GitHub 的 self-hosted runner</td><td>CI 直接在這台電腦上跑</td><td>公開 repo 用 self-hosted runner 有安全風險：別人發的 PR 可以在你的電腦上執行程式</td></tr>
+</table>
+<p>DeepEval 的測試本身是 pytest 格式，在本機用 <code>pytest -m eval</code> 執行。CI 上跑的是不需要語料的單元測試，加上上面那項檢查。</p>
+
+<h3>決策 4：評審模型和人工驗證，放在 v0 做</h3>
+<p>v0 的回答會同時交給 <b>Claude Sonnet 5.5</b> 和 <b>OpenAI 的模型</b>（型號在設定時依當時的清單決定）兩個評審打分。你人工標其中 30 題，接著算兩個評審各自和你的一致率（Cohen's kappa），一致率比較高的那個當主評審（P1-07）。之後的每一版都用同一個主評審，評審也算是實驗條件，中途不能換。</p>
+<p>這需要我做一個<b>本機標註頁</b>：一題顯示問題、回答和引用的原文，每個 KR 各有「通過／不通過」按鈕，結果存成 YAML，並且 commit。</p>
+
+<h3>其他照決策直接做（不用拍板）</h3>
+<ul>
+<li><b>資料庫：</b>Docker Compose 跑 <code>pgvector/pgvector</code>（PostgreSQL 17）。v0 用不到向量，但 v1 會用到，所以直接用這個 image。存取用 psycopg 3，資料表用照編號命名的 SQL migration。</li>
+<li><b>LLM：</b>兩家都用官方 SDK，包在 <code>llm.py</code> 裡（P1-08）。生成用 Haiku 5.5，回傳結構化輸出，用 pydantic 驗證，effort 設 <code>low</code>。</li>
+<li><b>統計顯著：</b>這是學 A/B 測試的重點。50 題太少，兩版差 2 分可能只是運氣。所以每次比較都附上 <b>95% 信賴區間</b>：同一批題目，用 paired bootstrap 重抽 1,000 次。信賴區間跨過 0，就不能說「新版比較好」。</li>
+<li><b>實驗紀錄：</b>每次評測都記錄 git commit、設定、語料版本、題庫版本、分數、信賴區間和花費。</li>
+</ul>
+
+<h3>開工前要你做的事</h3>
+<table>
+<tr><th>事項</th><th>什麼時候</th></tr>
+<tr><td>打開 Docker Desktop</td><td>開工時</td></tr>
+<tr><td>Anthropic：在終端機執行 <code>! ant auth login</code>，或在 <code>.env</code> 寫入 <code>ANTHROPIC_API_KEY</code>；儲值約 US$20</td><td>寫生成之前</td></tr>
+<tr><td>OpenAI：在 platform.openai.com 建立金鑰，寫入 <code>.env</code> 的 <code>OPENAI_API_KEY</code>；儲值 US$10–20</td><td>跑評審之前</td></tr>
+<tr><td>檢查我出的 10 題，約 30 分鐘</td><td>評測集寫好後</td></tr>
+<tr><td>人工標 30 題，約 1 小時</td><td>v0 第一次跑完後</td></tr>
+</table>
+<p class="small">金鑰不要貼在對話裡。如果 Claude Code 提示它自己的 <code>/login</code> 快過期，請先執行 <code>/login</code>，否則它可能改用 Console 帳號，對話的費用會記到那份帳單。</p>
+
+<h3>v0 的花費估計</h3>
+<table>
+<tr><th>項目</th><th>估計</th></tr>
+<tr><td>生成（50 題 × Haiku 5.5）</td><td>每跑一次約 US$0.05</td></tr>
+<tr><td>評審（50 題 × 4–5 個指標）</td><td>Sonnet 5.5 約 US$1–3；OpenAI 差不多</td></tr>
+<tr><td>Ragas 交叉比對一次</td><td>約 US$1–2</td></tr>
+<tr><td>開發中反覆跑，約 5–8 次</td><td><b>v0 總共約 US$15–30</b></td></tr>
+</table>
+<p class="small">之前說「開發期間 LLM 花費約 US$1–2」只算了生成，沒算評審。評審才是主要的花費。第一次實際跑完會記下真實數字。</p>
+
+<h2 id="files">4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增/修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>docker-compose.yml</code></td><td>新增</td><td>PostgreSQL 17 + pgvector</td><td>20</td></tr>
+<tr><td><code>src/echo/db/migrations/001_v0.sql</code></td><td>新增</td><td>sources、chunks（含 tsvector）、llm_calls、runs</td><td>90</td></tr>
+<tr><td><code>src/echo/db/__init__.py</code></td><td>新增</td><td>連線、執行 migration</td><td>60</td></tr>
+<tr><td><code>src/echo/text/models.py</code></td><td>新增</td><td>Token（字＋時間或頁碼）、Turn（一段連續發言）</td><td>60</td></tr>
+<tr><td><code>src/echo/text/captions.py</code></td><td>新增</td><td>json3 字幕轉成 Turn：優先用上傳版，沒有就用自動版；保留每個字的時間</td><td>120</td></tr>
+<tr><td><code>src/echo/text/pdf_turns.py</code></td><td>新增</td><td>用 PyMuPDF 解析兩種版面，依發言者切 Turn，記錄頁碼</td><td>200</td></tr>
+<tr><td><code>src/echo/chunking/fixed.py</code></td><td>新增</td><td>A：每塊 100 字、重疊 15 字，不跨 Turn</td><td>70</td></tr>
+<tr><td><code>src/echo/search/fts.py</code></td><td>新增</td><td>全文檢索，取前 k 名</td><td>60</td></tr>
+<tr><td><code>src/echo/llm.py</code></td><td>新增</td><td>Anthropic 和 OpenAI 兩個後端；結構化輸出；寫入 llm_calls；價目表</td><td>170</td></tr>
+<tr><td><code>src/echo/answer/generate.py</code></td><td>新增</td><td>組 prompt、呼叫 LLM、解析回答</td><td>110</td></tr>
+<tr><td><code>src/echo/answer/prompts/answer_v1.md</code></td><td>新增</td><td>生成用的 prompt（英文）</td><td>50</td></tr>
+<tr><td><code>src/echo/answer/verify.py</code></td><td>新增</td><td>出處存在、引號內逐字一致；沒過就不顯示</td><td>90</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td>新指令：<code>build</code>（文字→chunk→索引）、<code>ask</code>、<code>eval</code></td><td>+120</td></tr>
+<tr><td><code>eval/questions.yaml</code></td><td>新增（資料）</td><td>50 題，正確答案標在原文的位置上（決策 1）</td><td>—</td></tr>
+<tr><td><code>eval/metrics.py</code></td><td>新增</td><td>位置重疊判斷、Recall@10、MRR、KR5／KR6、paired bootstrap</td><td>150</td></tr>
+<tr><td><code>eval/test_answers.py</code></td><td>新增</td><td>DeepEval：faithfulness、answer relevancy、context recall／precision；GEval：出處正確、保留語氣</td><td>160</td></tr>
+<tr><td><code>eval/run.py</code></td><td>新增</td><td>跑完整評測、寫實驗紀錄、比較兩次實驗</td><td>160</td></tr>
+<tr><td><code>eval/label/</code></td><td>新增</td><td>本機標註頁（靜態 HTML），輸出 YAML；以及計算 kappa</td><td>200</td></tr>
+<tr><td><code>eval/ragas_crosscheck.py</code></td><td>新增</td><td>在獨立環境執行，只跑一次</td><td>80</td></tr>
+<tr><td><code>eval/results/*.json</code>、<code>eval/RESULTS.md</code></td><td>新增</td><td>實驗結果；中文的結果說明</td><td>—</td></tr>
+<tr><td><code>.github/workflows/ci.yml</code></td><td>新增</td><td>pytest、只有 <code>llm.py</code> 能 import 兩家 SDK、評測結果檢查（決策 3）</td><td>60</td></tr>
+<tr><td><code>pyproject.toml</code></td><td>修改</td><td>新增 psycopg、pymupdf、anthropic、openai；<code>[eval]</code> 選配：deepeval（固定版本）</td><td>+10</td></tr>
+<tr><td><code>.env.example</code></td><td>修改</td><td><code>ANTHROPIC_API_KEY</code>、<code>OPENAI_API_KEY</code>、<code>DATABASE_URL</code>、<code>DEEPEVAL_TELEMETRY_OPT_OUT=YES</code></td><td>+6</td></tr>
+<tr><td><code>tests/</code></td><td>新增</td><td>見第 6 節</td><td>~450</td></tr>
+<tr><td><code>DEBT.md</code>、<code>README.md</code></td><td>修改</td><td>新增 v0 的技術債（第 8 節）、使用說明</td><td>—</td></tr>
+</table>
+<p class="small">Python 約 1,700 行，含測試。比第 1 版的 3,500 行少一半：沒有 WhisperX、說話者、言論、向量、API 和前端。</p>
+
+<h2 id="iface">5. 介面草稿</h2>
+<h3>文字和 chunk</h3>
+<pre>class Token(BaseModel):
+    text: str
+    t_s: float | None        # 字幕：這個字的時間（上傳版字幕只精確到每一行）
+    page: int | None         # PDF：頁碼
+
+class Turn(BaseModel):       # 同一個人連續說的一段話
+    source_sha256: str
+    event_id: str
+    speaker_id: str
+    speaker_status: Literal["labeled", "assumed"]   # PDF 有標；主題演講是假設的
+    tokens: list[Token]
+
+class Chunk(BaseModel):
+    id: str                  # 由 (sha256, chunker, 起點) 算出，重跑時不變
+    chunker: str             # "fixed-100-15"
+    event_id: str
+    speaker_id: str
+    speaker_status: str
+    text: str
+    start_s: float | None
+    end_s: float | None
+    page: int | None
+    tier: Literal["T1", "T2"]</pre>
+
+<h3>回答</h3>
+<pre>class AnswerSentence(BaseModel):
+    text: str                # 可以包含 “引號內的原文”
+    citations: list[str]     # chunk id，必須在這次檢索到的 10 塊裡
+
+class Answer(BaseModel):
+    found: bool              # False = 找不到（KR5）
+    sentences: list[AnswerSentence]
+
+def answer(question: str, k: int = 10) -> AnswerResult   # 回答 + 檢索結果 + 驗證結果 + 花費
+def verify(answer: Answer, retrieved: list[Chunk]) -> list[Violation]   # 有違規就不顯示</pre>
+
+<h3>評測題和實驗紀錄</h3>
+<pre>class GoldSpan(BaseModel):   # 正確答案標在原文的位置上，和切法無關（決策 1）
+    event_id: str
+    start_s: float | None = None
+    end_s: float | None = None
+    page: int | None = None
+    quote: str | None = None # PDF 用：一小段原文
+
+class Question(BaseModel):
+    id: str
+    text: str
+    kind: Literal["general", "story", "hedged", "unanswerable"]
+    gold: list[GoldSpan]          # 無解題留空
+    reference_answer: str | None  # context recall 用
+    must_keep: list[str] = []     # hedged 題：必須保留的字
+
+class Run(BaseModel):
+    run_id: str
+    version: str                  # "v0"
+    git_sha: str
+    config: dict                  # 切法、檢索、生成模型、prompt 版本、評審模型
+    config_hash: str
+    corpus_version: str           # 所有 chunk 來源的雜湊；換語料時，比較只用共同可答的題目
+    question_set_version: str
+    metrics: dict[str, Metric]    # 每個指標：數值、95% 信賴區間、題數
+    cost_usd: float
+
+def compare(a: Run, b: Run) -> Comparison   # 同一批題目，paired bootstrap 算差值和信賴區間</pre>
+
+<h3>llm.py（專案裡唯一呼叫 LLM 的地方）</h3>
+<pre>def complete(purpose: str, model: str, prompt_version: str,
+             messages: list[dict], schema: type[BaseModel]) -> BaseModel
+# model 例如 "anthropic:claude-haiku-5-5"、"openai:&lt;型號&gt;"
+# 每次呼叫都寫一列 llm_calls：時間、目的、模型、prompt 版本、輸入、輸出、token 數、延遲、花費、錯誤</pre>
+
+<h2 id="test">6. 測試策略</h2>
+<table>
+<tr><th>測什麼</th><th>怎麼測</th><th>測試資料</th></tr>
+<tr><td>字幕解析</td><td>上傳版和自動版都測；字詞時間有沒有對上；[Music] 這類標記要拿掉</td><td>手寫的小份 json3</td></tr>
+<tr><td>PDF 解析</td><td>兩種版面；發言者切換；跨頁的段落；頁首頁尾要拿掉</td><td>測試時用 PyMuPDF <b>現場產生假的 PDF</b>，不把真的逐字稿放進 repo</td></tr>
+<tr><td>固定切塊</td><td>每個字至少出現在一塊裡；重疊剛好 15 字；不跨 Turn；重跑後 id 不變</td><td>手寫的 Turn</td></tr>
+<tr><td>回答驗證</td><td>引用不存在的 id、引用沒被檢索到的 chunk、引號內改一個字，都要被擋下</td><td>手寫</td></tr>
+<tr><td>位置重疊判斷</td><td>時間重疊、頁碼加原文比對、邊界情況</td><td>手寫</td></tr>
+<tr><td>指標計算</td><td>Recall@10、MRR、KR5／KR6、bootstrap 信賴區間（固定隨機種子）</td><td>手算的例子</td></tr>
+<tr><td>llm.py</td><td>每次呼叫都會寫 llm_calls（包括失敗的）；花費計算；兩個後端</td><td>假的 client，不打 API</td></tr>
+<tr><td>CI 規則</td><td>只有 <code>llm.py</code> 能 import anthropic／openai；目前設定的評測結果存在而且過門檻</td><td>grep 和結果檔</td></tr>
+</table>
+<p><b>不寫單元測試的：</b>回答的品質。那是評測集的工作，而且每次都會留下紀錄。</p>
+
+<h2 id="accept">7. 驗收對照</h2>
+<h3>v0 做完的條件</h3>
+<table>
+<tr><th>條件</th><th>怎麼確認</th></tr>
+<tr><td><code>echoctl ask</code> 從頭到尾能跑</td><td>示範 3 題，含 1 題無解題</td></tr>
+<tr><td>評測集 50 題寫好，你檢查過 10 題</td><td>questions.yaml 已 commit，而且早於第一次實驗</td></tr>
+<tr><td>評審通過驗證</td><td>30 題人工標註；兩個評審的 kappa 都算出來；選出主評審</td></tr>
+<tr><td>基準線記錄完成</td><td>每個 KR 都有數字和信賴區間，寫進 eval/RESULTS.md</td></tr>
+<tr><td>Ragas 交叉比對一次</td><td>兩套工具的 faithfulness 差多少，寫進 RESULTS.md</td></tr>
+<tr><td>引言逐字一致 100%</td><td>verify 擋下的回答不顯示；擋下的比例照實記錄</td></tr>
+</table>
+
+<h3>Phase 1 的 KR 在哪一版做到</h3>
+<table>
+<tr><th>KR</th><th>v0 會怎樣</th><th>預計在哪一版達成</th></tr>
+<tr><td>O3 KR1 引言逐字一致 100%</td><td><span class="tag ok">會</span> 程式保證</td><td>v0</td></tr>
+<tr><td>O3 KR2–KR6 回答品質</td><td><span class="tag warn">只量基準線</span></td><td>暫定值在 v0 之後定案，v2、v4、v6 改善</td></tr>
+<tr><td>O2 KR1 Recall@10 ≥ 0.85</td><td><span class="tag warn">只量基準線</span></td><td>v1、v4、v7</td></tr>
+<tr><td>O2 KR2 查詢延遲 p95</td><td><span class="tag warn">記錄</span></td><td>v7、v8</td></tr>
+<tr><td>O2 KR3 評測進 CI</td><td><span class="tag ok">會</span> 決策 3</td><td>v0</td></tr>
+<tr><td>O2 KR4 LLM 呼叫 100% 有記錄</td><td><span class="tag ok">會</span> 由 llm.py 和 CI 規則保證</td><td>v0</td></tr>
+<tr><td>O1 KR1 可驗證言論 ≥ 1,500</td><td><span class="tag bad">不會</span> v0 沒有言論</td><td>v6</td></tr>
+<tr><td>O1 KR3 發言者歸屬 ≥ 98%</td><td><span class="tag bad">不會</span> 主題演講的發言者是假設的</td><td>v5</td></tr>
+<tr><td>假設：混合檢索 ／ 佇列 ／ 字元位置 ／ 聲紋</td><td>—</td><td>v1 ／ v3 ／ v6 ／ v5</td></tr>
+</table>
+
+<h2 id="debt">8. 風險與技術債</h2>
+<h3>v0 刻意欠的債（approve 後寫進 DEBT.md）</h3>
+<table>
+<tr><th>編號</th><th>欠了什麼</th><th>為什麼現在欠</th><th>什麼時候還</th></tr>
+<tr><td>D-008</td><td>主題演講的發言者是<b>假設</b>為黃仁勳，來賓的話會被算成他說的；回答會標「未確認」</td><td>v0 不做說話者分段（P1-05）</td><td>v5</td></tr>
+<tr><td>D-009</td><td>8 場自動字幕沒有標點、有錯字，切塊會切在句子中間，錯字會原樣出現在回答裡</td><td>v0 不轉錄</td><td>v3、v4</td></tr>
+<tr><td>D-010</td><td>上傳版字幕的時間只精確到每一行，跳轉可能早或晚幾秒</td><td>上傳版字幕的格式本來就這樣</td><td>v3（WhisperX 有每個字的時間）</td></tr>
+<tr><td>D-011</td><td>評測集是我出的，可能偏向好找的題目</td><td>你出題要 3–4 小時（決策 2）</td><td>Phase 2 有外部試用者時，加入他們出的題目</td></tr>
+<tr><td>D-012</td><td>只有 50 題，小差異看不出來；每次比較只看信賴區間</td><td>題目越多，人工和花費越多</td><td>連續兩次比較的信賴區間都跨過 0、看不出差別時，就加題</td></tr>
+<tr><td>D-013</td><td>評審是 LLM，雖然驗證過，仍可能有偏差（偏好長回答、偏好同一家的模型）</td><td>全部用人工評太貴</td><td>v2 比較同家族的模型時，加大人工抽查的比例</td></tr>
+</table>
+
+<h3>風險</h3>
+<ul>
+<li><b>全文檢索可能很差：</b>題目是改寫過的說法，和原文用字不同，關鍵字比對很容易找不到。這在預期之內，也是 v1 加入向量要證明的事。v0 的分數低不代表失敗，它就是基準線。</li>
+<li><b>Haiku 可能太常說「找不到」：</b>KR6 會量出來，這正是 v2 換模型要比較的地方。</li>
+<li><b>DeepEval 的指標和我們的資料不合：</b>例如 answer relevancy 可能需要嵌入模型。不合用的就先不採用，照實記在 RESULTS.md，不硬湊。</li>
+<li><b>報告裡的假設如果錯了</b>（例如 PDF 版面比預期複雜、評審 kappa 太低），就照規則先停下來回報。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

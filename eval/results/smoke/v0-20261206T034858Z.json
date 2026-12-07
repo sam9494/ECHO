@@ -1,0 +1,212 @@
+{
+ "run_id": "v0-20261206T034858Z",
+ "note": "smoke test, 2 questions",
+ "stage": "judge",
+ "git_sha": "a97d03ef454871e7d518118f673322f91b1226dd-dirty",
+ "config": {
+  "version": "v0",
+  "chunker": "fixed-100-15",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v1",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ]
+ },
+ "config_hash": "f296a0be4c00",
+ "corpus_version": "58aab07db454",
+ "question_set_version": "5285990e0641",
+ "judges": [
+  "anthropic:claude-sonnet-5-5",
+  "openai:gpt-6.2-sol"
+ ],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 0.032988,
+ "summary": {
+  "recall_at_k": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "mrr": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "kr5_says_not_found": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "kr6_false_not_found": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 1
+  },
+  "blocked": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 2
+  },
+  "recall_at_k/general": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "recall_at_k/story": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "recall_at_k/hedged": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/faithfulness": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/answer_relevancy": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/citation_support": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/contextual_recall": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "anthropic:claude-sonnet-5-5/contextual_precision": {
+   "mean": 0.6,
+   "ci95": [
+    0.6,
+    0.6
+   ],
+   "n": 1
+  },
+  "anthropic:claude-sonnet-5-5/hedge": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "openai:gpt-6.2-sol/faithfulness": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "openai:gpt-6.2-sol/answer_relevancy": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "openai:gpt-6.2-sol/citation_support": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "openai:gpt-6.2-sol/contextual_recall": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "openai:gpt-6.2-sol/contextual_precision": {
+   "mean": 0.9,
+   "ci95": [
+    0.9,
+    0.9
+   ],
+   "n": 1
+  },
+  "openai:gpt-6.2-sol/hedge": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "latency_p95_ms": 4584,
+  "answer_cost_usd_per_question": 0.00043815
+ },
+ "questions": [
+  {
+   "id": "g04",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": false,
+   "violations": [
+    "quote_not_found"
+   ],
+   "latency_ms": 4584,
+   "cost_usd": 0.0005094,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.6
+    },
+    "openai:gpt-6.2-sol": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.9
+    }
+   }
+  },
+  {
+   "id": "u01",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1464,
+   "cost_usd": 0.0003669,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   }
+  }
+ ]
+}

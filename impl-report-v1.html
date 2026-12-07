@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v1 實作報告（向量 + 全文混合檢索）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --fts: #2f5fa7; --vec: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --fts: #7aa7e8; --vec: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--vec); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  /* RRF demo */
+  .rrf { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin: 16px 0; }
+  .rrf .cols { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 14px; }
+  .rrf ol { margin: 6px 0; padding-left: 22px; font-size: .92rem; }
+  .rrf li { margin: 2px 0; }
+  .rrf .gold { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }
+  .rrf .fts { color: var(--fts); } .rrf .vec { color: var(--vec); } .rrf .both { color: var(--ok); }
+  .rrf label { font-size: .9rem; }
+  .rrf input[type=range] { width: 220px; vertical-align: middle; }
+  .rrf .score { color: var(--muted); font-size: .82rem; }
+  @media (max-width: 720px) { .rrf .cols { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-phase1.html">Phase 1 實作報告</a><a href="impl-report-judge-headers.html">評審補段落標頭</a><b>v1 實作報告</b></nav>
+
+<h1>v1：加上向量檢索，和全文檢索混合（RRF）</h1>
+<div class="meta">ECHO · 2026-12-07 · 依據 DECISIONS.md P1-06（v1）、02 技術選型報告 4.7、eval/RESULTS.md v0 · 沒有 Jira 卡，驗收條件取自 P1-06 和 03 北極星指標</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#goal">目標</a></li>
+<li><a href="#now">現況</a></li>
+<li><a href="#decide">關鍵決策點</a></li>
+<li><a href="#files">檔案清單</a></li>
+<li><a href="#iface">介面草稿</a></li>
+<li><a href="#test">測試策略</a></li>
+<li><a href="#accept">驗收對照</a></li>
+<li><a href="#debt">風險與技術債</a></li>
+</ol></div>
+
+<h2 id="goal">1. 目標</h2>
+<p><b>v0 只比對關鍵字，問題換個說法就找不到，42 題裡有 23 題前 10 名完全沒有正確段落。v1 加上「比對意思」的向量檢索，和原本的關鍵字檢索合併排序，再用同一份評測集回答 P1-06 的問題：混合檢索比只用全文好嗎？</b></p>
+
+<div class="flow">
+<span class="box">問題</span><span class="arrow">→</span>
+<span class="box">全文檢索<br><span class="small">前 50 名（v0 原樣）</span></span>
+<span class="box new">向量檢索<br><span class="small">BGE-M3，前 50 名</span></span><span class="arrow">→</span>
+<span class="box new">RRF 合併<br><span class="small">取前 10 名</span></span><span class="arrow">→</span>
+<span class="box">Haiku 生成<br><span class="small">不變</span></span><span class="arrow">→</span>
+<span class="box">程式驗證<br><span class="small">不變</span></span>
+</div>
+<p class="small">一次只改一個地方（P1-06）：切塊、prompt、生成模型都不動，只換「怎麼找出那 10 段」。</p>
+
+<p>驗收條件：</p>
+<ol>
+<li>每塊 chunk 都有 BGE-M3 向量，存在 PostgreSQL（pgvector）。</li>
+<li>能用設定檔切換三種檢索：只用全文（v0）、只用向量、混合。</li>
+<li>三種檢索都在同一份 50 題上跑過，和 v0 用 paired bootstrap 比 Recall@10、MRR，附 95% 信賴區間。</li>
+<li>依決策 4 的規則決定要不要採用 v1，結果寫進 <code>eval/RESULTS.md</code> 和 DECISIONS.md。</li>
+</ol>
+
+<h2 id="now">2. 現況</h2>
+<table>
+<tr><th>環節</th><th>現在的樣子</th></tr>
+<tr><td>資料庫</td><td>image 已經是 <code>pgvector/pgvector:pg17</code>（本機和 CI 都是），但還沒 <code>CREATE EXTENSION vector</code>，也沒有存向量的地方</td></tr>
+<tr><td>語料</td><td>2,223 塊 chunk（<code>fixed-100-15</code>，每塊 100 字），語料版本 <code>58aab07db454</code></td></tr>
+<tr><td>檢索</td><td><code>search/fts.py</code>：問題的字用 OR 連接，<code>ts_rank</code> 排序。<code>answer()</code> 和評測都直接呼叫它</td></tr>
+<tr><td>設定</td><td><code>config/v0.yaml</code> 沒有「檢索方式」這個欄位；<code>run.py</code> 寫死讀 v0.yaml</td></tr>
+<tr><td>CI 規則</td><td><code>test_eval_result_exists_for_current_config</code>：目前設定的雜湊值一定要有一份完整評測（stage=judge）結果</td></tr>
+<tr><td>Python 環境</td><td>454 MB，沒有 torch、沒有 sentence-transformers</td></tr>
+<tr><td>電腦</td><td>Apple Silicon（arm64），32 GB 記憶體，可以用 MPS 加速</td></tr>
+<tr><td>v0 基準</td><td>Recall@10 0.349（0.22–0.48），MRR 0.329，有解題回答「找不到」15/42 題</td></tr>
+<tr><td>已知的量測錯誤</td><td>結果檔的每題生成花費混進了評審的花費（D-022，剛發現，見決策 5）</td></tr>
+</table>
+
+<h3>RRF 怎麼合併兩份排名（可以拖拉）</h3>
+<p>RRF（Reciprocal Rank Fusion）只看名次、不看分數：每段原文的分數是它在各份排名中 <code>1 / (k + 名次)</code> 的加總。全文檢索的分數和向量的相似度單位不同，不能直接相加，只看名次就避開了這個問題。<b>兩邊都排得前面的會勝出</b>；只出現在一邊、但排名很前面的，也還有機會進前 10 名。</p>
+<div class="rrf">
+  <label>k = <b id="kval">60</b> <input id="k" type="range" min="1" max="120" value="60"></label>
+  <span class="small">　k 小：第 1 名的優勢很大；k 大：各名次的差距被拉平，比較看「有沒有兩邊都出現」</span>
+  <div class="cols">
+    <div><b class="fts">全文檢索</b><ol id="l1"></ol></div>
+    <div><b class="vec">向量檢索</b><ol id="l2"></ol></div>
+    <div><b>RRF 合併後</b><ol id="l3"></ol></div>
+  </div>
+  <p class="small">這是虛構的例子。<span class="gold">底線</span>是正確答案的段落：題目用了改寫過的說法，全文檢索把它排在第 7 名，向量檢索排第 2 名，合併後進到前 3 名。<span class="both">綠色</span>表示兩邊都有找到。</p>
+</div>
+
+<h2 id="decide">3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：BGE-M3 怎麼跑</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. sentence-transformers（本機，MPS）</b></td><td>放在新的選用套件組 <code>embed</code>，只有要算向量時才裝。CI 不裝，測試用假的嵌入模型</td><td>環境大約多 0.6–1 GB（torch），模型檔下載一次約 2.3 GB。2,223 塊算一次大約幾分鐘</td><td>torch 很大、版本也多。<code>echoctl ask</code> 第一次載入模型要幾秒（D-023）</td></tr>
+<tr><td>B. Ollama 的 bge-m3</td><td>另外裝 Ollama，透過本機 HTTP 呼叫</td><td>Python 環境不變大</td><td>多一個要維運的系統，違反 02 報告「少一個系統」的原則</td></tr>
+<tr><td>C. 雲端嵌入服務（OpenAI）</td><td>呼叫 API，經過 <code>llm.py</code> 記錄</td><td>整個語料算一次不到 US$0.05，不用裝任何東西</td><td>和 02 報告選的 BGE-M3 不同，v1 就不是原本計畫的實驗；每次查詢都要連網</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>這是 02 報告選定的做法（本機、免費、之後加中文也不用換模型）。這次確實需要 torch，和當初不裝 PyMuPDF 2.x（多 476 MB 卻用不到）的情況不同。放在選用套件組，CI 和平常的開發環境都不受影響。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：向量存在哪裡</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 另開一張表，不建索引</b></td><td><code>chunk_embeddings(chunk_id, embedder, embedding)</code>，chunk 刪除時向量跟著刪除。查詢直接逐筆比對（2,223 筆，幾毫秒）</td><td>多一次 JOIN</td><td>語料變大後要補 HNSW 索引（D-024）</td></tr>
+<tr><td>B. 在 chunks 加一個欄位，建 HNSW 索引</td><td><code>chunks.embedding vector(1024)</code></td><td>最簡單</td><td>同時只能放一種嵌入模型。之後想比較其他模型（02 報告說品質不夠時要比雲端嵌入）就得改 schema。HNSW 是近似搜尋，會讓 recall 多一個變因</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>和 chunks 表用 <code>chunker</code> 欄位讓多種切法並存的設計一致，換嵌入模型也只是多幾筆資料。2,223 筆逐筆比對很快，而且結果是精確的，這次實驗量到的就只有「檢索方法」的差別。</div>
+<p class="small">附帶決定：送去算向量的文字就是 chunk 的內文，不加場次標題。「嵌入的文字和顯示的文字分開」是 v4 的實驗，這次不混進來。</p>
+</div>
+
+<div class="decision">
+<h3>決策 3：RRF 的參數要不要調</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 用文獻的預設值，不調</b></td><td>k = 60；全文和向量各取前 50 名再合併，最後取前 10 名</td><td>可能不是最佳值</td><td>低</td></tr>
+<tr><td>B. 在評測集上找最佳參數</td><td>試多組 k 和候選數，挑分數最高的</td><td>跑檢索不花錢</td><td><b>只有 42 題，挑出來的參數會剛好配合這 42 題</b>，量到的進步有一部分是假的。要調參數得另外切一份驗證集</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>k = 60 是 RRF 原始論文（Cormack 等，2009）的建議值，很多系統直接沿用。這次要回答的是「混合好不好」，不是「最多能調到多好」。</div>
+</div>
+
+<div class="decision">
+<h3>決策 4：跑哪些實驗、怎樣才採用</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th></tr>
+<tr><td><b>A. 三組比較，信賴區間不跨過 0 才採用</b></td><td>
+<ol>
+<li>只跑檢索（免費）：v0 全文、只用向量、混合，各自和 v0 用 paired bootstrap 比 Recall@10、MRR。</li>
+<li>只用向量和混合這兩組，再加跑生成、不跑評審，看「有解題卻回答找不到」降了多少（每組約 US$0.03）。</li>
+<li>混合比 v0 好、而且信賴區間不跨過 0 → 採用：<code>config/v1.yaml</code> 改成目前的設定，用主評審跑一次完整評測（約 US$2.2，CI 規則要求有這份結果）。</li>
+<li>不顯著 → 不採用，v0 維持現狀，結果照樣記錄（沒有進步也是結論）。</li>
+<li>只用向量比混合還好 → 先停下來回報，不自己改方向。</li>
+</ol>
+</td><td>免費 + 約 US$0.06；採用的話再加約 US$2.2（會先問你）</td></tr>
+<tr><td>B. 只比混合和 v0</td><td>少跑一組</td><td>省幾分鐘</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>多跑「只用向量」這組不用錢，卻能回答一個重要問題：全文檢索在混合裡還有沒有貢獻？如果只用向量就一樣好，系統可以更簡單。</div>
+<p class="small">只有 42 題，v0 的信賴區間大約是 ±0.13。不過 paired bootstrap 比的是同一批題目的差距，區間會比較窄。</p>
+</div>
+
+<div class="decision">
+<h3>決策 5：D-022（每題生成花費算錯）要不要一起修</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 這次一起修</b></td><td><code>LLM</code> 新增 <code>call()</code>，回傳輸出和這次呼叫自己的花費；<code>answer()</code> 改用它，不再看共用計數器的差值</td><td>約 25 行</td><td>低，改的是量測，不是被比較的系統</td></tr>
+<tr><td>B. 之後再修</td><td>—</td><td>—</td><td>v1 的「每題花費」又會算錯，護欄（花費不能明顯變差）沒辦法比較</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>這是量測的錯誤，不是系統的改動，不違反「一次只改一個地方」。v1 生成的花費理論上和 v0 一樣（prompt 長度不變），修好才看得出來有沒有意外。</div>
+</div>
+
+<h2 id="files">4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增/修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>src/echo/db/migrations/002_embeddings.sql</code></td><td>新增</td><td>啟用 pgvector，建 <code>chunk_embeddings</code> 表</td><td>12</td></tr>
+<tr><td><code>src/echo/search/embed.py</code></td><td>新增</td><td><code>Embedder</code> 介面、BGE-M3 實作（延遲載入 sentence-transformers）、依名稱取得嵌入模型；把還沒算的 chunk 算好存進資料庫</td><td>70</td></tr>
+<tr><td><code>src/echo/search/vector.py</code></td><td>新增</td><td>向量檢索的 SQL（cosine 距離）</td><td>35</td></tr>
+<tr><td><code>src/echo/search/retrieve.py</code></td><td>新增</td><td><code>Retrieval</code> 設定、<code>rrf()</code>、<code>retrieve()</code>：依設定跑全文、向量或混合</td><td>60</td></tr>
+<tr><td><code>src/echo/search/fts.py</code></td><td>修改</td><td>欄位清單和組 Hit 的程式抽出來給向量檢索共用；SQL 不變</td><td>±15</td></tr>
+<tr><td><code>src/echo/answer/generate.py</code></td><td>修改</td><td><code>answer()</code> 改收 <code>Retrieval</code>；花費改用 <code>llm.call()</code>（D-022）</td><td>±10</td></tr>
+<tr><td><code>src/echo/llm.py</code></td><td>修改</td><td>新增 <code>call()</code> 回傳 <code>Completion</code>（輸出和花費），<code>complete()</code> 改成呼叫它</td><td>+20</td></tr>
+<tr><td><code>src/echo/evaluation/run.py</code></td><td>修改</td><td><code>RunConfig</code> 加檢索欄位；<code>config_hash</code> 不計入預設值（v0 的雜湊不變）；設定檔可以指定；結果記下嵌入模型和向量版本</td><td>+30</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td>新增 <code>echoctl index embed</code>；<code>eval run</code> 加 <code>--config</code>；<code>ask</code> 依設定檢索</td><td>+30</td></tr>
+<tr><td><code>config/v1.yaml</code>、<code>config/v1-vector.yaml</code></td><td>新增</td><td>混合、只用向量</td><td>各 15</td></tr>
+<tr><td><code>pyproject.toml</code>、<code>uv.lock</code></td><td>修改</td><td>新增選用套件組 <code>embed</code>（sentence-transformers，裝的時候固定版本）</td><td>+3</td></tr>
+<tr><td><code>tests/test_retrieve.py</code></td><td>新增</td><td>見第 6 節</td><td>120</td></tr>
+<tr><td><code>eval/RESULTS.md</code>、<code>DECISIONS.md</code>、<code>DEBT.md</code>、<code>README.md</code></td><td>修改</td><td>v1 結果、P1-15、新的技術債、新指令</td><td>+60</td></tr>
+</table>
+
+<h2 id="iface">5. 介面草稿</h2>
+<pre># echo/search/embed.py
+class Embedder(Protocol):
+    name: str                      # "bge-m3"; stored with every vector
+    def embed(self, texts: list[str]) -> list[list[float]]: ...   # unit-length vectors
+
+def get(name: str) -> Embedder: ...                 # "bge-m3" → BgeM3 (lazy import, MPS when available)
+def embed_missing(conn, embedder: Embedder, chunker: str, batch: int = 64) -> int:
+    """Embed the chunks of a chunker that have no vector for this embedder yet. Returns how many."""
+def version_in_db(conn, embedder: str, chunker: str) -> str: ...   # hash of (chunk id, embedder) pairs
+
+# echo/search/retrieve.py
+class Retrieval(BaseModel):
+    method: Literal["fts", "vector", "hybrid"] = "fts"
+    k: int = 10
+    chunker: str = "fixed-100-15"
+    embedder: str | None = None    # required for vector / hybrid
+    candidates: int = 50           # hybrid: top-n from each list before fusing
+    rrf_k: int = 60
+
+def rrf(rankings: list[list[str]], k: int = 60) -> list[tuple[str, float]]:
+    """Reciprocal rank fusion: score(id) = Σ 1 / (k + rank). Ties broken by id, so results are stable."""
+def retrieve(conn, question: str, r: Retrieval, embedder: Embedder | None = None) -> list[Hit]: ...
+
+# echo/llm.py
+class Completion(BaseModel):
+    output: Any
+    cost_usd: float
+def call(self, **kw) -> Completion: ...   # complete() = call().output; answer() uses call() (D-022)
+
+# echo/answer/generate.py
+def answer(conn, llm, question, *, model, prompt_version="answer_v1", retrieval: Retrieval = Retrieval(),
+           effort="low", run_id=None, embedder: Embedder | None = None) -> AnswerResult: ...
+</pre>
+<pre># config/v1.yaml（只列和 v0 不同的地方）
+version: v1
+retriever: hybrid
+embedder: bge-m3
+candidates: 50
+rrf_k: 60
+
+# 指令
+uv sync --extra embed                       # 只有算向量的電腦要裝
+echoctl index embed --embedder bge-m3       # 算還沒有向量的 chunk，可以重複執行
+echoctl eval run --stage retrieval --config config/v1.yaml
+echoctl eval compare v0-20261206T033236Z &lt;v1 run&gt;
+</pre>
+
+<h2 id="test">6. 測試策略</h2>
+<table>
+<tr><th>測什麼</th><th>怎麼測</th></tr>
+<tr><td><code>rrf()</code> 的數學</td><td>手算的小例子：兩邊都出現的要排在只出現一邊的前面；同分時順序固定；k 的影響</td></tr>
+<tr><td>v0 的 config_hash 不變</td><td><code>config_hash(load_config("config/v0.yaml")) == "f296a0be4c00"</code>，否則 CI 規則會把 v0 的結果當成不存在</td></tr>
+<tr><td>向量檢索的 SQL、嵌入的寫入</td><td>資料庫測試（CI 本來就有 pgvector）。用<b>假的嵌入模型</b>（依字詞產生固定向量），不需要 torch，也不用下載模型</td></tr>
+<tr><td>chunk 重建後向量跟著刪除、<code>embed_missing</code> 會補算</td><td>同上</td></tr>
+<tr><td>混合檢索端到端</td><td>同上：故意讓正確段落只被向量找到，確認合併後有出現在前 10 名</td></tr>
+<tr><td>每題花費只算自己的呼叫</td><td>兩個執行緒共用同一個 <code>LLM</code>，各自的 <code>cost_usd</code> 互不影響（D-022 的回歸測試）</td></tr>
+</table>
+<p><b>不測：</b>真正的 BGE-M3 模型。它要 2.3 GB 的模型檔和 torch，CI 裝不起。實際算向量時會檢查三件事：向量數量等於 chunk 數、每個向量都是 1024 維、長度都是 1。另外會拿 3 題人工看一下，向量檢索的前幾名意思上是否相關。</p>
+
+<h2 id="accept">7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>每塊 chunk 都有 BGE-M3 向量</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>設定檔可以切換三種檢索</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>三種檢索和 v0 的比較，附信賴區間</td><td><span class="tag ok">會</span> 只跑檢索的部分不花錢</td></tr>
+<tr><td>依規則決定要不要採用 v1</td><td><span class="tag ok">會</span> 採用的話完整評測要再問你（約 US$2.2）</td></tr>
+<tr><td>O2 KR1 Recall@10 ≥ 0.85</td><td><span class="tag bad">應該不會</span> 只改檢索方法，切塊和逐字稿品質都沒動。這要靠 v3、v4、v7 一起提升</td></tr>
+<tr><td>每題花費、p95 延遲不能明顯變差（護欄）</td><td><span class="tag warn">會量</span> 花費改正後（D-022）才比得出來；延遲會多算向量的時間</td></tr>
+</table>
+
+<h2 id="debt">8. 風險與技術債</h2>
+<table>
+<tr><th>編號</th><th>欠了什麼</th><th>為什麼現在欠</th><th>什麼時候還</th></tr>
+<tr><td>D-022（修）</td><td>結果檔的每題生成花費混進評審花費</td><td>剛發現</td><td>這次（決策 5）</td></tr>
+<tr><td>D-023（新）</td><td><code>echoctl ask</code> 每次都要重新載入 BGE-M3，會多等幾秒</td><td>目前只有命令列，沒有常駐的程式</td><td>v8 做 API 時，模型在服務啟動時載入一次</td></tr>
+<tr><td>D-024（新）</td><td>向量沒有索引，查詢逐筆比對</td><td>2,223 筆逐筆比對只要幾毫秒，結果是精確的，實驗少一個變因</td><td>語料超過約 5 萬塊 chunk，或查詢超過 100 毫秒時，補 HNSW 索引，並量 recall 的損失</td></tr>
+<tr><td>D-025（新）</td><td>RRF 參數沒調過（k = 60、各取 50 名）</td><td>只有 42 題，調了會配合這些題目</td><td>題目超過 100 題、可以切出驗證集時</td></tr>
+</table>
+<h3>風險</h3>
+<ul>
+<li><b>自動字幕的錯字也會影響向量：</b>字幕的錯字（D-009）讓向量找不準，混合的進步可能比預期小。這是 v3 要量的事，這次照實記錄。</li>
+<li><b>正確答案只標了一個位置：</b>他常在很多場講同一件事（D-019），向量很可能找到另一場同樣正確的段落，Recall 卻算 0。所以混合的真實進步會被低估。結果裡會挑幾題人工確認，但不改評分規則（要改就另外做決定）。</li>
+<li><b>torch 和 MPS：</b>如果在這台 Mac 上裝不起來或跑不動，就先停下來回報，不自己改用決策 1 的 B 或 C。</li>
+<li><b>花費：</b>檢索比較免費，生成兩組約 US$0.06。採用時的完整評測約 US$2.2，跑之前會再問你。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+<script>
+const fts = ["A","B","C","D","E","F","G","H","I","J"];
+const vec = ["K","G","A","L","M","C","N","O","P","Q"];
+const gold = "G";
+const k = document.getElementById("k"), kval = document.getElementById("kval");
+function li(id, extra) {
+  const inF = fts.includes(id), inV = vec.includes(id);
+  const cls = (inF && inV ? "both" : inF ? "fts" : "vec") + (id === gold ? " gold" : "");
+  return `<li class="${cls}">段落 ${id}${extra || ""}</li>`;
+}
+function render() {
+  const K = +k.value; kval.textContent = K;
+  document.getElementById("l1").innerHTML = fts.map(id => li(id)).join("");
+  document.getElementById("l2").innerHTML = vec.map(id => li(id)).join("");
+  const s = {};
+  [fts, vec].forEach(list => list.forEach((id, i) => { s[id] = (s[id] || 0) + 1 / (K + i + 1); }));
+  const fused = Object.entries(s).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+  document.getElementById("l3").innerHTML = fused.map(([id, v]) => li(id, ` <span class="score">${v.toFixed(4)}</span>`)).join("");
+}
+k.addEventListener("input", render); render();
+</script>
+</body>
+</html>

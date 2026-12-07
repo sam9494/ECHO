@@ -1,0 +1,87 @@
+"""Metrics computed by our own code: retrieval (Recall@k, MRR), abstention (KR5/KR6), confidence
+intervals and judge–human agreement."""
+
+from __future__ import annotations
+
+import random
+from collections.abc import Sequence
+
+from echo.answer.verify import words
+from echo.chunking.fixed import Chunk
+from echo.evaluation.questions import GoldSpan
+
+MIN_OVERLAP_S = 5.0
+MIN_QUOTE_WORDS = 8
+
+
+def longest_common_run(a: list[str], b: list[str]) -> int:
+    """Length of the longest run of words that appears in both."""
+    best, prev = 0, [0] * (len(b) + 1)
+    for x in a:
+        cur = [0] * (len(b) + 1)
+        for j, y in enumerate(b, 1):
+            if x == y:
+                cur[j] = prev[j - 1] + 1
+                best = max(best, cur[j])
+        prev = cur
+    return best
+
+
+def hits(gold: GoldSpan, chunk: Chunk, min_overlap_s: float = MIN_OVERLAP_S, min_quote_words: int = MIN_QUOTE_WORDS) -> bool:
+    """A retrieved chunk finds a gold span if it is from the same event and
+    - overlaps the gold time range by at least 5 s (or the whole gold range, if shorter), or
+    - shares at least 8 words in a row with the gold quote (or the whole quote, if shorter)."""
+    if chunk.event_id != gold.event_id:
+        return False
+    if gold.start_s is not None and gold.end_s is not None and chunk.start_s is not None and chunk.end_s is not None:
+        overlap = min(gold.end_s, chunk.end_s) - max(gold.start_s, chunk.start_s)
+        if overlap >= min(min_overlap_s, gold.end_s - gold.start_s) and overlap > 0:
+            return True
+    if gold.quote:
+        q = words(gold.quote)
+        if q and longest_common_run(q, words(chunk.text)) >= min(min_quote_words, len(q)):
+            return True
+    return False
+
+
+def retrieval(gold: list[GoldSpan], ranked: Sequence[Chunk], k: int = 10) -> dict[str, float]:
+    """recall: share of gold spans found in the top k. rr: 1 / rank of the first chunk that finds any gold span."""
+    top = list(ranked)[:k]
+    found = [any(hits(g, c) for c in top) for g in gold]
+    first = next((i for i, c in enumerate(top, 1) if any(hits(g, c) for g in gold)), None)
+    return {"recall": sum(found) / len(gold) if gold else 0.0, "rr": 1 / first if first else 0.0}
+
+
+def mean(xs: Sequence[float]) -> float | None:
+    return sum(xs) / len(xs) if xs else None
+
+
+def bootstrap_ci(xs: Sequence[float], n: int = 1000, seed: int = 0) -> tuple[float, float] | None:
+    """95% interval of the mean, resampling questions with replacement."""
+    if not xs:
+        return None
+    rng = random.Random(seed)
+    means = sorted(sum(rng.choice(xs) for _ in xs) / len(xs) for _ in range(n))
+    return means[int(0.025 * n)], means[int(0.975 * n) - 1]
+
+
+def paired_bootstrap(a: dict[str, float], b: dict[str, float], n: int = 1000, seed: int = 0) -> dict | None:
+    """Difference b − a on the questions both runs scored. Each resample draws the same questions for
+    both runs, so question difficulty cancels out. If the interval contains 0, b is not shown to be different."""
+    ids = sorted(set(a) & set(b))
+    if not ids:
+        return None
+    d = [b[i] - a[i] for i in ids]
+    lo, hi = bootstrap_ci(d, n, seed)
+    return {"diff": sum(d) / len(d), "ci95": [lo, hi], "n": len(ids), "significant": not (lo <= 0 <= hi)}
+
+
+def cohen_kappa(x: Sequence[bool], y: Sequence[bool]) -> float | None:
+    """Agreement between two raters beyond chance. 1 = perfect, 0 = chance level."""
+    if len(x) != len(y) or not x:
+        return None
+    n = len(x)
+    po = sum(a == b for a, b in zip(x, y)) / n
+    px, py = sum(x) / n, sum(y) / n
+    pe = px * py + (1 - px) * (1 - py)
+    return 1.0 if pe == 1 else (po - pe) / (1 - pe)

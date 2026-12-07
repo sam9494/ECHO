@@ -294,7 +294,8 @@
   reference_answer: >-
     When NVIDIA announced the DGX-1 in 2016 nobody wanted it; a nonprofit startup in San Francisco asked for one, and
     he delivered it himself (in Paris he said he put it in his car and drove it there). Elon Musk and Ilya Sutskever
-    were there. In some tellings he said he sold it, in another that he donated the first one.
+    were there. At Computex 2025 he said he donated the first one; in Paris he joked that he thought he had made a
+    sale until he found out the startup was a nonprofit.
 
 - id: s03
   kind: story
@@ -347,8 +348,7 @@
   gold:
     - {event_id: 2024-11-14-ai-summit-japan, start_s: 3492, end_s: 3560}
   reference_answer: >-
-    He said Masayoshi Son was at one point NVIDIA's largest shareholder (SoftBank later sold), and joked that they
-    could cry together.
+    He said Masayoshi Son was at one point NVIDIA's largest shareholder, and joked that they could cry together.
   note: Fireside chat with Masayoshi Son; the captions do not separate the two speakers (DEBT D-008).
 
 - id: s09

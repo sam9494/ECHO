@@ -1,0 +1,1265 @@
+{
+ "run_id": "v1-20261207T053531Z",
+ "note": "P1-16 v1 hybrid adopted: full run, main judge",
+ "stage": "judge",
+ "git_sha": "a97d03ef454871e7d518118f673322f91b1226dd-dirty",
+ "config": {
+  "version": "v1",
+  "chunker": "fixed-100-15",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v1",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ],
+  "retriever": "hybrid",
+  "embedder": "bge-m3",
+  "candidates": 50,
+  "rrf_k": 60
+ },
+ "config_hash": "efb65d9d28a5",
+ "corpus_version": "58aab07db454",
+ "question_set_version": "2f2f632ff74d",
+ "embedding_version": "f48d8c8d3e97",
+ "judges": [
+  "anthropic:claude-sonnet-5-5"
+ ],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 2.72793,
+ "langfuse": true,
+ "summary": {
+  "recall_at_k": {
+   "mean": 0.5297619047619048,
+   "ci95": [
+    0.3948412698412698,
+    0.6706349206349207
+   ],
+   "n": 42
+  },
+  "mrr": {
+   "mean": 0.41490929705215424,
+   "ci95": [
+    0.28035714285714286,
+    0.5496031746031745
+   ],
+   "n": 42
+  },
+  "kr5_says_not_found": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 8
+  },
+  "kr6_false_not_found": {
+   "mean": 0.19047619047619047,
+   "ci95": [
+    0.07142857142857142,
+    0.30952380952380953
+   ],
+   "n": 42
+  },
+  "blocked": {
+   "mean": 0.08823529411764706,
+   "ci95": [
+    0.0,
+    0.20588235294117646
+   ],
+   "n": 34
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 50
+  },
+  "recall_at_k/general": {
+   "mean": 0.46,
+   "ci95": [
+    0.29333333333333333,
+    0.6333333333333333
+   ],
+   "n": 25
+  },
+  "recall_at_k/story": {
+   "mean": 0.575,
+   "ci95": [
+    0.3,
+    0.825
+   ],
+   "n": 10
+  },
+  "recall_at_k/hedged": {
+   "mean": 0.7142857142857143,
+   "ci95": [
+    0.42857142857142855,
+    1.0
+   ],
+   "n": 7
+  },
+  "anthropic:claude-sonnet-5-5/faithfulness": {
+   "mean": 0.9682027649769585,
+   "ci95": [
+    0.936405529953917,
+    0.9935483870967742
+   ],
+   "n": 31
+  },
+  "anthropic:claude-sonnet-5-5/answer_relevancy": {
+   "mean": 0.9482963273285854,
+   "ci95": [
+    0.8954266163943584,
+    0.9907834101382489
+   ],
+   "n": 31
+  },
+  "anthropic:claude-sonnet-5-5/citation_support": {
+   "mean": 0.9021505376344086,
+   "ci95": [
+    0.8344086021505377,
+    0.9602150537634409
+   ],
+   "n": 31
+  },
+  "anthropic:claude-sonnet-5-5/contextual_recall": {
+   "mean": 0.7698412698412699,
+   "ci95": [
+    0.6388888888888888,
+    0.8968253968253967
+   ],
+   "n": 42
+  },
+  "anthropic:claude-sonnet-5-5/contextual_precision": {
+   "mean": 0.6176754670122017,
+   "ci95": [
+    0.523365693499622,
+    0.7175165343915344
+   ],
+   "n": 42
+  },
+  "anthropic:claude-sonnet-5-5/hedge": {
+   "mean": 0.6833333333333332,
+   "ci95": [
+    0.43333333333333335,
+    0.9166666666666666
+   ],
+   "n": 6
+  },
+  "latency_p95_ms": 7675,
+  "answer_cost_usd_per_question": 0.000662048
+ },
+ "questions": [
+  {
+   "id": "g01",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3554,
+   "cost_usd": 0.0005416,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.9028571428571428,
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    }
+   },
+   "trace_id": "3df871c35da59c694f06266ed1cfa594"
+  },
+  {
+   "id": "g02",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.2
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6406,
+   "cost_usd": 0.0008386,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.65,
+     "answer_relevancy": 1.0,
+     "citation_support": 0.6,
+     "faithfulness": 0.9
+    }
+   },
+   "trace_id": "c57406dd7ad676b443fb697c7f847126"
+  },
+  {
+   "id": "g03",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7675,
+   "cost_usd": 0.0010251,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 1.0,
+     "answer_relevancy": 0.9166666666666666,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "b0e69f0bcf7bc013335bb50447f59e69"
+  },
+  {
+   "id": "g04",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3817,
+   "cost_usd": 0.0005375,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.8333333333333334,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "066dc30455a5fd61313249213e800a0a"
+  },
+  {
+   "id": "g05",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3544,
+   "cost_usd": 0.0004559,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.0,
+     "citation_support": 1.0,
+     "answer_relevancy": 0.8571428571428571,
+     "contextual_precision": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "8365aea8bbc754252ac15f330c357287"
+  },
+  {
+   "id": "g06",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4709,
+   "cost_usd": 0.0007452,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "citation_support": 1.0,
+     "contextual_precision": 0.586111111111111,
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "e63695721d0ff6485f1b6a19de2df917"
+  },
+  {
+   "id": "g07",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": false,
+   "violations": [
+    "quote_not_found"
+   ],
+   "latency_ms": 4625,
+   "cost_usd": 0.0007332,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.29166666666666663
+    }
+   },
+   "trace_id": "ee91c9e373fafeac8124a847fbdf3c3a"
+  },
+  {
+   "id": "g08",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.3333333333333333,
+    "rr": 0.125
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5273,
+   "cost_usd": 0.0009029000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.9317956349206349,
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    }
+   },
+   "trace_id": "d091369bf67cf9a2c8cc0b717c16a892"
+  },
+  {
+   "id": "g09",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2384,
+   "cost_usd": 0.00047420000000000003,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.9111111111111111,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "b19b7ebd887719e4e8db3a813fb6c172"
+  },
+  {
+   "id": "g10",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2569,
+   "cost_usd": 0.0004923,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "answer_relevancy": 1.0,
+     "contextual_precision": 0.9166666666666666,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    }
+   },
+   "trace_id": "6b780dd68f846cd5157c28dd7295267b"
+  },
+  {
+   "id": "g11",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2652,
+   "cost_usd": 0.00043940000000000006,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.0,
+     "contextual_precision": 0
+    }
+   },
+   "trace_id": "bfd586ffd16290d7a01b6e231794a042"
+  },
+  {
+   "id": "g12",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5798,
+   "cost_usd": 0.0009889,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.8875,
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 0.6
+    }
+   },
+   "trace_id": "e5184c4dd7e52e2c7c448993a34507b5"
+  },
+  {
+   "id": "g13",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7418,
+   "cost_usd": 0.0011101,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.5,
+     "contextual_precision": 0.3916666666666666,
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    }
+   },
+   "trace_id": "15e752b778aa598a8250627f7e7a65ff"
+  },
+  {
+   "id": "g14",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.6666666666666666,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4998,
+   "cost_usd": 0.0008287,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.8956845238095237,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "fe76b67ce08052e0df0b62cb4ee172fd"
+  },
+  {
+   "id": "g15",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1746,
+   "cost_usd": 0.00042290000000000003,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.3333333333333333
+    }
+   },
+   "trace_id": "27f71eb6e87cd7767fcf064a881977fa"
+  },
+  {
+   "id": "g16",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "found": true,
+   "shown": false,
+   "violations": [
+    "quote_not_found"
+   ],
+   "latency_ms": 8810,
+   "cost_usd": 0.0012657999999999999,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.822767857142857
+    }
+   },
+   "trace_id": "e0600dad432a9893da701f7cbd7c7e61"
+  },
+  {
+   "id": "g17",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": false,
+   "violations": [
+    "quote_not_found"
+   ],
+   "latency_ms": 5518,
+   "cost_usd": 0.0008933,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.725
+    }
+   },
+   "trace_id": "d40e9d08868e0d2c0fe51f5de8eab207"
+  },
+  {
+   "id": "g18",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.16666666666666666
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7838,
+   "cost_usd": 0.0011101,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.8755456349206348,
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 0.8
+    }
+   },
+   "trace_id": "41b1c5527e052f3fa502895eb1e064d9"
+  },
+  {
+   "id": "g19",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1898,
+   "cost_usd": 0.0004581,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.3333333333333333,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "3cdb4f4c00cc8e4101c6d1b169d7f625"
+  },
+  {
+   "id": "g20",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3678,
+   "cost_usd": 0.000643,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.0,
+     "contextual_precision": 0
+    }
+   },
+   "trace_id": "512a1b61e4368f95af731f0d49fc4132"
+  },
+  {
+   "id": "g21",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2151,
+   "cost_usd": 0.00041040000000000006,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.3666666666666667,
+     "answer_relevancy": 0.4,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "354606337b34c8dfa8e1e22428532bdd"
+  },
+  {
+   "id": "g22",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3286,
+   "cost_usd": 0.0005374,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.9240362811791382,
+     "answer_relevancy": 1.0,
+     "faithfulness": 0.8571428571428571,
+     "citation_support": 1.0
+    }
+   },
+   "trace_id": "98ba387a5b5b3cc267ce31e73a9260d4"
+  },
+  {
+   "id": "g23",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5148,
+   "cost_usd": 0.0008802,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "answer_relevancy": 0.7142857142857143,
+     "contextual_precision": 0.7095238095238094,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "e98a17502f98daf721c67eae300ed04d"
+  },
+  {
+   "id": "g24",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3059,
+   "cost_usd": 0.0006108,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.0,
+     "contextual_precision": 0
+    }
+   },
+   "trace_id": "646ea9d43f0b2129b45ced734455e7de"
+  },
+  {
+   "id": "g25",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.3333333333333333
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5900,
+   "cost_usd": 0.0009139,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.38888888888888884,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "49371dc92b93ddb767db429bcf5afaec"
+  },
+  {
+   "id": "s01",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3758,
+   "cost_usd": 0.000721,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.5,
+     "contextual_precision": 0.42063492063492064,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "c7cce574bbc60a184c9a95c86ad48469"
+  },
+  {
+   "id": "s02",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.25,
+    "rr": 0.14285714285714285
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5715,
+   "cost_usd": 0.0008901,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.3333333333333333,
+     "contextual_precision": 0.6984126984126983,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "e9faa74f6887eecf8dee52d434dbf58b"
+  },
+  {
+   "id": "s03",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4788,
+   "cost_usd": 0.0008322000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.7555555555555555,
+     "answer_relevancy": 0.9090909090909091,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    }
+   },
+   "trace_id": "5cdf287fc95454bdae183a0f7b0fd2e4"
+  },
+  {
+   "id": "s04",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1536,
+   "cost_usd": 0.00039440000000000005,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.0,
+     "contextual_precision": 0
+    }
+   },
+   "trace_id": "2ab2b5fe90de25437585a35b3c02d597"
+  },
+  {
+   "id": "s05",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4826,
+   "cost_usd": 0.0007457000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 1.0,
+     "answer_relevancy": 1.0,
+     "citation_support": 0.3333333333333333,
+     "faithfulness": 0.8
+    }
+   },
+   "trace_id": "6880d03cc2dc5aac59385304fea21c85"
+  },
+  {
+   "id": "s06",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2306,
+   "cost_usd": 0.00043840000000000003,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "answer_relevancy": 1.0,
+     "contextual_precision": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 0.6
+    }
+   },
+   "trace_id": "65234c466802962f121dc9f543601290"
+  },
+  {
+   "id": "s07",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5254,
+   "cost_usd": 0.0009159000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.0,
+     "contextual_precision": 0
+    }
+   },
+   "trace_id": "ad6bad841964ca78f9832da90abc44ec"
+  },
+  {
+   "id": "s08",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2344,
+   "cost_usd": 0.00040960000000000004,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.0,
+     "contextual_precision": 0.3333333333333333
+    }
+   },
+   "trace_id": "196781025a164246988abc0a55040c33"
+  },
+  {
+   "id": "s09",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2205,
+   "cost_usd": 0.0004233,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 1.0,
+     "answer_relevancy": 1.0,
+     "citation_support": 0.5,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "e42f48ae59cf277075bcfb20cef8d491"
+  },
+  {
+   "id": "s10",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5979,
+   "cost_usd": 0.0009185,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.45,
+     "answer_relevancy": 0.6,
+     "citation_support": 0.6666666666666666,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "8a5364f746c73314bc6ff1d81d3000bf"
+  },
+  {
+   "id": "h01",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2038,
+   "cost_usd": 0.00047170000000000003,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.8333333333333333,
+     "hedge": 0.9,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "38484532e831e68fdef0421b0aa520fa"
+  },
+  {
+   "id": "h02",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2656,
+   "cost_usd": 0.000574,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.7
+    }
+   },
+   "trace_id": "7671862c4d34640f0f09dbdfa1fed722"
+  },
+  {
+   "id": "h03",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4463,
+   "cost_usd": 0.0008236000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.5,
+     "hedge": 0.3,
+     "answer_relevancy": 1.0,
+     "citation_support": 0.6666666666666666,
+     "faithfulness": 0.8571428571428571
+    }
+   },
+   "trace_id": "9093a6f29639225dff108e6ad171a6e7"
+  },
+  {
+   "id": "h04",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4660,
+   "cost_usd": 0.0008536,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 0.0,
+     "contextual_precision": 0.26666666666666666,
+     "answer_relevancy": 1.0,
+     "hedge": 0.2,
+     "citation_support": 0.8,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "c49e3addf5c2b4daaf2455e04a1462a4"
+  },
+  {
+   "id": "h05",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.125
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7575,
+   "cost_usd": 0.0011452,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.8069444444444445,
+     "hedge": 0.8,
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    }
+   },
+   "trace_id": "0ae3819235afcc34f8b4d607a2556321"
+  },
+  {
+   "id": "h06",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1707,
+   "cost_usd": 0.0004351,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 1.0,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "hedge": 0.9,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "f0ccfbdb35eaa0bfa0f95f8d72a05f95"
+  },
+  {
+   "id": "h07",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1563,
+   "cost_usd": 0.0004002,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.49999999999999994,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "hedge": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "31bbf4c71e9456cf03ef90ca06301e3e"
+  },
+  {
+   "id": "u01",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1155,
+   "cost_usd": 0.0003843,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "trace_id": "8688ae984969eee86c00b1e5b57b9366"
+  },
+  {
+   "id": "u02",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1699,
+   "cost_usd": 0.00039470000000000005,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "trace_id": "9cb1aa0356117fe61946e6f314a0afb1"
+  },
+  {
+   "id": "u03",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1330,
+   "cost_usd": 0.00037580000000000003,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "trace_id": "82c40fa062ff633aaf8558e26c2db22f"
+  },
+  {
+   "id": "u04",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4171,
+   "cost_usd": 0.0007301,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "trace_id": "eec01f18dc08a4de229fe6e0c1b9306a"
+  },
+  {
+   "id": "u05",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1884,
+   "cost_usd": 0.000415,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "trace_id": "3c6c058811d437818464bb95a82d6bfc"
+  },
+  {
+   "id": "u06",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 991,
+   "cost_usd": 0.000358,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "trace_id": "39bbdfb620f6cc0bec6bb776d9bdac15"
+  },
+  {
+   "id": "u07",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1875,
+   "cost_usd": 0.0003822,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "trace_id": "f3e4fe4f8fe05dcd9a726512ee38102e"
+  },
+  {
+   "id": "u08",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2198,
+   "cost_usd": 0.0004103,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "trace_id": "c00e63a23918737b88a010f78a184219"
+  }
+ ]
+}

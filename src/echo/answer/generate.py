@@ -1,0 +1,99 @@
+"""Answer a question from retrieved chunks, then check the answer with code (verify.py)."""
+
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+from pydantic import BaseModel
+
+from echo.answer.verify import Violation, verify
+from echo.llm import LLM
+from echo.search.embed import Embedder
+from echo.search.fts import Hit
+from echo.search.retrieve import Retrieval, retrieve
+
+PROMPTS = Path(__file__).parent / "prompts"
+
+
+class AnswerSentence(BaseModel):
+    text: str
+    citations: list[str]  # passage labels: p1, p2, ...
+
+
+class Answer(BaseModel):
+    found: bool
+    sentences: list[AnswerSentence]
+
+
+class AnswerResult(BaseModel):
+    question: str
+    hits: list[Hit]
+    answer: Answer | None
+    violations: list[Violation]
+    shown: bool  # False when verification failed: the answer is not shown (O3 KR1)
+    latency_ms: int
+    cost_usd: float
+    error: str | None = None
+
+    def chunk_for(self, label: str) -> Hit | None:
+        i = int(label[1:]) - 1 if label[:1] == "p" and label[1:].isdigit() else -1
+        return self.hits[i] if 0 <= i < len(self.hits) else None
+
+    def text(self) -> str:
+        if not self.answer:
+            return ""
+        return " ".join(s.text for s in self.answer.sentences)
+
+
+def system_prompt(version: str) -> str:
+    return (PROMPTS / f"{version}.md").read_text(encoding="utf-8")
+
+
+def label(i: int) -> str:
+    return f"p{i + 1}"
+
+
+def where_of(page_start: int | None, start_s: float | None) -> str:
+    if page_start:
+        return f"page {page_start}"
+    return f"at {int(start_s // 60)}:{int(start_s % 60):02d}" if start_s is not None else ""
+
+
+def format_passage(label: str, *, event: str, date: str, where: str, speaker_status: str, text: str) -> str:
+    """One passage exactly as the generator sees it. The judges get the same string (DEBT D-018)."""
+    speaker = "Jensen Huang" + (" (assumed from keynote captions, not verified)" if speaker_status == "assumed" else "")
+    return f'<passage id="{label}" event="{event}" date="{date}" where="{where}" speaker="{speaker}">\n{text}\n</passage>'
+
+
+def hit_passage(i: int, h: Hit) -> str:
+    c = h.chunk
+    return format_passage(label(i), event=h.event_title, date=h.event_date, where=where_of(c.page_start, c.start_s),
+                          speaker_status=c.speaker_status, text=c.text)
+
+
+def passages(hits: list[Hit]) -> str:
+    return "\n\n".join(hit_passage(i, h) for i, h in enumerate(hits))
+
+
+def answer(conn, llm: LLM, question: str, *, model: str, prompt_version: str = "answer_v1",
+           retrieval: Retrieval | None = None, embedder: Embedder | None = None, effort: str | None = "low",
+           run_id: str | None = None) -> AnswerResult:
+    """retrieval: how passages are found (default: v0 full-text, top 10). embedder: the model it names, if any."""
+    t0 = time.monotonic()
+    hits = retrieve(conn, question, retrieval or Retrieval(), embedder)
+    if not hits:  # nothing to answer from: no model call
+        empty = Answer(found=False, sentences=[AnswerSentence(text="No passage matched the question.", citations=[])])
+        return AnswerResult(question=question, hits=[], answer=empty, violations=[], shown=True,
+                            latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=0.0)
+    user = f"<passages>\n{passages(hits)}\n</passages>\n\nQuestion: {question}"
+    cost = 0.0
+    try:
+        c = llm.call(purpose="answer", model=model, prompt_version=prompt_version, system=system_prompt(prompt_version),
+                     messages=[{"role": "user", "content": user}], schema=Answer, effort=effort, run_id=run_id)
+        ans, cost, err = c.output, c.cost_usd, None
+    except Exception as e:  # logged in llm_calls already; the eval counts it as a failed answer
+        ans, err = None, f"{type(e).__name__}: {e}"
+    violations = verify(ans, {label(i): h.chunk.text for i, h in enumerate(hits)}) if ans else []
+    return AnswerResult(question=question, hits=hits, answer=ans, violations=violations, shown=ans is not None and not violations,
+                        latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=cost, error=err)

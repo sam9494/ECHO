@@ -8,3 +8,10 @@ __pycache__/
 data/*
 !data/manifest.jsonl
 poc/out/
+
+# 評測：原始回答和檢索到的原文有著作權，只留本機；標註頁也是
+eval/results/raw/
+eval/label/out/
+
+# Langfuse 的隨機密碼
+infra/langfuse/.env

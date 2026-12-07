@@ -1,0 +1,1371 @@
+{
+ "config": {
+  "version": "v0",
+  "chunker": "fixed-100-15",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v1",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ]
+ },
+ "config_hash": "f296a0be4c00",
+ "corpus_version": "58aab07db454",
+ "question_set_version": "2f2f632ff74d",
+ "run_id": "v0-20261207T034144Z",
+ "answers_from": "v0-20261206T070116Z",
+ "rejudged_metrics": [
+  "faithfulness",
+  "answer_relevancy",
+  "citation_support",
+  "hedge"
+ ],
+ "note": "rejudge of v0-20261206T070116Z",
+ "stage": "judge",
+ "git_sha": "a97d03ef454871e7d518118f673322f91b1226dd-dirty",
+ "judges": [
+  "anthropic:claude-sonnet-5-5",
+  "openai:gpt-6.2-sol"
+ ],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 2.103754,
+ "langfuse": false,
+ "summary": {
+  "recall_at_k": {
+   "mean": 0.3492063492063492,
+   "ci95": [
+    0.22222222222222224,
+    0.4841269841269841
+   ],
+   "n": 42
+  },
+  "mrr": {
+   "mean": 0.32876984126984127,
+   "ci95": [
+    0.19186507936507938,
+    0.46924603174603174
+   ],
+   "n": 42
+  },
+  "kr5_says_not_found": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 8
+  },
+  "kr6_false_not_found": {
+   "mean": 0.35714285714285715,
+   "ci95": [
+    0.21428571428571427,
+    0.5
+   ],
+   "n": 42
+  },
+  "blocked": {
+   "mean": 0.037037037037037035,
+   "ci95": [
+    0.0,
+    0.1111111111111111
+   ],
+   "n": 27
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 50
+  },
+  "recall_at_k/general": {
+   "mean": 0.32666666666666666,
+   "ci95": [
+    0.18,
+    0.48
+   ],
+   "n": 25
+  },
+  "recall_at_k/story": {
+   "mean": 0.35,
+   "ci95": [
+    0.1,
+    0.6
+   ],
+   "n": 10
+  },
+  "recall_at_k/hedged": {
+   "mean": 0.42857142857142855,
+   "ci95": [
+    0.14285714285714285,
+    0.8571428571428571
+   ],
+   "n": 7
+  },
+  "anthropic:claude-sonnet-5-5/faithfulness": {
+   "mean": 0.981547619047619,
+   "ci95": [
+    0.9589285714285714,
+    1.0
+   ],
+   "n": 20
+  },
+  "anthropic:claude-sonnet-5-5/answer_relevancy": {
+   "mean": 0.9731366459627329,
+   "ci95": [
+    0.9513975155279503,
+    0.9945652173913043
+   ],
+   "n": 23
+  },
+  "anthropic:claude-sonnet-5-5/citation_support": {
+   "mean": 0.9325757575757575,
+   "ci95": [
+    0.8613636363636363,
+    0.9848484848484849
+   ],
+   "n": 22
+  },
+  "anthropic:claude-sonnet-5-5/contextual_recall": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/contextual_precision": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/hedge": {
+   "mean": 0.6,
+   "ci95": [
+    0.3,
+    0.9
+   ],
+   "n": 2
+  },
+  "openai:gpt-6.2-sol/faithfulness": {
+   "mean": 0.9945054945054945,
+   "ci95": [
+    0.9835164835164836,
+    1.0
+   ],
+   "n": 26
+  },
+  "openai:gpt-6.2-sol/answer_relevancy": {
+   "mean": 0.8899558774558775,
+   "ci95": [
+    0.8277930402930403,
+    0.9434065934065934
+   ],
+   "n": 26
+  },
+  "openai:gpt-6.2-sol/citation_support": {
+   "mean": 0.8628205128205129,
+   "ci95": [
+    0.7833333333333333,
+    0.9294871794871795
+   ],
+   "n": 26
+  },
+  "openai:gpt-6.2-sol/contextual_recall": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "openai:gpt-6.2-sol/contextual_precision": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "openai:gpt-6.2-sol/hedge": {
+   "mean": 0.5,
+   "ci95": [
+    0.22000000000000003,
+    0.76
+   ],
+   "n": 5
+  },
+  "latency_p95_ms": 6637,
+  "answer_cost_usd_per_question": 0.027134910000000012
+ },
+ "questions": [
+  {
+   "id": "g01",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3195,
+   "cost_usd": 0.00056,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "faithfulness": null,
+     "_errors": [
+      "faithfulness: WorkloadIdentityError: user_oauth refresh failed (HTTP 400): {'error': 'invalid_grant', 'error_description': 'Refresh token not found or invalid'} [request_id=req_011ChmfzHwxe3kr6SaKsAkWF]",
+      "citation_support: WorkloadIdentityError: user_oauth refresh failed (HTTP 400): {'error': 'invalid_grant', 'error_description': 'Refresh token not found or invalid'} [request_id=req_011ChmfzHxxE3RtDtLAMHPWs]"
+     ],
+     "citation_support": null,
+     "answer_relevancy": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "dd2fe2d2d620ef5523a6cf64d5df3a59"
+  },
+  {
+   "id": "g02",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3921,
+   "cost_usd": 0.0016198000000000002,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "3680fc383314214397efe4d27c86e4f5"
+  },
+  {
+   "id": "g03",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4742,
+   "cost_usd": 0.0021909000000000004,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "faithfulness": null,
+     "_errors": [
+      "faithfulness: WorkloadIdentityError: user_oauth refresh failed (HTTP 400): {'error': 'invalid_grant', 'error_description': 'Refresh token not found or invalid'} [request_id=req_011ChmfzKUz4UYw6wMS4ygbu]"
+     ],
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "f9eeaa3ff3fd0a2ba8bb7e1486fba19a"
+  },
+  {
+   "id": "g04",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3401,
+   "cost_usd": 0.0010914000000000002,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 0.9,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 0.9,
+     "citation_support": 1.0,
+     "faithfulness": 0.8571428571428571
+    }
+   },
+   "trace_id": "3d2df09235ec47c6a32d632115cf4111"
+  },
+  {
+   "id": "g05",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6386,
+   "cost_usd": 0.0057637,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 0.875,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 0.75,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "483264786990f256c525216198c860e7"
+  },
+  {
+   "id": "g06",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 9772,
+   "cost_usd": 0.0491803,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 0.8571428571428571,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 0.9,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "34e934ce303d6c30ff235e811b11ebc8"
+  },
+  {
+   "id": "g07",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4876,
+   "cost_usd": 0.043713699999999966,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "3c7bed8b8fd26c25e7a1cfd42a499f1f"
+  },
+  {
+   "id": "g08",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.3333333333333333,
+    "rr": 0.1
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5661,
+   "cost_usd": 0.06330300000000005,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 0.9166666666666666,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "citation_support": 0.75,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "0e534d0643af192dbce258a6fe72dee9"
+  },
+  {
+   "id": "g09",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2482,
+   "cost_usd": 0.01466590000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "citation_support": 0.6666666666666666,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "bc2746ecac185b6831f58f76539bffb9"
+  },
+  {
+   "id": "g10",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3897,
+   "cost_usd": 0.02582709999999999,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "citation_support": 0.3333333333333333,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "da398a11222b06a4df1699b145a656aa"
+  },
+  {
+   "id": "g11",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1218,
+   "cost_usd": 0.009979599999999977,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "f6c67d5421af91d3ed5ac58022735e4b"
+  },
+  {
+   "id": "g12",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6637,
+   "cost_usd": 0.06627520000000009,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    }
+   },
+   "trace_id": "9f9e369f9ff28be78d4ad8ca903e22da"
+  },
+  {
+   "id": "g13",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6962,
+   "cost_usd": 0.047542500000000154,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "6e762135ed7c9229de3819a03e9bb0f3"
+  },
+  {
+   "id": "g14",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.3333333333333333,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5704,
+   "cost_usd": 0.049585199999999996,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "a645447f9cd242a5c9feed569f4486e4"
+  },
+  {
+   "id": "g15",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1342,
+   "cost_usd": 0.01412520000000006,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "f397dd6db4149d083a0328d6008e971e"
+  },
+  {
+   "id": "g16",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.25
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3576,
+   "cost_usd": 0.058291400000000326,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 0.9090909090909091,
+     "citation_support": 0.6666666666666666,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "91709617c8728d30ebed50c450c13e7a"
+  },
+  {
+   "id": "g17",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.3333333333333333
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6508,
+   "cost_usd": 0.06367330000000004,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 0.6
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 0.6
+    }
+   },
+   "trace_id": "edcb72ce02ede9563574e7317fa3e0c0"
+  },
+  {
+   "id": "g18",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5472,
+   "cost_usd": 0.048984999999999834,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 0.875,
+     "faithfulness": 0.8571428571428571,
+     "citation_support": 0.75
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 0.8571428571428571,
+     "citation_support": 0.5,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "5057f0797f4141154e229a39052b9cd8"
+  },
+  {
+   "id": "g19",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2517,
+   "cost_usd": 0.03043439999999986,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "fe721fc711cbe4b77af51e02df43b183"
+  },
+  {
+   "id": "g20",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1415,
+   "cost_usd": 0.02532090000000009,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "98a29198caa6d74e1c4d28563c8f5183"
+  },
+  {
+   "id": "g21",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.25
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1924,
+   "cost_usd": 0.023655700000000168,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 0.5,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "0f67406fa46fbbb7b5b7c6bf15b31ab6"
+  },
+  {
+   "id": "g22",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5427,
+   "cost_usd": 0.0356742000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "c2d9b452cdfb837da71decfcc614d2df"
+  },
+  {
+   "id": "g23",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": false,
+   "violations": [
+    "quote_not_found"
+   ],
+   "latency_ms": 5199,
+   "cost_usd": 0.049267599999999856,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "5d2a55fae7bc36e2f401123f81dcf239"
+  },
+  {
+   "id": "g24",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3814,
+   "cost_usd": 0.020404399999999878,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "e5d2720629ecbdbcd0594d93c65490cc"
+  },
+  {
+   "id": "g25",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.125
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5422,
+   "cost_usd": 0.056901300000000044,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "34865ea3e56c068b3fe0e828018a3a74"
+  },
+  {
+   "id": "s01",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2739,
+   "cost_usd": 0.008447300000000046,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "ab18c7feb5cc6ac36da312026f8a48b2"
+  },
+  {
+   "id": "s02",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4614,
+   "cost_usd": 0.03231929999999972,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 0.8571428571428571,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "f40231ee63be16fbadcd100d4e524c03"
+  },
+  {
+   "id": "s03",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2796,
+   "cost_usd": 0.024329400000000057,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 0.7,
+     "citation_support": 0.75,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "a6087e92354af714cb53ed1bc10639c0"
+  },
+  {
+   "id": "s04",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2503,
+   "cost_usd": 0.030122500000000052,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "1aaae9e23dccb66552d76708a903e41b"
+  },
+  {
+   "id": "s05",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.25
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1591,
+   "cost_usd": 0.013531200000000076,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "faithfulness": 0.8571428571428571,
+     "citation_support": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "citation_support": 1.0,
+     "answer_relevancy": 0.6,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "b7338590d0140f213a0a33cf5408e981"
+  },
+  {
+   "id": "s06",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1578,
+   "cost_usd": 0.013658399999999737,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 0.875,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "citation_support": 1.0,
+     "answer_relevancy": 0.8571428571428571,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "977f8263648ba58b7b9301c8c1d30d54"
+  },
+  {
+   "id": "s07",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6281,
+   "cost_usd": 0.05514489999999972,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "3a6e7f75eb65a223f62dcbf1c49aa4de"
+  },
+  {
+   "id": "s08",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3325,
+   "cost_usd": 0.020341699999999907,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "a462274a233827cdf759c58a543024c7"
+  },
+  {
+   "id": "s09",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1309,
+   "cost_usd": 0.02142310000000025,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "6f3565182dfad5b4bf752a986e175f8f"
+  },
+  {
+   "id": "s10",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5096,
+   "cost_usd": 0.032044699999999704,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "citation_support": 0.5,
+     "faithfulness": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "citation_support": 0.5,
+     "answer_relevancy": 0.6,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "1dd6f9c05980c9b78acfe24a8322cdc3"
+  },
+  {
+   "id": "h01",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2965,
+   "cost_usd": 0.02059269999999991,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "answer_relevancy": 1.0,
+     "hedge": 0.9,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    },
+    "openai:gpt-6.2-sol": {
+     "hedge": 1.0,
+     "citation_support": 1.0,
+     "answer_relevancy": 0.8333333333333334,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "af459d62d072c3f5b6021344941653c4"
+  },
+  {
+   "id": "h02",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2126,
+   "cost_usd": 0.01754010000000017,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "c5b397a189bdeeb1adf4bb2817406401"
+  },
+  {
+   "id": "h03",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4572,
+   "cost_usd": 0.0501769000000003,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "hedge": 0.3,
+     "answer_relevancy": 1.0,
+     "faithfulness": null,
+     "_errors": [
+      "faithfulness: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgGp7cwXUHCgE5VytQq, path: /v1/messages, type: invalid_request_error)"
+     ],
+     "citation_support": 0.6666666666666666
+    },
+    "openai:gpt-6.2-sol": {
+     "hedge": 0.4,
+     "citation_support": 0.6666666666666666,
+     "answer_relevancy": 0.875,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "f01a10b01def889bfffce3accbfe185d"
+  },
+  {
+   "id": "h04",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2815,
+   "cost_usd": 0.018269000000000535,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "faithfulness": null,
+     "_errors": [
+      "faithfulness: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgH12xBXc5VjFtUnYZQ, path: /v1/messages, type: invalid_request_error)",
+      "answer_relevancy: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgH2AQoNutXsgY8K8E3, path: /v1/messages, type: invalid_request_error)",
+      "citation_support: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgH3NqXCb69Dh9xicn1, path: /v1/messages, type: invalid_request_error)",
+      "hedge: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgH4iTXJrgohSHvS2UN, path: /v1/messages, type: invalid_request_error)"
+     ],
+     "answer_relevancy": null,
+     "citation_support": null,
+     "hedge": null
+    },
+    "openai:gpt-6.2-sol": {
+     "hedge": 0.0,
+     "answer_relevancy": 1.0,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "e5106b69dc01e7ba1e9e762a4ece5bb1"
+  },
+  {
+   "id": "h05",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4305,
+   "cost_usd": 0.03999719999999929,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "faithfulness": null,
+     "_errors": [
+      "faithfulness: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgHHQCDPUpTabHDjcHw, path: /v1/messages, type: invalid_request_error)",
+      "answer_relevancy: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgHJVg8UHwyLasefiqD, path: /v1/messages, type: invalid_request_error)",
+      "citation_support: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgHKZRcvP6JB75Cpi6e, path: /v1/messages, type: invalid_request_error)",
+      "hedge: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgHLdAeUJTyayL2WUSx, path: /v1/messages, type: invalid_request_error)"
+     ],
+     "answer_relevancy": null,
+     "citation_support": null,
+     "hedge": null
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "hedge": 0.4,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "d09bd038781d265c219852dbcfb65474"
+  },
+  {
+   "id": "h06",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1355,
+   "cost_usd": 0.001519799999999627,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "faithfulness": null,
+     "_errors": [
+      "faithfulness: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgHtudFoE7fgud7oEn6, path: /v1/messages, type: invalid_request_error)",
+      "answer_relevancy: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgHv1rRhtYd4CFZDGH7, path: /v1/messages, type: invalid_request_error)",
+      "citation_support: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgHvSu27zgqrbxCpWqt, path: /v1/messages, type: invalid_request_error)",
+      "hedge: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChmgHw75xoeLYpo1FJo1T, path: /v1/messages, type: invalid_request_error)"
+     ],
+     "answer_relevancy": null,
+     "citation_support": null,
+     "hedge": null
+    },
+    "openai:gpt-6.2-sol": {
+     "answer_relevancy": 1.0,
+     "hedge": 0.7,
+     "citation_support": 1.0,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "888f382c1c4275eb4594b42d7f4bc536"
+  },
+  {
+   "id": "h07",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4450,
+   "cost_usd": 0.05238930000000064,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "61a27889575d7bf4fbf0def07ca811f2"
+  },
+  {
+   "id": "u01",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1024,
+   "cost_usd": 0.013516899999999943,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "9e44e3474cf03cdd46fe1e48af0aae41"
+  },
+  {
+   "id": "u02",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1373,
+   "cost_usd": 0.004474700000000276,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "84e9b381ea4ec832b0a2fca6664f1258"
+  },
+  {
+   "id": "u03",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1453,
+   "cost_usd": 0.014200600000000563,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "4f3d2ff8abe78fc182f91026fb3ffd39"
+  },
+  {
+   "id": "u04",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1431,
+   "cost_usd": 0.008752000000000315,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "8178254a7b88aaed4305bcbfaf07de03"
+  },
+  {
+   "id": "u05",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1453,
+   "cost_usd": 0.00546459999999982,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "6a5544effcff94cd2d591df9ecc0f3fc"
+  },
+  {
+   "id": "u06",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1053,
+   "cost_usd": 0.0015169999999997685,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "3ec46a7c1fc222f764e7c568d2023533"
+  },
+  {
+   "id": "u07",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1418,
+   "cost_usd": 0.013442799999999977,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "d0d1c08cf71e6c917ca7dc202bee52a3"
+  },
+  {
+   "id": "u08",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 1264,
+   "cost_usd": 0.03549769999999963,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "8d7db772ce772ba2d948809909537018"
+  }
+ ]
+}

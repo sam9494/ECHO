@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：討論 — 言論的類型和場合</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .hero { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; margin: 8px 0 24px; }
+  .hero .name { font-size: 1.5rem; font-weight: 700; }
+  .hero .tagline { font-size: 1.15rem; color: var(--accent); margin: 4px 0 12px; font-style: italic; }
+  .hero p { margin: 6px 0; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.bad { border-left-color: var(--bad); }
+  .callout p { margin: 6px 0; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+  .cards div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .cards b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+  .cards span { color: var(--muted); font-size: .92rem; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .88rem; line-height: 1.6; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  blockquote { margin: 14px 0; padding: 10px 18px; border-left: 4px solid var(--line); color: var(--fg); background: var(--card); border-radius: 0 6px 6px 0; }
+  @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<style>
+  .fn-prediction{--c:#b54708} .fn-announcement{--c:#6941c6} .fn-position{--c:#2f5fa7}
+  .fn-self_correction{--c:#c11574} .fn-fact{--c:#1a7f37} .fn-explanation{--c:#667085}
+  @media (prefers-color-scheme: dark){
+    .fn-prediction{--c:#f5a35c} .fn-announcement{--c:#b69cf5} .fn-position{--c:#7aa7e8}
+    .fn-self_correction{--c:#f27fbf} .fn-fact{--c:#5cc27a} .fn-explanation{--c:#a5adbb}
+  }
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chip{display:inline-block;font-size:.8rem;padding:2px 9px;border-radius:999px;border:1px solid var(--c,var(--line));color:var(--c,var(--fg));background:var(--card);white-space:nowrap}
+  .chip.solid{background:var(--c);color:#fff;border-color:var(--c)}
+  .chip.attr{--c:var(--muted)}
+  .chip.off{opacity:.35}
+  button.chip{cursor:pointer;font:inherit;font-size:.8rem}
+  .split{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+  @media (max-width:900px){.split{grid-template-columns:1fr}}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;max-height:640px;overflow:auto;font-size:.93rem;line-height:1.75}
+  .sec-head{font-size:.8rem;color:var(--muted);border-bottom:1px dashed var(--line);margin:12px 0 6px;padding-bottom:4px}
+  .sec-head:first-child{margin-top:0}
+  .sent{border-radius:4px;padding:1px 2px}
+  .sent .t{color:var(--muted);font-size:.75rem;margin-right:4px;font-family:ui-monospace,monospace}
+  .st{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);padding:4px 8px;margin:6px 0;border-radius:0 6px 6px 0;cursor:pointer;display:block}
+  .st:hover,.st.sel{background:color-mix(in srgb,var(--c) 20%,transparent)}
+  .st .lab{font-size:.75rem;font-weight:600;color:var(--c);display:block}
+  .nonst{display:block;margin:4px 0;padding:2px 8px}
+  .nonst.story{color:var(--fg);opacity:.75;font-style:italic;border-left:4px dotted var(--line)}
+  .nonst.procedural{color:var(--muted);opacity:.6;font-size:.88rem}
+  .nonst.question{border-left:4px solid #0e9384;color:var(--fg)}
+  .nonst.other{color:var(--muted);border-left:4px solid var(--line)}
+  .nonst .lab{font-size:.72rem;font-style:normal;color:var(--muted);display:block}
+  .json{background:var(--code);border-radius:8px;padding:12px 14px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:640px;overflow:auto;position:sticky;top:12px}
+  .json .k{color:var(--accent)} .json .s{color:var(--ok)} .json .c{color:var(--muted)}
+  .app{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;margin:14px 0}
+  .app .bar{background:var(--code);padding:8px 14px;font-size:.82rem;color:var(--muted);display:flex;gap:16px}
+  .app .bar b{color:var(--fg)}
+  .app .body{padding:14px 16px}
+  .q{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.95rem;background:var(--bg);margin-bottom:10px}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:.8rem;color:var(--muted)}
+  .card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;cursor:pointer;background:var(--bg)}
+  .card:hover{border-color:var(--accent)}
+  .card .quote{font-size:.95rem;margin:4px 0}
+  .card .meta2{font-size:.8rem;color:var(--muted)}
+  .warn-line{font-size:.8rem;color:var(--warn);margin-top:3px}
+  .banner{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:.85rem;background:var(--card)}
+  .banner.info{border-left-color:var(--accent)}
+  .banner a{cursor:pointer}
+  .ev-quote{font-size:1.05rem;border-left:4px solid var(--c);padding:6px 12px;margin:8px 0;background:color-mix(in srgb,var(--c) 8%,transparent)}
+  .ctx{font-size:.88rem;color:var(--muted);font-style:italic}
+  .tl{position:relative;margin:18px 0 6px;padding:0 10px}
+  .tl .axis{height:2px;background:var(--line);margin:40px 0 0}
+  .tl .pt{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:.78rem;width:220px}
+  .tl .dot{width:14px;height:14px;border-radius:50%;margin:20px auto 0;border:3px solid var(--c);background:var(--card)}
+  .tl .dot.filled{background:var(--c)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:800px){.two{grid-template-columns:1fr}}
+  .chunks{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .chunk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:.88rem}
+  .chunk .h{font-size:.78rem;color:var(--muted);margin-bottom:3px}
+  .chunk .ov{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:3px}
+  .chunk.only{border-left:4px solid var(--warn)}
+  .chunk .unc{text-decoration:underline dotted var(--warn);text-underline-offset:3px;text-decoration-thickness:2px}
+  .ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0;font-size:.9rem}
+  .ctrl input[type=range]{width:220px}
+  .nest{background:var(--code);border-radius:8px;padding:12px 16px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow-x:auto}
+  .card.passage{border-style:dashed}
+  del{color:var(--bad)} ins{color:var(--ok);text-decoration:none;border-bottom:2px solid var(--ok)}
+</style>
+
+<main>
+<nav class="pages"><a href="00_產品定位.html">00 產品定位</a><a href="01_資料來源可行性報告.html">01 資料來源可行性報告</a><a href="02_技術選型報告.html">02 技術選型報告</a><a href="03_北極星指標與OKR.html">03 北極星指標與 OKR</a><a href="impl-report-phase1.html">Phase 1 實作報告</a><b>討論：言論的類型</b></nav>
+
+<h1>討論：言論的類型和場合，資料長怎樣、畫面怎麼用</h1>
+<div class="meta">ECHO · 2026-12-04 · Phase 1 決策 1 的前置討論。例子全部取自 L0 的真實原文：Quantum Day 上傳字幕、Q1 FY26 法說會 PDF 第 7 頁、CES 2025 分析師問答的轉錄</div>
+
+<div class="callout">
+<p><b>這一頁要回答兩件事：</b>照上次討論的分類（一句話在做什麼、帶什麼屬性、在什麼場合說的），① 資料庫裡的資料長什麼樣子；② 各個畫面怎麼用這些資料。</p>
+<p class="small">怎麼切還沒決定。這裡的言論是我手動標的，只用來呈現資料的樣子。2026-12-05 更新：「段落」改稱「環節」；加入逐字稿 chunk（第 3–6 節）。</p>
+</div>
+
+<h2>1. 四種東西：環節、句子、逐字稿 chunk、言論</h2>
+<div class="nest">活動：Quantum Day（整場約 2 小時）
+│
+├─ 環節 1：開場致詞   0:01:22–0:09:53   他自己講、排練過
+│    │
+│    ├─ 句子 q1   "Good morning, welcome to Quantum Day..."          ← 串場
+│    ├─ 句子 q10  "...the whole industry stock went down 60%."       ← 故事
+│    ├─ 句子 q17  "...they could explain why I was wrong."            ┐
+│    ├─ 句子 q18  "This is going to be the first event in history..." ┘← 合成一則【言論】
+│    │   ...
+│    │
+│    └─ 【逐字稿 chunk】把上面的句子依字數機械地包成一塊一塊（約 100 字），全部都包，不挑
+│
+└─ 環節 2：座談       0:10:00–2:03:20   他當主持人、即興
+     └─ 句子 p3  "Maybe what we could do is start by having each one of you..." ← 他在提問</div>
+<table>
+<tr><th></th><th>環節</th><th>句子</th><th>逐字稿 chunk</th><th>言論</th></tr>
+<tr><td><b>是什麼</b></td><td>活動裡的一個大區塊</td><td>逐字稿裡的一句話</td><td>連續幾句，機械地包成一塊</td><td>從句子裡挑出來、值得做成卡片的話</td></tr>
+<tr><td><b>多長</b></td><td>幾分鐘到一小時</td><td>幾秒（中位數 15 字）</td><td>約 80–120 字（35–50 秒），和下一塊重疊一句（第 4 節）</td><td>一句到幾句</td></tr>
+<tr><td><b>一場活動有幾個</b></td><td>1–3 個</td><td>幾百到上千句</td><td>約為句子數的 1/5</td><td>幾十則</td></tr>
+<tr><td><b>怎麼產生</b></td><td>人工在登記表標起訖時間</td><td>程式切</td><td>程式切，不挑選；不跨發言者、不跨環節</td><td>LLM 挑選</td></tr>
+<tr><td><b>涵蓋範圍</b></td><td>全部</td><td>全部</td><td>全部，連故事、串場都有</td><td>只有挑中的</td></tr>
+<tr><td><b>用途</b></td><td><b>記錄場合</b>：讀稿或即興、自己講或回答、對誰講</td><td>對時間、逐字比對的基礎</td><td>搜尋的兜底：言論沒涵蓋到的話也搜得到</td><td>搜尋結果的主角、證據頁</td></tr>
+<tr><td><b>使用者看得到嗎</b></td><td>只看到卡片上的標籤，例如「Rehearsed keynote」</td><td>在證據頁的前後文</td><td>看得到，樣式不同，標「未整理的逐字稿」</td><td>看得到，就是卡片</td></tr>
+<tr><td><b>算進可驗證言論數嗎</b></td><td>—</td><td>—</td><td>不算</td><td>算</td></tr>
+</table>
+<p><b>環節不是拿來搜尋的，它是一個標籤。</b>環節裡的每一則言論、每一塊 chunk 都繼承它的場合。需要這一層，是因為同一場活動的場合會變：Quantum Day 前 10 分鐘是排練過的開場，之後他當座談主持人；法說會前半讀稿，後半即興問答。</p>
+<p><b>四種東西裡只有 chunk 和言論會被搜尋。</b>chunk 是 RAG 常見的那種切塊；言論是挑過的切塊。</p>
+
+<h2>2. 原文怎麼被標記（可以點）</h2>
+<div class="legend" id="legend"></div>
+<p class="small">左邊是原文，灰色小字標題是環節。彩色框是言論，顏色代表功能；灰色斜體是故事，淺灰是串場，綠框是主持人的提問。點一則言論，右邊會顯示它在資料庫裡的那筆記錄。</p>
+<div class="split">
+  <div class="doc" id="doc"></div>
+  <div class="json" id="json">← 點左邊任一則言論</div>
+</div>
+
+<h2>3. 逐字稿 chunk 實際切出來的樣子（可以調）</h2>
+<p>規則：依字數累積句子，達到目標字數就切；切在句子結束的地方；不跨發言者、不跨環節；相鄰兩塊重疊一句。下面用 Quantum Day 開場和法說會開場報告（只取黃仁勳的部分）實際切一次。</p>
+<div class="ctrl">
+  <label>目標字數：<input type="range" id="tw" min="40" max="300" step="20" value="100"> <b id="twv">100</b> 字（約 <span id="tws">43</span> 秒）</label>
+  <label><input type="checkbox" id="ovl" checked> 相鄰重疊一句</label>
+  <span class="small" id="cstat"></span>
+</div>
+<div class="chunks" id="chunks"></div>
+<p class="small">黃底：和前一塊重疊的句子。<b>黃色虛底線：沒有被任何言論涵蓋的句子</b>（故事、串場），這些內容只有靠 chunk 才搜得到，例如股價暴跌那段。左側有黃色邊線的 chunk，表示一半以上的內容沒被言論涵蓋。把字數拉到 300 字，一塊會混進好幾個主題；拉到 40 字，很多塊單獨讀不懂。</p>
+
+<h2>4. chunk 該多大：先看資料，再從原理推</h2>
+<h3>實際量到的長度</h3>
+<table>
+<tr><th>量了什麼</th><th>結果</th></tr>
+<tr><td>Quantum Day 每句幾個字（992 句）</td><td>中位數 <b>15</b>；P10 4 字、P90 35 字；最長 <b>81</b> 字</td></tr>
+<tr><td>法說會 PDF 每句幾個字（501 句）</td><td>中位數 14；P10 3 字、P90 28 字</td></tr>
+<tr><td>他說話的速度</td><td>每分鐘約 <b>139</b> 字</td></tr>
+<tr><td>法說會問答，他每次回答多長（8 次）</td><td>中位數約 <b>576</b> 字；最短 162、最長 830</td></tr>
+<tr><td>分析師每次提問多長（7 次）</td><td>中位數約 139 字（含自我介紹和寒暄）</td></tr>
+</table>
+<p>句子長短差很多，「4 句」可能只有 16 字，也可能有 140 字。所以 chunk 要<b>用字數定大小，切在句子邊界</b>，不用句數。</p>
+<h3>決定大小的四個因素</h3>
+<table>
+<tr><th>因素</th><th>太大</th><th>太小</th></tr>
+<tr><td><b>一塊只有一個向量</b>：嵌入模型把整塊壓成一個「平均意思」</td><td>混了好幾個主題，平均後哪個都不像。他一次回答 576 字，可能從中國講到 Blackwell 再講到毛利率</td><td>缺上下文。「That's why we did it」不知道 it 是什麼</td></tr>
+<tr><td><b>跳轉精準度</b>：搜尋結果從 chunk 開頭播放</td><td>300 字 ≈ 2 分鐘，跳過去要等很久才聽到相關的話</td><td>—</td></tr>
+<tr><td><b>顯示</b>：搜尋結果要一眼讀完</td><td>超過 5 行就不好讀</td><td>—</td></tr>
+<tr><td><b>不切在想法中間</b></td><td>—</td><td>切得越碎，越常把一個想法切成兩半；所以要切在句子邊界，並且重疊一句</td></tr>
+</table>
+<p><b>演講的起點：每塊約 80–120 字（35–50 秒），切在句子邊界，不跨發言者、不跨環節，重疊一句。</b>這仍是推估。M3 會把字數做成參數，用評測集比較 60、120、250 字的 Recall@10 再決定。</p>
+
+<h2>5. 不同形式，切法不同</h2>
+<p>原則只有一條：<b>先順著來源本身的結構切，太長再用字數切。</b></p>
+<table>
+<tr><th>形式</th><th>本身的結構</th><th>建議切法</th><th>大約字數</th></tr>
+<tr><td><b>主題演講</b>（一個人講，隨投影片換主題）</td><td>幾乎沒有，只有句子</td><td>依字數累積，切在句子邊界</td><td>80–120</td></tr>
+<tr><td><b>問答</b>（分析師問答、法說會 Q&amp;A）</td><td><b>一問一答</b></td><td>答案太長就切成幾塊，<b>每塊都附上那個問題當上下文</b>（第 6 節）</td><td>每塊 100–150</td></tr>
+<tr><td><b>座談</b>（多人、每次發言短）</td><td>每個人的一次發言</td><td>他的一次發言就是一塊；太短（不到 30 字）就附上前面的提問</td><td>不固定</td></tr>
+<tr><td><b>法說會讀稿</b></td><td><b>段落</b>，寫稿的人已經分好</td><td>照原本的段落，超過約 200 字才再切</td><td>80–200</td></tr>
+<tr><td><b>產品說明書、技術文件</b></td><td><b>標題階層</b>、步驟、表格</td><td>照小標題切；表格和步驟不拆開；把標題路徑（例如 Installation &gt; Linux &gt; Drivers）放進嵌入的文字</td><td>200–400（書面文字比較密，也不需要跳時間）</td></tr>
+<tr><td><b>SEC 申報文件</b></td><td>Item 1.01、5.02…</td><td>照 Item 切</td><td>不固定</td></tr>
+<tr><td><b>推文</b></td><td>一則就是一篇</td><td>一則一塊</td><td>很短</td></tr>
+</table>
+
+<h2>6. 「拿去嵌入的文字」和「顯示的文字」分開</h2>
+<p>問答裡，他的回答常常沒提到主題，主題在分析師的問題裡。下面是 Q1 FY26 法說會的真實例子（PDF 第 10 頁）。分析師 Vivek Arya 一次問了兩個人：先問 Kress 中國的影響，再問黃仁勳「1 兆美元 AI 支出走到哪了、會不會有消化期」。黃仁勳的回答開頭是：</p>
+<blockquote>Vivek, the – probably the best way to think through it is that AI is several things. Of course, we know that AI is this incredible technology that's going to transform every industry …</blockquote>
+<p>第一塊 chunk 裡完全沒有「1 兆美元」或「消化期」。只用他的話做嵌入，搜「AI 支出會不會放緩」很可能找不到這一塊。做法：</p>
+<div class="two">
+<div><b>拿去嵌入的文字</b>（使用者看不到，只給搜尋用）
+<pre>Q1 FY26 earnings call · Q&amp;A
+Question to Jensen Huang (Vivek Arya, BofA):
+  Back at GTC, you had outlined a path towards
+  almost $1 trillion of AI spending ... should we
+  expect some periods of digestion in between?
+Answer (Jensen Huang):
+  Vivek, the – probably the best way to think
+  through it is that AI is several things. ...</pre></div>
+<div><b>顯示的文字</b>（使用者看到的，只有他說的話）
+<pre>"Vivek, the – probably the best way to think
+ through it is that AI is several things. Of
+ course, we know that AI is this incredible
+ technology that's going to transform every
+ industry ..."
+
+2025-05-28 · Impromptu · answering an analyst
+  · T2 · Transcript PDF p.10</pre></div>
+</div>
+<p>注意問題裡只取<b>問他的那一半</b>。問 Kress 的那一半不放進去，否則搜「H20 損失多少」會找到他的回答，但那其實是 Kress 回答的。</p>
+<p><b>這個機制言論也適用：</b>言論的嵌入文字同樣可以附上環節和提問。這樣「言論」和「chunk」就是同一套機制，差別只在一個經過挑選、一個沒有。說明書也是同樣的道理：標題路徑放進嵌入的文字，畫面上只顯示內文。</p>
+
+<h2>7. 畫面怎麼用這些資料</h2>
+<p class="small">畫面是英文（產品只做英文），說明是中文。</p>
+
+<h3>7.1 搜尋：功能和場合可以當篩選條件</h3>
+<div class="app">
+  <div class="bar"><b>ECHO</b><span>Search</span></div>
+  <div class="body">
+    <div class="q">🔍 How long until quantum computers are useful?</div>
+    <div class="filters" id="f-fn"><span>Type:</span></div>
+    <div class="filters" id="f-mode"><span>Setting:</span></div>
+    <div id="results"></div>
+  </div>
+</div>
+<p><b>這裡用到的資料：</b></p>
+<ul>
+<li><b>功能</b>變成篩選鈕。想看「他預測過什麼」，只勾 Prediction。</li>
+<li><b>環節的場合</b>直接顯示在卡片上，例如「Rehearsed keynote」或「Impromptu · answering an analyst」，讀者一眼就知道份量。</li>
+<li><b>屬性</b>變成卡片上的黃色提示，例如帶玩笑語氣、有保留、是條件句。在搜尋列表就提醒，不用等點進去。</li>
+<li>串場、故事不會變成言論卡片。它們只會以 chunk 的形式出現，而且只在言論涵蓋不到時才出現（見下面第二個查詢）。</li>
+</ul>
+<p>點任一張卡片，下面的原始證據頁就會換成那一則。</p>
+<p><b>第二個查詢：言論涵蓋不到，chunk 補上。</b>股價暴跌那段是故事，沒有做成言論。</p>
+<div class="app">
+  <div class="bar"><b>ECHO</b><span>Search</span></div>
+  <div class="body">
+    <div class="q">🔍 How did he react when quantum stocks crashed?</div>
+    <div class="card passage"><span class="chip attr">Transcript passage · not a reviewed statement</span>
+      <div class="quote">“…So, when I said the answer, the next day I discovered that several company stocks, apparently the whole industry stock, went down 60%. And then I started to learn about this, and my first reaction was, ‘I didn't know they were public…’”</div>
+      <div class="meta2">2025-03-20 · Rehearsed keynote opening · T1 · 0:03:23</div></div>
+    <div class="card"><span class="chip solid fn-self_correction">Self-correction</span> <span class="chip attr">❝ Quotable</span>
+      <div class="quote">“This is going to be the first event in history where a company CEO invites all the guests to explain why he was wrong, but I don't know.”</div>
+      <div class="meta2">2025-03-20 · Rehearsed keynote opening · T1 · 0:05:02</div></div>
+  </div>
+</div>
+<p class="small">chunk 用虛線框，標明「未整理的逐字稿」。同一個查詢裡，如果言論已經涵蓋了某塊 chunk 的內容，那塊 chunk 就不再顯示，避免重複。</p>
+
+<h3>7.2 原始證據：屬性變成警示，前後文自動展開</h3>
+<div class="app">
+  <div class="bar"><b>ECHO</b><span>Evidence</span></div>
+  <div class="body" id="evidence"></div>
+</div>
+<p><b>這裡用到的資料：</b></p>
+<ul>
+<li><b><code>context_before</code></b>：言論前面那段故事會自動展開。只看「邀請來賓來解釋我錯在哪」不知道在講什麼，加上前面「股價跌了 60%」的故事才看得懂。</li>
+<li><b><code>responds_to</code></b>：自我修正會連回他當初說的那句話，點一下就跳到 CES 2025 的原話。</li>
+<li><b>屬性 → 警示</b>：反諷、引述別人、回憶自己說過的話，畫面上都會明說。這是防止斷章取義的第一道防線。</li>
+</ul>
+
+<h3>7.3 立場追蹤（Phase 2）：點的樣子代表場合</h3>
+<div class="app">
+  <div class="bar"><b>ECHO</b><span>Positions · Quantum computing · “When will quantum computers be useful?”</span></div>
+  <div class="body">
+    <div class="tl" style="height:150px">
+      <div class="pt fn-prediction" style="left:20%"><div class="dot"></div><b>2025-01-07</b><br>“15 early, 30 late, 20 believable”<br><span class="chip attr">Impromptu · analyst Q&amp;A</span></div>
+      <div class="pt fn-self_correction" style="left:62%"><div class="dot filled"></div><b>2025-03-20</b><br>Invites guests “to explain why he was wrong”<br><span class="chip attr">Rehearsed keynote · joking</span></div>
+      <div class="axis"></div>
+    </div>
+    <p class="small" style="margin-top:46px">實心點 = 排練過或讀稿；空心點 = 即興。72 天後 · 只有功能是 prediction、position、self_correction 的言論才會上時間軸。</p>
+  </div>
+</div>
+<p>只有能表達立場的功能會進時間軸。Phase 2 會在這些言論上再加一個<b>有型別的值</b>，例如 CES 那句是 <code>{"years": {"low": 15, "high": 30, "point": 20}}</code>，系統才能比較數字有沒有變。</p>
+
+<h3>7.4 真偽驗證（Phase 2）：條件句和保留語氣，是判斷轉述有沒有走樣的依據</h3>
+<div class="app">
+  <div class="bar"><b>ECHO</b><span>Verify</span></div>
+  <div class="body">
+    <div class="q">Media quote: “Jensen Huang says useful quantum computers are 15 to 30 years away”</div>
+    <div class="two">
+      <div><b>Found in the original</b> <span class="chip attr">T1 · CES 2025 analyst Q&amp;A · 0:42:15</span>
+        <div class="ev-quote fn-prediction" style="--c:#b54708">And so <ins>if you kind of said</ins> 15 years for very useful quantum computers, that would <ins>probably</ins> be on the early side. <ins>If you said</ins> 30 is <ins>probably</ins> on the late side, but <ins>if you picked 20</ins>, I think a whole bunch of us would believe it.</div></div>
+      <div><b>Verdict</b>
+        <div class="banner">⚠ <b>Real, but flattened.</b> The original is <b>conditional</b> and <b>hedged</b>: he framed 15 as early, 30 as late, and 20 as the believable middle. The paraphrase turns it into a flat “15 to 30 years”.</div>
+        <div class="banner info">Not ironic · not quoting someone else · said by Jensen Huang (speaker confirmed)</div></div>
+    </div>
+  </div>
+</div>
+<p>沒有 <code>conditional</code>、<code>hedged</code> 這兩個屬性，系統只能說「找到了，意思差不多」。有了它們，才說得出「原話是條件句，轉述把它變成了斷言」。如果找到的是反諷，例如「I'm very happy for them」，判決就會是「原話存在，但被當成字面意思引用」。</p>
+
+<h3>7.5 監控和改口偵測（Phase 3）：場合不同，就先不叫改口</h3>
+<table>
+<tr><th>比較的兩則</th><th>規則</th><th>結果</th></tr>
+<tr><td>同一個主題、都是 prediction，場合都是即興問答，數字從 20 年變成 10 年</td><td>同功能、同場合類型，值變了</td><td><span class="tag bad">改口</span></td></tr>
+<tr><td>同一個主題，主題演講說得很樂觀，法說會讀稿說得保守</td><td>場合不同（排練 vs 讀稿、聽眾不同）</td><td><span class="tag warn">場合不同，可能不是改口</span>，交給人看</td></tr>
+<tr><td>Quantum Day 那則 self_correction 回應 CES 那則 prediction</td><td>有 <code>responds_to</code> 連結</td><td><span class="tag ok">他自己承認的改口</span>，不用推測</td></tr>
+<tr><td>開場的笑話「I'm very happy for them」</td><td>帶 irony 屬性</td><td>不進改口比對</td></tr>
+</table>
+
+<h3>7.6 兌現查核（Phase 4）：宣布和預測會變成待追蹤的事項</h3>
+<table>
+<tr><th>言論</th><th>功能</th><th>之後要查的事</th></tr>
+<tr><td>NVIDIA 在波士頓成立量子研究實驗室，夥伴是 Quantinuum 和 Quantum Machines（Quantum Day 0:08:39）</td><td><span class="chip fn-announcement">announcement</span></td><td>實驗室有沒有成立？夥伴有沒有變？「as soon as possible」最後是多久？</td></tr>
+<tr><td>CES 2025：實用的量子電腦要 15–30 年，20 年大家會相信</td><td><span class="chip fn-prediction">prediction</span></td><td>長期追蹤；同一主題的後續言論都連過來</td></tr>
+<tr><td>Kress（Q1 FY26）：毛利率今年底朝 75% 左右前進</td><td><span class="chip fn-prediction">prediction</span>（其他發言者）</td><td>對照之後幾季的財報。決策 4 選「只收黃仁勳」的話，這則現在不會做成卡片</td></tr>
+</table>
+
+<h2>8. 欄位總表：每個欄位由誰填、哪個 phase 用到</h2>
+<table>
+<tr><th>欄位</th><th>可能的值</th><th>誰填</th><th>用在</th></tr>
+<tr><td><b>環節</b> <code>preparation</code></td><td>scripted（讀稿）/ rehearsed（排練）/ impromptu（即興）</td><td>程式：PDF 看章節標題，錄影看活動類型給預設值；人工只修例外（決策 D）</td><td>P1 卡片、P3 改口判斷</td></tr>
+<tr><td><code>initiative</code></td><td>self（自己講）/ answering（回答）/ moderating（主持）</td><td>程式：看說話者分段的輪替模式；人工修例外</td><td>P1、P3</td></tr>
+<tr><td><code>audience</code></td><td>investors / developers / public / press / policymakers</td><td>登記表，大多由活動類型決定</td><td>P1、P3</td></tr>
+<tr><td><code>regulated</code></td><td>true / false（法說會、申報文件受法規約束）</td><td>程式，看活動類型</td><td>P1、P3</td></tr>
+<tr><td><b>言論</b> <code>function</code></td><td>prediction / announcement / position / self_correction / fact / explanation，<b>單選</b></td><td>LLM，只能從這 6 個選；用評測集檢查</td><td>P1 篩選、P2 時間軸、P4 兌現</td></tr>
+<tr><td><code>attributes</code></td><td>quotable / humor / irony / hedged / conditional / quoting_others / quoting_past_self，<b>多選</b></td><td>LLM</td><td>P1 警示、P2 真偽驗證</td></tr>
+<tr><td><code>context_before</code></td><td>句子 id</td><td>LLM，和抽取同一次呼叫</td><td>P1 證據頁</td></tr>
+<tr><td><code>responds_to</code></td><td>另一則言論的 id</td><td>LLM 建議，人確認（要跨活動找，比較難）</td><td>P2、P3</td></tr>
+<tr><td><b>不是言論的句子</b> <code>label</code></td><td>story / procedural / question / other_speaker</td><td>LLM，和抽取同一次呼叫</td><td>P1 證據頁的前後文怎麼顯示</td></tr>
+<tr><td><b>chunk</b> <code>sentence_ids</code>、<code>display_text</code></td><td>連續的句子 id；顯示的文字（只有他說的話）</td><td>程式</td><td>P1 搜尋兜底</td></tr>
+<tr><td><code>embed_text</code></td><td>活動、環節、問他的那段提問 + 他說的話</td><td>程式組合；言論也用同一套</td><td>P1 搜尋</td></tr>
+<tr><td><code>value</code></td><td>有型別的值：日期、年數、區間、贊成或反對</td><td>LLM + pydantic 驗證</td><td>P2、P3、P4</td></tr>
+</table>
+<p class="small">花費影響：功能和屬性是和抽取同一次 LLM 呼叫一起輸出的，每則多約 20 個 token，全部加起來不到 US$0.5。</p>
+
+<h2>9. 看完這頁，想跟你確認的事</h2>
+<div class="callout"><p><b>範圍決定（2026-12-05）：ECHO 要加「生成回答」，做成 RAG。</b> <span class="tag ok">已決定</span></p>
+<p>使用者問一個問題，系統檢索言論並帶上前後文，交給 LLM 寫回答。回答的每一句都要附出處，引言要通過逐字驗證，保留語氣和條件句不能被抹平，找不到就說找不到。</p>
+<p><b>開發原則（2026-12-06）：先做最基礎、最便宜的版本，再一次改一個元件，每次都和前一版做對照實驗（DECISIONS.md P1-04）。</b></p>
+<p class="small">所有決定的正式紀錄在 <code>DECISIONS.md</code>。影響：Phase 1 範圍和 03 的 OKR 要改（新增回答品質的 KR），02 的「LLM 的角色」要加一列「回答問題」。逐字稿 chunk 的角色從「兜底」改成「對照組」：固定長度 chunk、照結構切的 chunk、言論，三種檢索單位都要用評測集比較。這些等討論完一起更新到 Phase 1 實作報告。</p></div>
+<ol>
+<li><b>「環節」這一層要不要加？</b> <span class="tag ok">已決定 2026-12-05：加，採 D</span><br>
+程式自動切，人只負責預設值和修正。<b>讀稿／排練／即興</b>：PDF 看章節標題（MANAGEMENT DISCUSSION / QUESTION AND ANSWER、Presentation / Questions And Answers），錄影看活動類型給預設值。<b>自己講／回答／主持</b>：看說話者分段的輪替模式。<b>聽眾</b>：看活動類型。人工檢查自動結果，並補上程式看不出的轉換（例如 Quantum Day 開場是排練、座談是即興），修正寫進登記表、進 git。三個欄位都保留。</li>
+<li><b>逐字稿 chunk 要做嗎？</b> <span class="tag ok">已決定 2026-12-06：三種檢索單位都做，用評測比較（DECISIONS.md P1-03）</span><br>（因為決定做 RAG，題目改了）chunk 改當對照組：固定長度 chunk、照結構切的 chunk、言論三種一起比較，產品的預設方式由評測決定。代價是索引大約變 2 倍（約 2,400 塊，之前說 3 倍是算錯了）。</li>
+<li><b>功能 6 種（單選）、屬性 7 種（多選），會不會太多或太少？</b> <span class="tag warn">延到 v6（P1-09）</span>例如「事實」和「解釋」要不要合併？要不要多一個「建議或呼籲」？</li>
+<li><b>故事要不要做成言論？</b> <span class="tag warn">延到 v6（P1-09）</span>1995 年那個故事（「我們選了完全錯的技術，差點倒閉」）本身就是可以查證的事實陳述。</li>
+<li><b>反諷的警示要多強？</b> <span class="tag warn">延到 v6（P1-09）</span>提醒就好，還是預設不出現在搜尋結果裡？</li>
+<li><b>生成回答的 KR 和評測指標</b>：引言逐字一致、每個主張都有正確出處、保留語氣不被抹平、問不到就說找不到，各自的目標數字。</li>
+</ol>
+</main>
+
+<script>
+const FN = {
+  prediction:{zh:'預測／時程',en:'Prediction'}, announcement:{zh:'宣布／承諾',en:'Announcement'},
+  position:{zh:'立場／主張',en:'Position'}, self_correction:{zh:'自我修正',en:'Self-correction'},
+  fact:{zh:'事實陳述',en:'Fact'}, explanation:{zh:'解釋／介紹',en:'Explanation'}
+};
+const ATTR_EN = {quotable:'Quotable',humor:'Joking',irony:'Ironic',hedged:'Hedged',conditional:'Conditional',quoting_others:'Quoting others',quoting_past_self:'Recounting own words'};
+const SECTIONS = [
+ {id:'qd-opening', event:'2025-03-20-gtc-2025-quantum-day', title:'Quantum Day (GTC 2025) · 開場 0:01:22–0:09:53',
+  rec:{speaker_role:'host',preparation:'rehearsed',initiative:'self',audience:['developers','investors','press'],regulated:false},
+  label:'Rehearsed keynote opening', tier:'T1', src:'YouTube (NVIDIA) · 9XB-LsfpvCU'},
+ {id:'qd-panel', event:'2025-03-20-gtc-2025-quantum-day', title:'Quantum Day · 座談開始 0:11:23–0:12:49（他當主持人）',
+  rec:{speaker_role:'moderator',preparation:'impromptu',initiative:'moderating',audience:['developers','investors','press'],regulated:false},
+  label:'Impromptu · moderating a panel', tier:'T1', src:'YouTube (NVIDIA) · 9XB-LsfpvCU'},
+ {id:'ec-prepared', event:'2025-05-28-q1-fy26-earnings-call', title:'Q1 FY26 法說會 · 開場報告（PDF 第 7 頁）',
+  rec:{speaker_role:'executive',preparation:'scripted',initiative:'self',audience:['investors'],regulated:true},
+  label:'Scripted earnings-call remarks', tier:'T2', src:'Transcript PDF · p.7'},
+ {id:'ces-qa', event:'2025-01-07-ces-2025-analyst-qa', title:'CES 2025 分析師問答 · 回答提問（重播 0:42:15）',
+  rec:{speaker_role:'respondent',preparation:'impromptu',initiative:'answering',audience:['investors'],regulated:false},
+  label:'Impromptu · answering an analyst', tier:'T1', src:'IBM Video replay · 0:42:15'}
+];
+// sentences: [id, section, time, text, label]  label = statement id or story/procedural/question/other
+const S = [
+ ['q1','qd-opening','0:01:22','Good morning, welcome to Quantum Day at GTC, the first of its kind. This is going to be a very special event.','procedural'],
+ ['q3','qd-opening','0:01:37','As you know, I\'m a public company CEO, and every so often, someone asks me a question.','story'],
+ ['q4','qd-opening','0:01:56','Most of the time, I\'m trying to lower the bar here, some of the time I say something right, and sometimes it comes out wrong.','story'],
+ ['q5','qd-opening','0:02:10','So, what happened was somebody asked me how long before a quantum computer will be useful.','story'],
+ ['q6','qd-opening','0:02:21','Remember, this is from someone who\'s built a computing platform, and to me, building NVIDIA and CUDA and turning it into the computing platform it is today has taken us over 20 years.','st_qd_01'],
+ ['q7','qd-opening','0:02:41','So, the idea that time horizons of 5, 10, 15, 20 years is really nothing to me.','st_qd_01'],
+ ['q8','qd-opening','0:02:52','Of course, quantum computing has the potential and the hope, all of our hopes, that it will deliver extraordinary impact.','st_qd_02'],
+ ['q9','qd-opening','0:03:04','But the technology is insanely complicated, so the idea that it would take years to achieve was something I would expect because of the complexity of it and the grand impact it would have.','st_qd_02'],
+ ['q10','qd-opening','0:03:23','So, when I said the answer, the next day I discovered that several company stocks, apparently the whole industry stock, went down 60%.','story'],
+ ['q11','qd-opening','0:03:35','And then I started to learn about this, and my first reaction was, "I didn\'t know they were public. How could a quantum computer company be public?"','story'],
+ ['q12','qd-opening','0:03:56','Anyhow, I discovered they were public companies, and I\'m very happy for them. Yes, I\'m very happy for them.','st_qd_03'],
+ ['q14','qd-opening','0:04:03','So, I said, "Listen, the world\'s got this wrong. Let\'s invite all of those companies and more from the quantum computing industry, and to the extent that they don\'t bring cabbages and apples and stuff to throw at me, this would be an extraordinary moment to learn about the state-of-the-art of quantum computing."','st_qd_04'],
+ ['q15','qd-opening','0:04:38','There are so many different approaches: trapped ions, neutral atoms, superconducting qubits, topological qubits, quantum annealing, photonics.','story'],
+ ['q16','qd-opening','0:04:46','I thought, wouldn\'t it be amazing if the CEOs, the technology leaders, the companies leading this pioneering technology, were coming together for the very first time to talk about it?','story'],
+ ['q17','qd-opening','0:05:02','And, of course, in the process, they could explain why I was wrong.','st_qd_05'],
+ ['q18','qd-opening','0:05:10','This is going to be the first event in history where a company CEO invites all the guests to explain why he was wrong, but I don\'t know.','st_qd_05'],
+ ['q19','qd-opening','0:05:21','That\'s what makes this event so great.','procedural'],
+ ['q20','qd-opening','0:05:40','Anyhow, NVIDIA doesn\'t make quantum computers, but we dedicate ourselves to creating accelerated computing stacks to enable quantum computers.','st_qd_06'],
+ ['q21','qd-opening','0:05:49','We do the same with self-driving cars. As you know, NVIDIA is probably more integrated into the world of automobiles and autonomous vehicles, and we work with just about everybody in some way to advance autonomous vehicles. Yet, we don\'t build cars. NVIDIA has a broad range of technologies, product offerings, libraries, and computers. We call it the three-computer solution to help advance robotics in all forms: facility robotics, factory robotics, factories that are going to be robotics to build, orchestrate robots that are going to build products that are robotic. It\'s an incredibly complicated set of computing, libraries, algorithms, and models, and we approach it as if we are deeply integrated into the ecosystem and industry, and we care deeply about them, yet we don\'t build robots.','st_qd_07'],
+ ['q27','qd-opening','0:06:43','We don\'t build quantum computers, but we are deeply integrated into the quantum computing industry, and we create libraries.','st_qd_07'],
+ ['q28','qd-opening','0:06:55','CUDAQ is a programming model for hybrid classical accelerated quantum. We have cuQuantum libraries that help you simulate quantum circuits, and DGX Quantum to do error correction of quantum computers.','st_qd_07'],
+ ['q30','qd-opening','0:07:10','We partner with them, we support them, we help them in any possible way, but we try not to say anything that trips them up every now and then.','st_qd_08'],
+ ['q31','qd-opening','0:07:25','So, anyhow, we care deeply about this ecosystem, and I\'m really happy to bring many of our partners on stage. I just want to let you know that there were many that we couldn\'t invite, and I want to thank all of you for your partnership and friendship, and we\'ll try to invite you next time. But before I do that, we\'re making an announcement.','procedural'],
+ ['q34','qd-opening','0:08:39','I\'m making an announcement today that NVIDIA is starting a quantum research lab in Boston.','st_qd_09'],
+ ['q35','qd-opening','0:08:39','It will likely be the most advanced accelerated computing, hybrid quantum computing research lab in the world, and it\'s going to be located in Boston so that we can partner with Harvard and MIT.','st_qd_09'],
+ ['q36','qd-opening','0:09:29','Some of our partners will be in there initially, but many others will be working in this quantum research lab in the long term.','st_qd_09'],
+ ['q37','qd-opening','0:09:35','Quantum Machines and Quantinuum are going to be the inaugural partners with us to build this quantum research lab.','st_qd_09'],
+ ['q38','qd-opening','0:09:41','So, I\'m very happy about that, and we\'re going to get that going as soon as possible.','st_qd_09'],
+ ['q39','qd-opening','0:09:47','Now, what I\'m going to do is introduce some of my CEO colleagues. Please join me to welcome them.','procedural'],
+ ['p1','qd-panel','0:11:30','This was in 1995, and we had just started NVIDIA … We created an architecture which we chose a technology which was exactly wrong.','story'],
+ ['p2','qd-panel','0:12:03','… because our technology was exactly wrong, we were about to go out of business.','story'],
+ ['p3','qd-panel','0:12:35','So, so, listen, each one of you has chosen different approaches. There are quite a few different approaches to quantum computing. Maybe what we could do is start by having each one of you take a moment and talk about your approach …','question'],
+ ['k1','ec-prepared','p.7','[Colette M. Kress] … We are continuing to work towards achieving gross margins in the mid-70s range late this year.','other'],
+ ['e0','ec-prepared','p.7','Thanks, Colette. We\'ve had a busy and productive year. Let me share my perspective on some topics we\'re frequently asked.','procedural'],
+ ['e1','ec-prepared','p.7','On export control, China is one of the world\'s largest AI markets and a springboard to global success. With half of the world\'s AI researchers based there, the platform that wins China is positioned to lead globally.','st_ec_01'],
+ ['e3','ec-prepared','p.7','Today, however, the $50 billion China market is effectively closed to US industry.','st_ec_02'],
+ ['e4','ec-prepared','p.7','The H20 export ban ended our Hopper Data Center business in China. We cannot reduce Hopper further to comply. As a result, we are taking a multibillion dollar write-off on inventory that cannot be sold or repurposed.','st_ec_02'],
+ ['e7','ec-prepared','p.7','We are exploring limited ways to compete, but Hopper is no longer an option.','st_ec_03'],
+ ['e8','ec-prepared','p.7','China\'s AI moves on with or without US chips. It has to compute to train and deploy advanced models. The question is not whether China will have AI, it already does. The question is whether one of the world\'s largest AI markets will run on American platforms.','st_ec_04'],
+ ['e12','ec-prepared','p.7','Shielding Chinese chipmakers from US competition only strengthens them abroad and weakens America\'s position. Export restrictions have spurred China\'s innovation and scale.','st_ec_05'],
+ ['c0','ces-qa','0:42:0x','[Analyst question about the quantum computing timeline — not transcribed in this excerpt]','other'],
+ ['c1','ces-qa','0:42:15','And so if you kind of said 15 years for very useful quantum computers, that would probably be on the early side. If you said 30 is probably on the late side, but if you picked 20, I think a whole bunch of us would believe it.','st_ces_01'],
+];
+const ST = {
+ st_qd_01:{fn:'position',attrs:[],ctx:['q5'],note:'他解釋自己的時間感：20 年對他不算長。裡面含一個可查的事實（NVIDIA + CUDA 花了 20 多年）。'},
+ st_qd_02:{fn:'position',attrs:['hedged'],ctx:['q5']},
+ st_qd_03:{fn:'position',attrs:['irony','humor'],ctx:['q10','q11'],note:'⚠ 照字面是「我替他們高興」，實際上是在調侃。這裡做成言論只是為了示範 irony；也可以決定反諷不做成言論。'},
+ st_qd_04:{fn:'position',attrs:['quoting_past_self','humor'],ctx:['q10','q11'],note:'「世界搞錯了」是他回憶當時對自己說的話，不是現在台上的斷言。'},
+ st_qd_05:{fn:'self_correction',attrs:['quotable','humor','hedged'],ctx:['q10','q11','q14'],responds_to:'st_ces_01',note:'回應 72 天前 CES 的那句預測。最後的「but I don\'t know」是保留語氣：他沒有真的承認自己錯了。'},
+ st_qd_06:{fn:'position',attrs:['quotable'],ctx:[],note:'公司策略。之後 NVIDIA 如果自己做量子電腦，這則就是比對的基準。'},
+ st_qd_07:{fn:'explanation',attrs:[],ctx:['q20'],note:'用自駕車和機器人來類比，再介紹產品。q27 幾乎是在重複 q20。'},
+ st_qd_08:{fn:'position',attrs:['humor','quotable'],ctx:['q20'],note:'「盡量不說會絆倒他們的話」是在暗指一月那次。這是隱含的自我修正，但沒有明說，所以沒有標 self_correction。'},
+ st_qd_09:{fn:'announcement',attrs:['hedged'],ctx:['q31'],note:'hedged 是因為「will likely be the most advanced」；「as soon as possible」是沒有日期的承諾。'},
+ st_ec_01:{fn:'position',attrs:[],ctx:['e0']},
+ st_ec_02:{fn:'fact',attrs:[],ctx:['e1'],note:'500 億美元市場、H20 禁令、數十億美元的減損，都可以對照 10-Q。'},
+ st_ec_03:{fn:'position',attrs:['hedged'],ctx:['e4']},
+ st_ec_04:{fn:'position',attrs:['quotable'],ctx:['e3'],note:'「問題不是中國會不會有 AI」是最容易被媒體引用的那種句子。'},
+ st_ec_05:{fn:'position',attrs:['quotable'],ctx:['e8']},
+ st_ces_01:{fn:'prediction',attrs:['quotable','conditional','hedged'],ctx:['c0'],note:'媒體寫成「15 到 30 年」。原話是條件句，而且他把 20 年當成可信的中間值。'},
+};
+const secOf = id => SECTIONS.find(s=>s.id===id);
+const sentById = Object.fromEntries(S.map(r=>[r[0],r]));
+function stSentences(id){return S.filter(r=>r[4]===id)}
+function stText(id){return stSentences(id).map(r=>r[3]).join(' ')}
+function stTime(id){return stSentences(id)[0][2]}
+function stSec(id){return secOf(stSentences(id)[0][1])}
+const toSec = t => {const m=t.match(/(\d+):(\d+):(\d+)/); return m? +m[1]*3600 + +m[2]*60 + +m[3] : null};
+
+// legend
+const lg=document.getElementById('legend');
+for(const [k,v] of Object.entries(FN)) lg.insertAdjacentHTML('beforeend',`<span class="chip solid fn-${k}">${v.zh} ${k}</span>`);
+lg.insertAdjacentHTML('beforeend',`<span class="chip">故事 story</span><span class="chip">串場 procedural</span><span class="chip" style="--c:#0e9384">提問 question</span><span class="chip">其他發言者</span>`);
+
+// doc
+const doc=document.getElementById('doc'); let html='', cur=null, lastSt=null;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+for(const [id,sec,t,text,lab] of S){
+  if(sec!==cur){ if(lastSt){html+='</span>';lastSt=null}
+    const s=secOf(sec); html+=`<div class="sec-head">${s.title}<br>環節：${s.rec.preparation} · ${s.rec.initiative} · 聽眾 ${s.rec.audience.join(', ')}${s.rec.regulated?' · 受法規約束':''}</div>`; cur=sec;}
+  if(lab.startsWith('st_')){
+    if(lastSt!==lab){ if(lastSt) html+='</span>';
+      const st=ST[lab]; html+=`<span class="st fn-${st.fn}" data-st="${lab}"><span class="lab">${FN[st.fn].zh} · ${lab}${st.attrs.length?' · '+st.attrs.join(', '):''}</span>`; lastSt=lab;}
+    html+=`<span class="sent"><span class="t">${t}</span>${esc(text)}</span> `;
+  } else {
+    if(lastSt){html+='</span>';lastSt=null}
+    const zh={story:'故事（前後文）',procedural:'串場',question:'主持人的提問（不是他的主張）',other:'其他發言者／未轉錄'}[lab];
+    html+=`<span class="nonst ${lab}"><span class="lab">${zh} · ${id}</span><span class="t" style="color:var(--muted);font-size:.75rem;margin-right:4px">${t}</span>${esc(text)}</span>`;
+  }
+}
+if(lastSt) html+='</span>';
+doc.innerHTML=html;
+
+function record(id){
+  const st=ST[id], sec=stSec(id), ss=stSentences(id);
+  const t=toSec(stTime(id));
+  const anchor = sec.id.startsWith('ec')? {kind:'pdf',page:7}
+    : sec.id==='ces-qa'? {kind:'ibm_replay',replay_clock:'0:42:15',file_time_s:3837.0}
+    : {kind:'youtube',url:`https://www.youtube.com/watch?v=9XB-LsfpvCU&t=${t-1}`,seek_s:t-1};
+  return {
+    id, event_id: sec.event, section: {id:sec.id, ...sec.rec},
+    speaker_id:'jensen-huang', sentence_ids: ss.map(r=>r[0]), text: stText(id),
+    anchor, tier: sec.tier,
+    function: st.fn, attributes: st.attrs,
+    context_before: st.ctx, ...(st.responds_to?{responds_to:st.responds_to}:{}),
+    verbatim_ok: true, speaker_confirmed_by: sec.id.startsWith('ec')?'transcript_label':'voiceprint',
+    value: '(Phase 2)'
+  };
+}
+function pretty(o){
+  return JSON.stringify(o,null,2).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/"([a-z_]+)":/g,'<span class="k">"$1"</span>:')
+    .replace(/: "([^"]*)"/g,': <span class="s">"$1"</span>');
+}
+doc.addEventListener('click',e=>{
+  const el=e.target.closest('.st'); if(!el) return;
+  doc.querySelectorAll('.st.sel').forEach(x=>x.classList.remove('sel')); el.classList.add('sel');
+  const id=el.dataset.st, st=ST[id];
+  document.getElementById('json').innerHTML = (st.note?`<span class="c">// ${st.note}</span>\n\n`:'') + pretty(record(id));
+  showEvidence(id);
+});
+
+// search mock
+const RESULTS=['st_ces_01','st_qd_05','st_qd_01','st_qd_02','st_qd_06','st_qd_08','st_qd_09','st_qd_03','st_qd_07'];
+const fnOn=new Set(Object.keys(FN)); const modeOn=new Set(['scripted','rehearsed','impromptu']);
+const fbox=document.getElementById('f-fn'), mbox=document.getElementById('f-mode');
+for(const k of Object.keys(FN)) fbox.insertAdjacentHTML('beforeend',`<button class="chip fn-${k}" data-fn="${k}">${FN[k].en}</button>`);
+for(const m of ['scripted','rehearsed','impromptu']) mbox.insertAdjacentHTML('beforeend',`<button class="chip" data-mode="${m}">${{scripted:'Scripted',rehearsed:'Rehearsed',impromptu:'Impromptu'}[m]}</button>`);
+fbox.onclick=e=>{const b=e.target.closest('[data-fn]'); if(!b)return; const k=b.dataset.fn; fnOn.has(k)?fnOn.delete(k):fnOn.add(k); b.classList.toggle('off'); renderResults();};
+mbox.onclick=e=>{const b=e.target.closest('[data-mode]'); if(!b)return; const k=b.dataset.mode; modeOn.has(k)?modeOn.delete(k):modeOn.add(k); b.classList.toggle('off'); renderResults();};
+const WARN={irony:'Likely ironic — the literal meaning may be the opposite',humor:'Said in a joking tone',hedged:'Hedged',conditional:'Conditional (“if …”), not a flat claim',quoting_others:'Quoting someone else',quoting_past_self:'Recounting what he said earlier'};
+function renderResults(){
+  const out=[];
+  for(const id of RESULTS){const st=ST[id], sec=stSec(id);
+    if(!fnOn.has(st.fn)||!modeOn.has(sec.rec.preparation)) continue;
+    const txt=stText(id); const short=txt.length>190?txt.slice(0,190)+'…':txt;
+    const warns=st.attrs.filter(a=>WARN[a]).map(a=>WARN[a]);
+    out.push(`<div class="card" data-st="${id}"><span class="chip solid fn-${st.fn}">${FN[st.fn].en}</span> ${st.attrs.includes('quotable')?'<span class="chip attr">❝ Quotable</span>':''}
+      <div class="quote">“${esc(short)}”</div>
+      <div class="meta2">${sec.event.slice(0,10)} · ${sec.label} · ${sec.tier} · ${stTime(id)}</div>
+      ${warns.length?`<div class="warn-line">⚠ ${warns.join(' · ')}</div>`:''}
+      ${st.responds_to?`<div class="meta2">↩ Responds to his ${stSec(st.responds_to).event.slice(0,10)} remark</div>`:''}</div>`);}
+  document.getElementById('results').innerHTML = out.join('') || '<p class="small">No statements match these filters.</p>';
+}
+document.getElementById('results').onclick=e=>{const c=e.target.closest('.card'); if(c){showEvidence(c.dataset.st); document.getElementById('evidence').scrollIntoView({behavior:'smooth',block:'center'});}};
+renderResults();
+
+// evidence mock
+const BAN={irony:'⚠ <b>Likely ironic.</b> The literal words may mean the opposite. Read the story before it.',
+ humor:'😄 <b>Joking tone.</b> Part of a joke on stage; do not read it as a formal position.',
+ hedged:'〰 <b>Hedged.</b> Contains qualifiers such as “likely”, “probably” or “I don’t know”.',
+ conditional:'⤷ <b>Conditional.</b> Phrased as “if …”, not as a flat claim.',
+ quoting_others:'❞ <b>Quoting someone else.</b> These are not his own words.',
+ quoting_past_self:'⟲ <b>Recounting his own earlier words</b> (“So, I said, …”), not a claim made on stage now.'};
+function showEvidence(id){
+  const st=ST[id], sec=stSec(id), r=record(id);
+  const ctx=st.ctx.map(c=>sentById[c]).filter(Boolean).map(c=>`<div class="ctx">${c[2]} — ${esc(c[3])}</div>`).join('');
+  const where = r.anchor.kind==='youtube'?`▶ Play on YouTube from ${stTime(id)} (starts 1 s early)`
+     : r.anchor.kind==='pdf'?`📄 Open transcript PDF, page 7`:`↗ Open the official replay and go to ${r.anchor.replay_clock} (no deep link)`;
+  document.getElementById('evidence').innerHTML=`
+    <div class="meta2">${sec.event} · ${sec.label} · audience: ${sec.rec.audience.join(', ')}${sec.rec.regulated?' · regulated disclosure':''}</div>
+    ${ctx?`<details open><summary class="small">Context before (${st.ctx.length})</summary>${ctx}</details>`:''}
+    <div class="ev-quote fn-${st.fn}">${esc(stText(id))}</div>
+    <div><span class="chip solid fn-${st.fn}">${FN[st.fn].en}</span> ${st.attrs.map(a=>`<span class="chip attr">${ATTR_EN[a]}</span>`).join(' ')}</div>
+    ${st.attrs.filter(a=>BAN[a]).map(a=>`<div class="banner">${BAN[a]}</div>`).join('')}
+    ${st.responds_to?`<div class="banner info">↩ <b>Responds to an earlier statement:</b> <a onclick="showEvidence('${st.responds_to}')">${stSec(st.responds_to).event} · ${stTime(st.responds_to)} — “${esc(stText(st.responds_to).slice(0,80))}…”</a></div>`:''}
+    <div class="banner info">✓ Matches the transcript word for word · Speaker: Jensen Huang (${r.speaker_confirmed_by}) · ${sec.tier} · ${sec.src}</div>
+    <p class="small" style="margin:6px 0 0">${where}</p>`;
+}
+showEvidence('st_qd_05');
+
+// chunker demo
+const SPLIT=/(?<=[.?!]["”]?)\s+(?=["“]?[A-Z$])/;
+function units(secId){
+  const out=[];
+  for(const [id,sec,t,text,lab] of S){
+    if(sec!==secId) continue;
+    const speaker = lab==='other' ? 'other' : 'jensen-huang';
+    for(const piece of text.split(SPLIT)) out.push({id,t,text:piece,lab,speaker,w:piece.split(/\s+/).filter(Boolean).length});
+  }
+  return out;
+}
+function chunk(us,target,overlap){
+  const res=[]; let i=0;
+  while(i<us.length){
+    if(us[i].speaker!=='jensen-huang'){i++;continue}
+    let j=i, w=0;
+    while(j<us.length && us[j].speaker==='jensen-huang' && (w<target)){ w+=us[j].w; j++; }
+    res.push({from:i,to:j,w});
+    if(j>=us.length) break;
+    i = (overlap && j-1>i && us[j].speaker==='jensen-huang') ? j-1 : j;
+  }
+  return res;
+}
+function renderChunks(){
+  const target=+document.getElementById('tw').value, overlap=document.getElementById('ovl').checked;
+  document.getElementById('twv').textContent=target;
+  document.getElementById('tws').textContent=Math.round(target/139*60);
+  let html='', n=0, only=0;
+  for(const secId of ['qd-opening','ec-prepared']){
+    const us=units(secId), cs=chunk(us,target,overlap), sec=secOf(secId);
+    html+=`<div class="sec-head">${sec.title} · 環節：${sec.rec.preparation} · ${cs.length} 塊</div>`;
+    let prevTo=-1;
+    cs.forEach((c,k)=>{
+      const part=us.slice(c.from,c.to);
+      const sts=[...new Set(part.map(u=>u.lab).filter(l=>l.startsWith('st_')))];
+      const unc=part.filter(u=>!u.lab.startsWith('st_')).reduce((a,u)=>a+u.w,0);
+      const pct=Math.round(unc/c.w*100); const isOnly=pct>=50; n++; if(isOnly) only++;
+      const body=part.map((u,idx)=>{const cls=[c.from+idx < prevTo?'ov':'', u.lab.startsWith('st_')?'':'unc'].join(' '); return `<span class="${cls}">${esc(u.text)}</span>`}).join(' ');
+      html+=`<div class="chunk ${isOnly?'only':''}"><div class="h">c${String(n).padStart(2,'0')} · ${part[0].t} · ${c.w} 字 · ${part.length} 句 · ${pct}% 的字沒有被言論涵蓋${sts.length?' · 和言論重疊：'+sts.join(', '):''}</div>${body}</div>`;
+      prevTo=c.to;
+    });
+    if(secId==='ec-prepared') html+=`<p class="small">Kress 的那句（k1）是其他發言者，不會和他的話包在同一塊。</p>`;
+  }
+  document.getElementById('chunks').innerHTML=html;
+  document.getElementById('cstat').textContent=`共 ${n} 塊，其中 ${only} 塊有一半以上的內容沒有被言論涵蓋`;
+}
+document.getElementById('tw').oninput=renderChunks;
+document.getElementById('ovl').onchange=renderChunks;
+renderChunks();
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+g02:
+  comment: ''
+  ok: true
+g11:
+  comment: ''
+  ok: true
+g14:
+  comment: ''
+  ok: true
+g21:
+  comment: ''
+  ok: true
+h03:
+  comment: ''
+  ok: true
+h06:
+  comment: ''
+  ok: true
+s02:
+  comment: 標準答案說他在某些場合講他『賣了』DGX-1，但巴黎那場原話是『本來以為賣出一台，後來發現對方是非營利組織』，意思剛好相反。把 sold 那句拿掉
+  ok: false
+s08:
+  comment: 標準答案寫了『SoftBank later sold』，原文沒有講這件事。這是外部知識（雖然是真的），要刪掉
+  ok: false
+u05:
+  comment: ''
+  ok: true
+u08:
+  comment: ''
+  ok: true

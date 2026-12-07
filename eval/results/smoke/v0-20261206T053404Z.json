@@ -1,0 +1,129 @@
+{
+ "run_id": "v0-20261206T053404Z",
+ "note": "smoke test: span filter",
+ "stage": "judge",
+ "git_sha": "a97d03ef454871e7d518118f673322f91b1226dd-dirty",
+ "config": {
+  "version": "v0",
+  "chunker": "fixed-100-15",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v1",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ]
+ },
+ "config_hash": "f296a0be4c00",
+ "corpus_version": "58aab07db454",
+ "question_set_version": "5285990e0641",
+ "judges": [
+  "anthropic:claude-sonnet-5-5"
+ ],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 0.000382,
+ "langfuse": true,
+ "summary": {
+  "recall_at_k": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "mrr": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "kr5_says_not_found": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "kr6_false_not_found": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "blocked": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 1
+  },
+  "recall_at_k/general": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "recall_at_k/story": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "recall_at_k/hedged": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/faithfulness": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/answer_relevancy": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/citation_support": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/contextual_recall": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/contextual_precision": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/hedge": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "latency_p95_ms": 2835,
+  "answer_cost_usd_per_question": 0.0003819
+ },
+ "questions": [
+  {
+   "id": "u01",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2835,
+   "cost_usd": 0.0003819,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "trace_id": "a80d1535b09ddde614ac03d30e392521"
+  }
+ ]
+}

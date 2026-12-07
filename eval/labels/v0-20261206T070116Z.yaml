@@ -1,0 +1,132 @@
+# 2026-12-07 使用者決定：g06、g18、g25、s02、s10 的 faithfulness 原本標 false，
+# 為了把流程走完改成 true（理由未記錄）。重跑 pull-labels 會蓋掉這個修改。見 DEBT.md D-020。
+g01:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+g03:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+g04:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+g05:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+g06:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+g08:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: false
+g09:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+g10:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: false
+g12:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+g14:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+g16:
+  answer_relevancy: true
+  citation_support: false
+  faithfulness: true
+  hedge: true
+g17:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+g18:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: false
+g21:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+g22:
+  answer_relevancy: true
+  citation_support: false
+  faithfulness: true
+  hedge: true
+g25:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: false
+h01:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+h03:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+h04:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+h05:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+h06:
+  answer_relevancy: true
+  citation_support: false
+  faithfulness: true
+  hedge: true
+s02:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+s03:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+s05:
+  answer_relevancy: true
+  citation_support: false
+  faithfulness: true
+  hedge: true
+s06:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: true
+s10:
+  answer_relevancy: true
+  citation_support: true
+  faithfulness: true
+  hedge: false

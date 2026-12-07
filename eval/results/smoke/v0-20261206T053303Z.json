@@ -1,0 +1,237 @@
+{
+ "run_id": "v0-20261206T053303Z",
+ "note": "smoke test: langfuse experiment",
+ "stage": "judge",
+ "git_sha": "a97d03ef454871e7d518118f673322f91b1226dd-dirty",
+ "config": {
+  "version": "v0",
+  "chunker": "fixed-100-15",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v1",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ]
+ },
+ "config_hash": "f296a0be4c00",
+ "corpus_version": "58aab07db454",
+ "question_set_version": "5285990e0641",
+ "judges": [
+  "anthropic:claude-sonnet-5-5",
+  "openai:gpt-6.2-sol"
+ ],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 0.113312,
+ "langfuse": true,
+ "summary": {
+  "recall_at_k": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "mrr": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "kr5_says_not_found": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "kr6_false_not_found": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 1
+  },
+  "blocked": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 1
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 2
+  },
+  "recall_at_k/general": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "recall_at_k/story": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "recall_at_k/hedged": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/faithfulness": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "anthropic:claude-sonnet-5-5/answer_relevancy": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "anthropic:claude-sonnet-5-5/citation_support": {
+   "mean": 0.75,
+   "ci95": [
+    0.75,
+    0.75
+   ],
+   "n": 1
+  },
+  "anthropic:claude-sonnet-5-5/contextual_recall": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "anthropic:claude-sonnet-5-5/contextual_precision": {
+   "mean": 0.75,
+   "ci95": [
+    0.75,
+    0.75
+   ],
+   "n": 1
+  },
+  "anthropic:claude-sonnet-5-5/hedge": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "openai:gpt-6.2-sol/faithfulness": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "openai:gpt-6.2-sol/answer_relevancy": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "openai:gpt-6.2-sol/citation_support": {
+   "mean": 0.5,
+   "ci95": [
+    0.5,
+    0.5
+   ],
+   "n": 1
+  },
+  "openai:gpt-6.2-sol/contextual_recall": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "openai:gpt-6.2-sol/contextual_precision": {
+   "mean": 0.6,
+   "ci95": [
+    0.6,
+    0.6
+   ],
+   "n": 1
+  },
+  "openai:gpt-6.2-sol/hedge": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "latency_p95_ms": 3551,
+  "answer_cost_usd_per_question": 0.0006263500000000001
+ },
+ "questions": [
+  {
+   "id": "g04",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3551,
+   "cost_usd": 0.0008858000000000002,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.75,
+     "answer_relevancy": 1.0,
+     "faithfulness": 1.0,
+     "citation_support": 0.75
+    },
+    "openai:gpt-6.2-sol": {
+     "contextual_recall": 1.0,
+     "contextual_precision": 0.6,
+     "answer_relevancy": 1.0,
+     "citation_support": 0.5,
+     "faithfulness": 1.0
+    }
+   },
+   "trace_id": "c1901cf2fe4ed02e561e4b529620df89"
+  },
+  {
+   "id": "u01",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2744,
+   "cost_usd": 0.00036690000000000003,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {},
+    "openai:gpt-6.2-sol": {}
+   },
+   "trace_id": "abf5082e752eec01f25aec698e6d3f11"
+  }
+ ]
+}

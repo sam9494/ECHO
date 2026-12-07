@@ -1,0 +1,12 @@
+# v1 的對照組：只用 BGE-M3 向量檢索，不用全文（DECISIONS.md P1-15 決策 4）。只用來做實驗，不會成為目前的設定。
+# 除了檢索的欄位，其他都和 v0 相同：一次只改一個地方（P1-06）。
+version: v1-vector
+chunker: fixed-100-15
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v1
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: vector
+embedder: bge-m3

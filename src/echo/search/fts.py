@@ -1,0 +1,53 @@
+"""Retrieval for v0: PostgreSQL full-text search.
+
+A question's words are ORed (any word may match) and chunks are ranked by ts_rank with length
+normalisation. ANDing all words (plainto/websearch_to_tsquery) returns nothing for most natural
+questions, which would make the baseline measure the query syntax instead of the retrieval.
+"""
+
+from __future__ import annotations
+
+from pydantic import BaseModel
+
+from echo.chunking.fixed import Chunk
+
+
+class Hit(BaseModel):
+    chunk: Chunk
+    rank: int  # 1-based
+    score: float
+    event_title: str
+    event_date: str
+    event_url: str
+
+
+# the columns every search returns, in the order to_hits() reads them; {score} is the search's own score
+COLUMNS = """c.id, c.chunker, c.source_sha256, c.event_id, c.turn_index, c.ordinal, c.speaker_id, c.speaker_status,
+       c.section, c.text, c.start_s, c.end_s, c.page_start, c.page_end,
+       {score} AS score, e.title, e.date::text, e.url"""
+
+_SQL = """
+WITH q AS (
+    SELECT to_tsquery('simple', string_agg(quote_literal(lexeme), ' | ')) AS q
+    FROM unnest(to_tsvector('english', %(question)s)) AS t
+)
+SELECT {columns}
+FROM chunks c JOIN events e ON e.id = c.event_id, q
+WHERE c.chunker = %(chunker)s AND q.q IS NOT NULL AND c.tsv @@ q.q
+ORDER BY score DESC, c.id
+LIMIT %(k)s
+""".format(columns=COLUMNS.format(score="ts_rank(c.tsv, q.q, 1)"))
+
+_FIELDS = ["id", "chunker", "source_sha256", "event_id", "turn_index", "ordinal", "speaker_id", "speaker_status",
+           "section", "text", "start_s", "end_s", "page_start", "page_end"]
+
+
+def to_hits(rows) -> list[Hit]:
+    return [
+        Hit(chunk=Chunk(**dict(zip(_FIELDS, r[:14]))), rank=i + 1, score=r[14], event_title=r[15], event_date=r[16], event_url=r[17])
+        for i, r in enumerate(rows)
+    ]
+
+
+def search(conn, question: str, k: int = 10, chunker: str = "fixed-100-15") -> list[Hit]:
+    return to_hits(conn.execute(_SQL, {"question": question, "k": k, "chunker": chunker}).fetchall())
