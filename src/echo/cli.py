@@ -69,12 +69,15 @@ def inventory(
     typer.echo(f"{len(events)} events, {len(transcripts)} transcripts → {out}")
 
 
-def _fetch_one(event: Event, store: RawStore, manifest: Manifest, registry: dict[str, Adapter]) -> tuple[int, list[str]]:
+def _fetch_one(event: Event, store: RawStore, manifest: Manifest, registry: dict[str, Adapter],
+               kinds: set[str] | None = None) -> tuple[int, list[str]]:
+    """kinds: record only raw files of these kinds (the others are still downloaded, but not added to the manifest)."""
     added, errors = 0, []
     for ref in event.sources:
         try:
             for obj in registry[ref.adapter].fetch(event, ref, store):
-                added += manifest.append(obj)
+                if kinds is None or obj.kind.value in kinds:
+                    added += manifest.append(obj)
         except AdapterError as e:
             errors.append(f"{event.id} [{ref.adapter}] {e}")
     return added, errors
@@ -85,6 +88,8 @@ def fetch(
     event_id: list[str] = typer.Option(None, "--event", help="Event id(s); omit with --all."),
     all_events: bool = typer.Option(False, "--all", help="Fetch every event in the registry."),
     skip_existing: bool = typer.Option(True, help="Skip events that already have raw files."),
+    kind: list[str] = typer.Option(None, help="Record only these kinds (e.g. audio), skipping events that already have them. "
+                                              "Re-fetched captions are not recorded, so the caption corpus stays put."),
 ) -> None:
     """Fetch raw sources for events into L0 and record them in the manifest."""
     events = load_events()
@@ -96,13 +101,16 @@ def fetch(
     if not chosen:
         raise typer.BadParameter("no events selected (use --event ID or --all)")
     store, manifest = RawStore(data_dir()), Manifest(data_dir() / "manifest.jsonl")
-    have = {o.event_id for o in manifest.read()}
+    kinds = set(kind) if kind else None
+    have = {o.event_id for o in manifest.read() if kinds is None or o.kind.value in kinds}
     registry = adapters()
     total, all_errors = 0, []
     for e in chosen:
         if skip_existing and e.id in have:
             continue
-        added, errors = _fetch_one(e, store, manifest, registry)
+        if kinds and not (kinds - {"audio"}) and not any(r.audio for r in e.sources):
+            continue  # nothing of these kinds to fetch for this event
+        added, errors = _fetch_one(e, store, manifest, registry, kinds)
         total += added
         all_errors += errors
         typer.echo(f"{e.id}: +{added} raw files" + (f", {len(errors)} error(s)" if errors else ""))
@@ -178,17 +186,22 @@ def _link(url: str, start_s: float | None, page: int | None) -> str:
 
 
 @app.command()
-def build(size: int = 100, overlap: int = 15) -> None:
-    """Turn L0 raw files into chunks and load them into PostgreSQL (v0: keynotes + earnings calls, Jensen only)."""
+def build(size: int = 100, overlap: int = 15,
+          text: str = typer.Option("captions", help="Keynote text: captions (v0) or whisperx (v3 transcripts).")) -> None:
+    """Turn L0 raw files into chunks and load them into PostgreSQL (keynotes + earnings calls, Jensen only).
+    Each text source gets its own chunker name (fixed-100-15, fixed-100-15+whisperx), so both corpora stay."""
     from echo import corpus, db
 
-    events, turns, chunks = corpus.build(data_dir(), size, overlap)
+    try:
+        events, turns, chunks = corpus.build(data_dir(), size, overlap, text)
+    except corpus.MissingTranscripts as e:
+        raise typer.BadParameter(str(e)) from e
     with db.connect() as conn:
         db.migrate(conn)
         corpus.write(conn, events, chunks)
     words = sum(len(c.text.split()) for c in chunks)
     typer.echo(f"{len(events)} events, {len(turns)} turns, {len(chunks)} chunks ({words} words incl. overlap), "
-               f"corpus {corpus.corpus_version(chunks)}")
+               f"chunker {chunks[0].chunker if chunks else '-'}, corpus {corpus.corpus_version(chunks)}")
 
 
 @app.command()
@@ -231,6 +244,99 @@ def ask(question: str, show_passages: bool = typer.Option(False, "--passages", h
         for i, h in enumerate(res.hits, 1):
             typer.echo(f"\n--- p{i} {h.event_title} ({h.chunk.event_id})\n{h.chunk.text}")
     typer.echo(f"\n{res.latency_ms} ms, US${res.cost_usd:.4f}", err=True)
+
+
+jobs_app = typer.Typer(no_args_is_help=True, help="The PostgreSQL work queue (v3: transcription).")
+app.add_typer(jobs_app, name="jobs")
+
+
+@jobs_app.command("enqueue-transcripts")
+def jobs_enqueue_transcripts() -> None:
+    """Queue one WhisperX job per keynote recording in L0. Work already queued or done is not queued again."""
+    from echo import db, transcribe
+
+    cfg = transcribe.load_config()
+    with db.connect() as conn:
+        db.migrate(conn)
+        added, total = transcribe.enqueue_keynotes(conn, data_dir(), cfg)
+    typer.echo(f"{added} queued ({total} keynote recordings in L0), pipeline {transcribe.pipeline(cfg)}")
+
+
+@jobs_app.command("status")
+def jobs_status() -> None:
+    """Jobs by kind and status, and the last error of jobs that have one."""
+    from echo import db, jobs
+
+    with db.connect() as conn:
+        for kind, counts in jobs.status(conn).items():
+            typer.echo(f"{kind}: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+        for key, st, attempts, err in jobs.errors(conn):
+            typer.echo(f"  {st} after {attempts} tries: {key}\n    {err.splitlines()[-1] if err else ''}")
+
+
+@jobs_app.command("retry-failed")
+def jobs_retry_failed(kind: str = "transcribe") -> None:
+    """Give failed jobs a fresh set of attempts."""
+    from echo import db, jobs
+
+    with db.connect() as conn:
+        typer.echo(f"{jobs.retry_failed(conn, kind)} requeued")
+
+
+@app.command()
+def worker(kind: str = "transcribe", max_jobs: int = typer.Option(0, help="Stop after this many jobs (0: until the queue is empty)."),
+           stale_hours: float = typer.Option(3.0, help="Put back running jobs older than this: their worker died.")) -> None:
+    """Take jobs from the queue and run them until it is empty. Safe to stop and start again."""
+    import socket
+    import time
+    from datetime import timedelta
+
+    from echo import db, jobs, transcribe
+
+    if kind != transcribe.KIND:
+        raise typer.BadParameter(f"unknown job kind {kind!r}")
+    cfg, name = transcribe.load_config(), f"{socket.gethostname()}:{os.getpid()}"
+    done = 0
+    with db.connect() as conn:
+        n = jobs.requeue_stale(conn, timedelta(hours=stale_hours))
+        if n:
+            typer.echo(f"requeued {n} stale job(s)")
+        while not max_jobs or done < max_jobs:
+            job = jobs.claim(conn, [kind], name)
+            if job is None:
+                break
+            t0 = time.monotonic()
+            typer.echo(f"[{time.strftime('%H:%M:%S')}] job {job.id} {job.payload['event_id']} (try {job.attempts})")
+            try:
+                out = transcribe.do_job(job, data_dir(), cfg)
+            except Exception as e:  # recorded on the job; the worker moves on
+                typer.echo(f"  failed → {jobs.fail(conn, job, f'{type(e).__name__}: {e}')}: {str(e).splitlines()[-1][:200]}", err=True)
+            else:
+                jobs.complete(conn, job)
+                typer.echo(f"  done in {time.monotonic() - t0:.0f} s → {out.name}")
+            done += 1
+        typer.echo(f"{done} job(s) run; " + ", ".join(f"{k} {v}" for k, v in jobs.status(conn).get(kind, {}).items()))
+
+
+@app.command("transcribe-sample")
+def transcribe_sample(event: str, start: float = 600.0, minutes: float = 10.0,
+                      prompt: bool = typer.Option(True, help="Use the vocabulary prompt in config/transcribe.yaml.")) -> None:
+    """Transcribe a clip of one keynote (not queued, not used by build): a trial run before the full queue."""
+    import time
+
+    from echo import transcribe
+    from echo.l0.store import RawStore
+
+    cfg = transcribe.load_config()
+    if not prompt:
+        cfg = cfg.model_copy(update={"prompt": None})
+    sha = dict(transcribe.keynote_audio(data_dir())).get(event)
+    if not sha:
+        raise typer.BadParameter(f"no audio in L0 for {event}")
+    out = data_dir() / "derived" / "samples" / f"{event}.{int(start)}-{int(minutes)}m.{'prompt' if prompt else 'noprompt'}.json"
+    t0 = time.monotonic()
+    transcribe.run(cfg, RawStore(data_dir()).path_for(sha), out, start=start, duration=minutes * 60)
+    typer.echo(f"{out} in {time.monotonic() - t0:.0f} s")
 
 
 index_app = typer.Typer(no_args_is_help=True, help="Search indexes beyond full-text (v1: chunk vectors).")

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v3 實作報告（WhisperX 轉錄 + PostgreSQL 工作佇列）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-phase1.html">Phase 1 實作報告</a><a href="impl-report-v1.html">v1 實作報告</a><b>v3 實作報告</b></nav>
+
+<h1>v3：主題演講改用 WhisperX 轉錄，加上 PostgreSQL 工作佇列</h1>
+<div class="meta">ECHO · 2026-12-07 · 依據 DECISIONS.md P1-06（v3）、P1-19、02 技術選型報告 4.1／4.5／第 6 節假設 3、poc/RESULTS.md 第 3、5 節、DEBT D-009、D-010 · 沒有 Jira 卡</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#goal">目標</a></li>
+<li><a href="#now">現況</a></li>
+<li><a href="#decide">關鍵決策點</a></li>
+<li><a href="#files">檔案清單</a></li>
+<li><a href="#iface">介面草稿</a></li>
+<li><a href="#test">測試策略</a></li>
+<li><a href="#accept">驗收對照</a></li>
+<li><a href="#debt">風險與技術債</a></li>
+</ol></div>
+
+<h2 id="goal">1. 目標</h2>
+<p><b>v2 證明了瓶頸在檢索和語料，不在生成模型（P1-19）。13 場主題演講目前用 YouTube 字幕：沒有標點、有錯字、填充詞（um、uh）和重複字很多，有 5 場的時間只標到每一行。v3 改用 WhisperX 自己轉錄，讓 chunk 的文字更乾淨、每個字都有準確的時間，再用評測看檢索和回答有沒有變好。</b></p>
+
+<div class="cmp">
+<div><b>YouTube 字幕（現在）</b>think and and we'll start back in <u>mikuel</u> again what<br>screens <u>um and uh</u> the key advantages <u>uh</u> is that</div>
+<div><b>WhisperX medium（PoC 實測）</b>you think and we'll start back in <u>mikhail</u> again what<br>the big screens and the key advantages is that</div>
+</div>
+<p class="small">取自 poc/RESULTS.md 第 5 節，Quantum Day 錄影。</p>
+
+<div class="flow">
+<span class="box new">下載 13 場的音訊<br><span class="small">YouTube，約 1.3 GB</span></span><span class="arrow">→</span>
+<span class="box new">工作佇列<br><span class="small">PostgreSQL，一場一個工作</span></span><span class="arrow">→</span>
+<span class="box new">WhisperX 轉錄<br><span class="small">medium，本機 CPU，約 5.5 小時</span></span><span class="arrow">→</span>
+<span class="box">切塊、算向量<br><span class="small">同 v1，另存一份語料</span></span><span class="arrow">→</span>
+<span class="box">評測<br><span class="small">和 v1 比</span></span>
+</div>
+<p class="small">一次只改一個地方：檢索（混合）、切法（固定 100 字）、prompt、生成模型（Haiku）都不變，只換主題演講的文字來源。法說會的 PDF 不受影響。說話者分段（pyannote）是 v5 的事，這次不做，主題演講的講者還是「推定」。</p>
+
+<p>驗收條件：</p>
+<ol>
+<li>13 場主題演講都有 WhisperX 轉錄結果，每個字都有時間。</li>
+<li>轉錄透過 PostgreSQL 工作佇列執行：中斷後重跑會接著做，失敗會重試，看得到進度（02 報告假設 3）。</li>
+<li>新語料和 v1 的字幕語料並存在資料庫裡，用設定檔切換。</li>
+<li>用同一份評測集和 v1 比較 Recall@10、KR6 等程式算得出的指標，依事前講好的條件決定要不要採用。</li>
+</ol>
+
+<h2 id="now">2. 現況</h2>
+<table>
+<tr><th>環節</th><th>現在的樣子</th></tr>
+<tr><td>主題演講音訊</td><td><b>一場都還沒下載。</b>YouTube adapter 已經支援下載音訊（登記表的來源加 <code>audio: true</code>），Quantum Day 用過</td></tr>
+<tr><td>主題演講長度</td><td>13 場共 <b>22.2 小時</b>（最短 45 分鐘，最長 2 小時 19 分）</td></tr>
+<tr><td>字幕來源</td><td>8 場只有自動字幕；5 場用 NVIDIA 上傳的字幕，但也沒有標點，時間只標到每一行（D-009、D-010）</td></tr>
+<tr><td>WhisperX PoC</td><td>3.8.6，faster-whisper <code>medium</code> int8（CPU）+ wav2vec2 強制對齊：10 句句首誤差全在 1 秒內。速度：轉錄 + 對齊約 0.25 倍即時（10 分鐘音訊 149 秒）。「Jensen Huang」被轉成「Jensen Wong」</td></tr>
+<tr><td>套件相容性（剛查）</td><td><b>WhisperX 3.8.6 需要 torch 2.8、transformers 4.x；專案環境是 torch 2.15、transformers 5.17（v1 的 sentence-transformers）。</b>硬裝在同一個環境，套件解析器只能退回 WhisperX 3.7.2，搭配版本不一致的 torchaudio，沒有測過</td></tr>
+<tr><td>工作佇列</td><td>沒有。<code>echoctl fetch</code> 是單純的迴圈，靠「已經抓過就跳過」來接續</td></tr>
+<tr><td>語料</td><td><code>corpus.build</code> 從 L0 讀字幕或 PDF，轉成發言段（Turn），在記憶體裡切塊，用 chunker 名稱（<code>fixed-100-15</code>）寫進資料庫。<b>重建會刪掉同名 chunker 的所有 chunk</b></td></tr>
+<tr><td>評測的正確答案</td><td>主題演講標的是影片的秒數，和文字來源無關，換成轉錄後一樣能用</td></tr>
+</table>
+
+<h2 id="decide">3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：WhisperX 裝在哪裡</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 獨立環境，用子程序呼叫</b></td><td>轉錄程式是一個不 import ECHO 的獨立腳本，由 <code>uv run --isolated --with whisperx==3.8.6</code> 執行，把結果寫成 JSON。ECHO 的 worker 只負責呼叫它、讀它的輸出</td><td>第一次執行要下載另一份 torch（約 1 GB 快取）</td><td>間接依賴的版本可能隨時間改變，所以每份轉錄結果都記下實際的 whisperx、faster-whisper、torch 版本</td></tr>
+<tr><td>B. 裝進專案環境</td><td>選用套件組 <code>transcribe</code></td><td>只有一個環境</td><td>只能用 3.7.2 和不一致的 torchaudio，PoC 的結果不適用；以後升級任何一邊都可能互相卡住</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>PoC 就是用獨立環境跑的，這樣 PoC 驗證過的版本可以原封不動拿來用。轉錄是很重、很少跑、和其他程式沒有共用資料結構的工作，本來就適合隔開。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：用哪個模型、怎麼處理人名</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. medium（PoC 驗證過）+ 詞彙提示</b></td><td>faster-whisper medium int8，CPU。提示詞放人名和產品名（Jensen Huang、NVIDIA、CUDA、Blackwell、Rubin、Grace、Hopper、Omniverse 等）</td><td>22.2 小時音訊約 <b>5.5 小時</b></td><td>提示詞可能讓模型「聽成」提示裡的字。全面使用前，先拿一段 10 分鐘試：人名有改善、也沒有多出不存在的字，才用；不然就不加提示</td></tr>
+<tr><td>B. large-v3</td><td>02 報告原本寫的模型</td><td>估計比 medium 慢 2–3 倍，約 11–16 小時</td><td>沒測過速度和時間戳；一次換兩個變因（文字來源 + 模型大小）</td></tr>
+<tr><td>C. mlx-whisper（Apple GPU）+ 另外做對齊</td><td>02 報告的備案</td><td>可能快很多</td><td>沒測過這個組合，時間戳要重新驗證</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>medium 的時間戳和品質都在 PoC 驗證過，5.5 小時可以放一晚跑完。large-v3 值得以後當成另一個 A/B（D-027），不要和「換文字來源」混在同一次實驗。</div>
+</div>
+
+<div class="decision">
+<h3>決策 3：工作佇列怎麼做</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 自己寫一個最小的 PostgreSQL 佇列</b></td><td><code>jobs</code> 表，用 <code>FOR UPDATE SKIP LOCKED</code> 搶工作。每個工作用（種類、來源 sha256、流程版本）當唯一鍵，所以重複加入不會重複做。失敗最多重試 3 次；worker 中途當掉，工作超過時限沒有回報，就放回佇列</td><td>約 120 行</td><td>功能少：沒有排程、沒有優先順序、沒有工作之間的依賴</td></tr>
+<tr><td>B. Procrastinate（02 報告列的套件）</td><td>現成的 PostgreSQL 佇列</td><td>多一個依賴，而且是 async 框架，要配合它的寫法</td><td>為了 13 個工作學一套框架</td></tr>
+<tr><td>C. 先不做佇列</td><td>照 <code>fetch</code> 的做法寫一個迴圈，做過就跳過</td><td>最少</td><td>02 報告的假設 3 留到以後；5.5 小時的工作看不到進度，失敗也不會自動重試</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b><code>SKIP LOCKED</code> 是 PostgreSQL 佇列最核心的做法，自己寫 120 行就能完整理解，也正是假設 3 要驗證的東西。之後 v5、v6 的說話者分段、LLM 抽取都可以用同一個佇列。需要排程或複雜流程時再換 Procrastinate 或 Temporal（02 報告已經寫好備案）。</div>
+<p class="small">要誠實說明：只有 13 個工作，量不出「撐不撐得住大量工作」。這次驗證的是能不能中斷後接續、失敗重試、兩個 worker 不搶到同一個工作（用測試證明）。</p>
+</div>
+
+<div class="decision">
+<h3>決策 4：新舊語料怎麼並存</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 用不同的 chunker 名稱並存</b></td><td>轉錄版叫 <code>fixed-100-15+whisperx</code>，字幕版維持 <code>fixed-100-15</code>。設定檔的 <code>chunker</code> 決定用哪一份</td><td>法說會 PDF 的 chunk 會存兩份（約 600 塊，無所謂）</td><td>chunker 名稱同時代表「切法」和「文字來源」，名稱變長</td></tr>
+<tr><td>B. 直接取代</td><td>重建 <code>fixed-100-15</code></td><td>最簡單</td><td>v1 的語料和向量會被刪掉。v3 如果不採用，要重建、重算向量才能回去</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>A/B 的兩邊同時都在，切換只要改設定檔，不採用也不用重建。和 v1 把向量按嵌入模型分開存是同一個想法。</div>
+</div>
+
+<div class="decision">
+<h3>決策 5：哪些主題演講要轉錄、怎樣才採用</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th></tr>
+<tr><td><b>A. 13 場全部轉錄</b></td><td>上傳版字幕也一樣沒有標點、時間只到每一行，全部換成轉錄，語料只有一種來源</td><td>22.2 小時音訊</td></tr>
+<tr><td>B. 只轉 8 場自動字幕的</td><td>照 02 報告的策略「有官方字幕就先用」</td><td>約 13 小時音訊，但語料混了兩種來源，結果比較難解讀</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>那 5 場的「官方字幕」品質和自動字幕差不多（D-009），而且 D-010 的逐行時間問題也一起解決。</div>
+<p><b>採用條件（事前講好，和 v1 的規則同一套）：</b></p>
+<ol>
+<li>先只跑檢索（免費）：v3 和 v1 都用混合檢索，比 Recall@10、MRR。</li>
+<li>再跑生成（Haiku，約 US$0.03），比 KR6（有解題卻回答找不到）和被擋下的比例。</li>
+<li><b>Recall@10 或 KR6 至少一項明顯變好（信賴區間不跨過 0），而且沒有任何一項明顯變差，才採用。</b></li>
+<li>採用的話，目前的設定換成 v3，用主評審只評答案指標，滿足 CI 規則（約 US$1.7，會先問）。</li>
+<li>不採用的話，照實記錄。語料還在，切回 v1 只要改設定檔。</li>
+</ol>
+</div>
+
+<h2 id="files">4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增/修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>registry/events.yaml</code></td><td>修改</td><td>13 場主題演講的 YouTube 來源加上 <code>audio: true</code></td><td>13</td></tr>
+<tr><td><code>src/echo/db/migrations/003_jobs.sql</code></td><td>新增</td><td><code>jobs</code> 表</td><td>20</td></tr>
+<tr><td><code>src/echo/jobs.py</code></td><td>新增</td><td>佇列：加入（重複不加）、搶工作（SKIP LOCKED）、完成、失敗重試、放回逾時的工作、進度</td><td>120</td></tr>
+<tr><td><code>src/echo/transcribe/whisperx_job.py</code></td><td>新增</td><td>獨立腳本（不 import ECHO）：讀音訊 → 轉錄 → 強制對齊 → 寫 JSON，附實際套件版本</td><td>70</td></tr>
+<tr><td><code>src/echo/transcribe/__init__.py</code></td><td>新增</td><td>流程版本、結果放哪裡、用子程序呼叫上面的腳本、處理一個轉錄工作</td><td>70</td></tr>
+<tr><td><code>src/echo/text/transcript.py</code></td><td>新增</td><td>WhisperX JSON → 發言段（Turn），每個字的時間都保留</td><td>50</td></tr>
+<tr><td><code>src/echo/corpus.py</code></td><td>修改</td><td><code>build()</code> 可以選主題演講的文字來源（字幕或轉錄）；chunker 名稱帶上來源</td><td>±30</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td><code>jobs enqueue-transcripts</code>、<code>jobs status</code>、<code>worker</code>；<code>build --text whisperx</code></td><td>+50</td></tr>
+<tr><td><code>config/v3.yaml</code></td><td>新增</td><td>和 v1 只差 <code>chunker</code></td><td>15</td></tr>
+<tr><td><code>config/transcribe.yaml</code></td><td>新增</td><td>WhisperX 版本、模型、語言、批次大小、提示詞</td><td>15</td></tr>
+<tr><td><code>tests/test_jobs.py</code>、<code>tests/test_transcript.py</code></td><td>新增</td><td>見第 6 節</td><td>170</td></tr>
+<tr><td><code>.gitignore</code></td><td>修改</td><td>轉錄結果放 <code>data/derived/</code>，不進 git（有版權）</td><td>1</td></tr>
+<tr><td><code>eval/RESULTS.md</code>、<code>DECISIONS.md</code>、<code>DEBT.md</code>、<code>README.md</code></td><td>修改</td><td>v3 結果、P1-20、技術債、新指令</td><td>+70</td></tr>
+</table>
+<p class="small">專案環境的套件（<code>pyproject.toml</code>）不用改。</p>
+
+<h2 id="iface">5. 介面草稿</h2>
+<pre>-- 003_jobs.sql
+CREATE TABLE jobs (
+    id          bigserial PRIMARY KEY,
+    kind        text NOT NULL,                 -- transcribe
+    key         text NOT NULL,                 -- source sha256 + pipeline version: the same work is never queued twice
+    payload     jsonb NOT NULL,
+    status      text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'running', 'done', 'failed')),
+    attempts    int  NOT NULL DEFAULT 0,
+    error       text,
+    worker      text,
+    started_at  timestamptz,
+    finished_at timestamptz,
+    UNIQUE (kind, key)
+);</pre>
+<pre># echo/jobs.py
+class Job(BaseModel): id: int; kind: str; key: str; payload: dict; attempts: int
+
+def enqueue(conn, kind: str, key: str, payload: dict) -> bool:          # False if already queued or done
+def claim(conn, kinds: list[str], worker: str) -> Job | None:            # FOR UPDATE SKIP LOCKED, oldest first
+def complete(conn, job: Job) -> None
+def fail(conn, job: Job, error: str, max_attempts: int = 3) -> None      # back to queued until max_attempts, then failed
+def requeue_stale(conn, older_than: timedelta) -> int                    # a worker died mid-job
+def status(conn) -> dict[str, dict[str, int]]                            # kind → status → count
+
+# echo/transcribe/__init__.py
+PIPELINE = "whisperx-3.8.6/medium/en/v1"    # part of every job key and output file name
+def output_path(data_dir: Path, audio_sha256: str) -> Path   # data/derived/transcripts/&lt;sha&gt;.&lt;pipeline&gt;.json
+def run(job: Job, data_dir: Path) -> Path                    # uv run --isolated --with whisperx==3.8.6 python whisperx_job.py ...
+
+# echo/text/transcript.py
+def turns(doc: dict, *, source_sha256: str, event_id: str, speaker_id: str) -> list[Turn]
+
+# echo/corpus.py
+def build(data_dir, size=100, overlap=15, text: Literal["captions", "whisperx"] = "captions") -> ...
+    # chunker name: fixed-100-15 (captions) | fixed-100-15+whisperx</pre>
+<pre># 指令（照順序）
+echoctl fetch --all                   # 下載 13 場的音訊（登記表加了 audio: true）
+echoctl jobs enqueue-transcripts      # 一場一個工作；已經做過的不會再加
+echoctl worker --kind transcribe      # 約 5.5 小時；中斷後重跑會接著做
+echoctl jobs status
+echoctl build --text whisperx
+echoctl index embed --chunker fixed-100-15+whisperx
+echoctl eval run --stage retrieval --config config/v3.yaml</pre>
+
+<h2 id="test">6. 測試策略</h2>
+<table>
+<tr><th>測什麼</th><th>怎麼測</th></tr>
+<tr><td>兩個 worker 不會搶到同一個工作</td><td>資料庫測試：兩條連線同時 <code>claim</code>，各拿到不同的工作；只剩一個工作時，另一條拿到 None</td></tr>
+<tr><td>重複加入不會重複做；失敗會重試，超過 3 次標成失敗</td><td>資料庫測試</td></tr>
+<tr><td>worker 當掉後工作會放回佇列</td><td>資料庫測試：把 <code>started_at</code> 改成很久以前，<code>requeue_stale</code> 把它放回去</td></tr>
+<tr><td>WhisperX JSON → 發言段</td><td>從 PoC 的實際輸出剪一小段當 fixture（只留幾句，避免把逐字稿放進 git）：字的時間、標點、chunk 的 start_s 都正確</td></tr>
+<tr><td>子程序呼叫</td><td>用一個假的腳本代替 WhisperX，確認參數有傳過去、輸出寫到正確的路徑、腳本失敗時工作會被標成失敗並記下錯誤</td></tr>
+<tr><td>兩份語料並存</td><td>資料庫測試：寫入轉錄版不會刪掉字幕版</td></tr>
+</table>
+<p><b>不測：</b>真正的 WhisperX。它要 1 GB 的 torch 和模型檔，CI 裝不起。正式跑之前，會先拿一段 10 分鐘的音訊試跑：確認時間戳和 PoC 一致、詞彙提示有沒有副作用、速度和估計相符。</p>
+
+<h2 id="accept">7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>13 場都有逐字時間的轉錄</td><td><span class="tag ok">會</span> 約 5.5 小時，放一晚跑</td></tr>
+<tr><td>佇列能接續、重試、看進度</td><td><span class="tag ok">會</span> 有測試證明；但只有 13 個工作，量不出能撐多大的量</td></tr>
+<tr><td>新舊語料並存、用設定檔切換</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>和 v1 比較並依規則決定</td><td><span class="tag ok">會</span> 檢索免費，生成約 US$0.03；採用的話評審約 US$1.7（會先問）</td></tr>
+<tr><td>D-010 逐行時間</td><td><span class="tag ok">會還</span> 每個字都有時間</td></tr>
+<tr><td>D-009 沒有標點、有錯字</td><td><span class="tag warn">部分</span> 有標點、錯字變少；切塊照句子切要等 v4</td></tr>
+<tr><td>說話者（D-008）</td><td><span class="tag bad">不會</span> v5</td></tr>
+</table>
+
+<h2 id="debt">8. 風險與技術債</h2>
+<table>
+<tr><th>編號</th><th>欠了什麼</th><th>為什麼現在欠</th><th>什麼時候還</th></tr>
+<tr><td>D-026（新）</td><td>轉錄環境的間接依賴沒有鎖版本，只鎖了 whisperx 3.8.6</td><td>獨立環境用 <code>uv run --with</code> 建，沒有 lock 檔</td><td>需要在另一台電腦重現轉錄時，替轉錄環境產生 lock 檔。每份結果都記了實際版本，看得出差別</td></tr>
+<tr><td>D-027（新）</td><td>沒比較 large-v3 和 mlx-whisper</td><td>一次只改一個變因</td><td>v3 採用後，如果錯字仍然影響檢索，再拿 large-v3 做一次 A/B</td></tr>
+<tr><td>D-028（新）</td><td>佇列只有最基本的功能：沒有排程、優先順序、工作之間的依賴</td><td>現在只有一種工作</td><td>需要「轉錄完自動切塊、算向量」這種串接，或定時抓新活動時，評估 Procrastinate 或 Temporal</td></tr>
+</table>
+<h3>風險</h3>
+<ul>
+<li><b>轉錄可能讓 Recall 變差：</b>評測的正確答案位置，當初是對著字幕的時間標的。WhisperX 的時間更準，但 chunk 的邊界會移動。時間重疊只要 5 秒就算找到，所以影響應該很小；真的變差的話，會逐題檢查是不是邊界造成的。</li>
+<li><b>YouTube 下載：</b>需要 JavaScript runtime（PoC 已經設定好）。被擋就停下來回報，不繞過。</li>
+<li><b>5.5 小時的 CPU 運算：</b>電腦會很忙，風扇會轉。worker 可以隨時中斷，下次接著跑。</li>
+<li><b>轉錄的速度或品質和 PoC 不同</b>（例如有些場次的音樂、口音不一樣）：10 分鐘試跑時先看，差很多就停下來回報。</li>
+<li><b>花費：</b>轉錄在本機，不花 API 費。評測檢索免費、生成約 US$0.03；採用時評審約 US$1.7，會先問。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

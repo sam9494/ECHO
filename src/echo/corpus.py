@@ -34,7 +34,32 @@ def event_url(event: Event, objs: list[RawObject]) -> str:
     return str(pdf.source_url) if pdf else str(event.sources[0].url)
 
 
-def turns_for(event: Event, objs: list[RawObject], store: RawStore, speaker_of) -> list[Turn]:
+TEXT_LABELS = {"captions": "", "whisperx": "+whisperx"}  # keynote text source → chunker name suffix (P1-20)
+
+
+class MissingTranscripts(RuntimeError):
+    pass
+
+
+def keynote_transcript_turns(event: Event, objs: list[RawObject], data_dir: Path) -> list[Turn]:
+    from echo import transcribe
+    from echo.text import transcript
+
+    pipe = transcribe.pipeline(transcribe.load_config())
+    audio = [o for o in objs if o.kind == SourceKind.AUDIO]
+    if not audio:
+        raise MissingTranscripts(f"{event.id}: no audio in L0 (echoctl fetch --all --kind audio)")
+    path = transcribe.output_path(data_dir, audio[0].sha256, pipe)
+    if not path.exists():
+        raise MissingTranscripts(f"{event.id}: no {pipe} transcript yet (echoctl worker)")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return transcript.turns(doc, source_sha256=audio[0].sha256, event_id=event.id, speaker_id=SPEAKER)
+
+
+def turns_for(event: Event, objs: list[RawObject], store: RawStore, speaker_of, text: str = "captions",
+              data_dir: Path | None = None) -> list[Turn]:
+    if event.kind == "keynote" and text == "whisperx":
+        return keynote_transcript_turns(event, objs, data_dir)
     if event.kind == "keynote":
         docs = {
             o.sha256: json.loads(store.path_for(o.sha256).read_text(encoding="utf-8"))
@@ -51,8 +76,13 @@ def turns_for(event: Event, objs: list[RawObject], store: RawStore, speaker_of) 
     return out
 
 
-def build(data_dir: Path, size: int = 100, overlap: int = 15) -> tuple[list[tuple[Event, str]], list[Turn], list[Chunk]]:
-    """Returns (events with their URL, all turns, Jensen chunks)."""
+def build(data_dir: Path, size: int = 100, overlap: int = 15,
+          text: str = "captions") -> tuple[list[tuple[Event, str]], list[Turn], list[Chunk]]:
+    """Returns (events with their URL, all turns, Jensen chunks).
+    text: where keynote text comes from: YouTube captions (v0) or WhisperX transcripts (v3). Earnings calls
+    always come from their PDFs. The chunker name carries the source, so both corpora can live side by side."""
+    if text not in TEXT_LABELS:
+        raise ValueError(f"text must be one of {sorted(TEXT_LABELS)}")
     store = RawStore(data_dir)
     objs = Manifest(data_dir / "manifest.jsonl").read()
     names = {a.name.casefold(): a.speaker_id for a in load_aliases()}
@@ -62,11 +92,11 @@ def build(data_dir: Path, size: int = 100, overlap: int = 15) -> tuple[list[tupl
     for event in v0_events(load_events()):
         mine = [o for o in objs if o.event_id == event.id]
         events.append((event, event_url(event, mine)))
-        ts = turns_for(event, mine, store, speaker_of)
+        ts = turns_for(event, mine, store, speaker_of, text, data_dir)
         turns += ts
         for t in ts:
             if t.speaker_id == SPEAKER:
-                chunks += chunk_turn(t, size, overlap)
+                chunks += chunk_turn(t, size, overlap, TEXT_LABELS[text])
     return events, turns, chunks
 
 

@@ -1,0 +1,800 @@
+{
+ "run_id": "v3-20261207T132902Z",
+ "note": "v3: keynotes from WhisperX transcripts",
+ "stage": "retrieval",
+ "git_sha": "94f75f2fdd3d8731854f80d0ff7c61b30c218f67-dirty",
+ "config": {
+  "version": "v3",
+  "chunker": "fixed-100-15+whisperx",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v1",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ],
+  "retriever": "hybrid",
+  "embedder": "bge-m3",
+  "candidates": 50,
+  "rrf_k": 60
+ },
+ "config_hash": "e39693040ca8",
+ "corpus_version": "498b691db47f",
+ "question_set_version": "2f2f632ff74d",
+ "embedding_version": "5f9794fb41e4",
+ "judges": [],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 0.0,
+ "langfuse": false,
+ "summary": {
+  "recall_at_k": {
+   "mean": 0.5178571428571429,
+   "ci95": [
+    0.38095238095238093,
+    0.6567460317460317
+   ],
+   "n": 42
+  },
+  "mrr": {
+   "mean": 0.42738095238095236,
+   "ci95": [
+    0.29365079365079366,
+    0.5619047619047619
+   ],
+   "n": 42
+  },
+  "recall_at_k/general": {
+   "mean": 0.44,
+   "ci95": [
+    0.2866666666666667,
+    0.6066666666666667
+   ],
+   "n": 25
+  },
+  "recall_at_k/story": {
+   "mean": 0.575,
+   "ci95": [
+    0.3,
+    0.825
+   ],
+   "n": 10
+  },
+  "recall_at_k/hedged": {
+   "mean": 0.7142857142857143,
+   "ci95": [
+    0.42857142857142855,
+    1.0
+   ],
+   "n": 7
+  }
+ },
+ "questions": [
+  {
+   "id": "g01",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g02",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.16666666666666666
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g03",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.5
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g04",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g05",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g06",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g07",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g08",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.3333333333333333,
+    "rr": 0.25
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g09",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g10",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g11",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g12",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g13",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g14",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.6666666666666666,
+    "rr": 0.16666666666666666
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g15",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g16",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.16666666666666666
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g17",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g18",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g19",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g20",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g21",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g22",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g23",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g24",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.2
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "g25",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.5
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "s01",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.3333333333333333
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "s02",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.25,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "s03",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "s04",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "s05",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "s06",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "s07",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "s08",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "s09",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "s10",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.16666666666666666
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "h01",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "h02",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "h03",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "h04",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "h05",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "h06",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "h07",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "u01",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "u02",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "u03",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "u04",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "u05",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "u06",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "u07",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  },
+  {
+   "id": "u08",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": false,
+   "violations": [],
+   "latency_ms": 0,
+   "cost_usd": 0.0,
+   "error": null,
+   "judges": {}
+  }
+ ]
+}

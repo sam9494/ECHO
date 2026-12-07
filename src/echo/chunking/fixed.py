@@ -46,8 +46,9 @@ def windows(n: int, size: int, overlap: int) -> list[tuple[int, int]]:
     return out
 
 
-def chunk_turn(turn: Turn, size: int = 100, overlap: int = 15) -> list[Chunk]:
-    name = f"fixed-{size}-{overlap}"
+def chunk_turn(turn: Turn, size: int = 100, overlap: int = 15, label: str = "") -> list[Chunk]:
+    """label: appended to the chunker name to tell corpora apart, e.g. "+whisperx" (DECISIONS.md P1-20)."""
+    name = f"fixed-{size}-{overlap}{label}"
     out = []
     for i, (a, b) in enumerate(windows(len(turn.tokens), size, overlap)):
         toks = turn.tokens[a:b]

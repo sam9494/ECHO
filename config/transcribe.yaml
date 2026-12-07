@@ -1,0 +1,11 @@
+# v3 轉錄設定（DECISIONS.md P1-20）。改任何一項，流程版本就會變，所有錄音都會重新排進佇列。
+# WhisperX 跑在獨立環境（uv run --isolated --with whisperx==<版本>），不裝進專案環境：它需要 torch 2.8。
+whisperx: "3.8.6"
+model: medium          # PoC 驗證過的大小（poc/RESULTS.md 第 5 節）；large-v3 留給之後的 A/B（DEBT D-027）
+language: en
+compute_type: int8     # CPU
+batch_size: 8
+# 提示詞：人名和產品名，修正「Jensen Wong」這類錯誤。先用 10 分鐘試跑確認沒有副作用（P1-20 決策 2）。
+prompt: >-
+  Jensen Huang, NVIDIA, CUDA, GeForce RTX, Blackwell, Vera Rubin, Grace Hopper, Feynman, Omniverse, Cosmos,
+  Isaac GR00T, DGX, HGX, NVLink, Spectrum-X, BlueField, Dynamo, TensorRT, Jetson Thor.

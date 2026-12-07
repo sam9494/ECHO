@@ -53,7 +53,7 @@ cp .env.example .env        # 填 EDGAR_CONTACT（SEC 規定要有聯絡信箱�
 ## Phase 1 v0 程式：附出處的回答（RAG）
 
 v0 是最便宜的基準版：法說會逐字稿和主題演講字幕 → 固定長度 chunk → PostgreSQL 全文檢索 → Claude Haiku 5.5 生成回答 → 程式驗證出處和引言。
-目前是 v1：檢索改成全文 + BGE-M3 向量，用 RRF 合併（DECISIONS.md P1-15、P1-16）。v2（換 Sonnet 生成）沒有採用。
+目前是 v1：檢索改成全文 + BGE-M3 向量，用 RRF 合併（DECISIONS.md P1-15、P1-16）。v2（換 Sonnet 生成）沒有採用；v3（WhisperX 轉錄主題演講）文字品質變好但檢索沒有變好，也沒有採用（P1-21），轉錄結果留給 v4。
 之後每一版只改一個地方，用同一份評測集比較（DECISIONS.md P1-04 到 P1-06）。
 
 ```bash
@@ -65,6 +65,12 @@ docker compose up -d --wait   # PostgreSQL 17 + pgvector，只綁 127.0.0.1:5432
 | 指令 | 做什麼 |
 |---|---|
 | `echoctl build` | 原始檔 → 黃仁勳的發言 → chunk → 寫進資料庫（重跑時 chunk id 不變） |
+| `echoctl fetch --all --kind audio` | 只下載、登記音訊（v3 的主題演講轉錄用）；重新抓到的字幕不登記，字幕語料不會變 |
+| `echoctl jobs enqueue-transcripts` | 每場主題演講的錄音排一個 WhisperX 轉錄工作；做過或已排的不會重複 |
+| `echoctl worker` | 從 PostgreSQL 佇列拿工作來做，直到佇列清空；可以隨時中斷，下次接著做。WhisperX 跑在獨立環境（`uv run --with whisperx==3.8.6`），設定在 `config/transcribe.yaml` |
+| `echoctl jobs status` | 各種工作的狀態和錯誤 |
+| `echoctl transcribe-sample <event>` | 轉錄一場的一小段來試跑，不進佇列 |
+| `echoctl build --text whisperx` | 主題演講改用轉錄結果建語料，chunker 名稱是 `fixed-100-15+whisperx`，和字幕版並存 |
 | `echoctl index embed` | 替還沒有向量的 chunk 算 BGE-M3 向量（v1 起需要；要先 `uv sync --extra embed`）。重跑 `build` 後要再跑一次 |
 | `echoctl ask "<問題>"` | 回答並附出處；驗證沒過就不顯示回答。`--passages` 同時印出檢索到的原文 |
 | `echoctl eval run --stage retrieval` | 只量檢索（Recall@10、MRR），不呼叫模型、不花錢 |

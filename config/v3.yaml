@@ -1,0 +1,14 @@
+# v3：主題演講的文字改用 WhisperX 轉錄（chunker 名稱帶 +whisperx），其他和 v1 相同（DECISIONS.md P1-20）。
+# 一次只改一個地方（P1-06）：檢索、切法、prompt、生成模型都不變。
+version: v3
+chunker: fixed-100-15+whisperx
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v1
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）

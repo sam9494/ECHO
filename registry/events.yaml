@@ -16,7 +16,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=Y2F8yisiS6E", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=Y2F8yisiS6E", tier: T1, audio: true}
   note: date from IR events page
 
 - id: 2024-03-19-gtc-2024-analyst-qa
@@ -43,7 +43,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=pKXDVsWZmUU", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=pKXDVsWZmUU", tier: T1, audio: true}
 
 - id: 2024-06-25-servicenow-knowledge24
   title: ServiceNow Knowledge24 Keynote appearance
@@ -87,7 +87,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=GlKBbsVX37c", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=GlKBbsVX37c", tier: T1, audio: true}
   note: date is the upload date
 
 - id: 2024-11-04-lenovo-tech-world-2024
@@ -105,7 +105,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=x8O6ChAWBxs", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=x8O6ChAWBxs", tier: T1, audio: true}
   note: date is the upload date
 
 # ---------- 2025 ----------
@@ -115,7 +115,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=k82RwXqZHY8", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=k82RwXqZHY8", tier: T1, audio: true}
   note: date is the upload date (UTC); the keynote was the evening of January 6 in Las Vegas
 
 - id: 2025-01-07-ces-2025-analyst-qa
@@ -133,7 +133,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=_waPvOwL9Z8", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=_waPvOwL9Z8", tier: T1, audio: true}
 
 - id: 2025-03-19-gtc-2025-analyst-qa
   title: GTC Financial Analyst Q&A (March 2025)
@@ -168,7 +168,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=TLzna9__DnI", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=TLzna9__DnI", tier: T1, audio: true}
   note: date in Taipei time per the video description (IR lists May 18 Pacific time)
 
 - id: 2025-05-28-q1-fy26-earnings-call
@@ -185,7 +185,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=X9cHONwKkn4", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=X9cHONwKkn4", tier: T1, audio: true}
 
 - id: 2025-06-11-gtc-paris-2025-analyst-qa
   title: GTC Paris Financial Analyst Q&A (June 2025)
@@ -209,7 +209,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=lQHK61IDFH4", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=lQHK61IDFH4", tier: T1, audio: true}
 
 - id: 2025-11-19-q3-fy26-earnings-call
   title: Q3 FY2026 Earnings Call
@@ -226,7 +226,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=0NBILspM4c4", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=0NBILspM4c4", tier: T1, audio: true}
 
 - id: 2026-01-05-ces-2026-analyst-qa
   title: CES Financial Analyst Q&A (January 2026)
@@ -268,7 +268,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=jw_o0xr8MWU", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=jw_o0xr8MWU", tier: T1, audio: true}
 
 - id: 2026-03-17-gtc-2026-analyst-qa
   title: GTC Financial Analyst Q&A (March 2026)
@@ -292,7 +292,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=wSp6AiNIrsY", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=wSp6AiNIrsY", tier: T1, audio: true}
   note: date from IR (Pacific time); uploaded 2026-06-01
 
 - id: 2026-06-01-gtc-taipei-2026-analyst-qa
@@ -326,7 +326,7 @@
   kind: keynote
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=v-NGxyPjcrE", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=v-NGxyPjcrE", tier: T1, audio: true}
   note: date from IR; uploaded 2026-10-23
 
 - id: 2026-11-11-8k-ceo-resignation
