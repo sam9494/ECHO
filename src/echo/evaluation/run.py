@@ -317,15 +317,18 @@ def _run_langfuse(qs, cfg, stage, judges, llm, conn, run_id, concurrency, note, 
 
 def run(cfg: RunConfig, *, stage: str = "judge", judges: list[str] | None = None, only: list[str] | None = None,
         concurrency: int = 6, note: str = "", use_langfuse: bool | None = None,
-        rewrites_from: str | None = None) -> Path:
+        rewrites_from: str | None = None, questions: Path = Q.QUESTIONS_FILE) -> Path:
     """stage: retrieval (no LLM, free) | answer (generation only) | judge (everything).
     With Langfuse set up (and use_langfuse not False) the run is also a Langfuse experiment.
     The retrieval stage runs one question at a time, so its retrieval times are single-user latency (KR2).
     rewrites_from: a retrieval run whose stored rewrites are reused, so two corpora are compared without the
-    randomness of rewriting (P1-31, DEBT D-037). Its retrieval times then leave the rewrite call out."""
+    randomness of rewriting (P1-31, DEBT D-037). Its retrieval times then leave the rewrite call out.
+    questions: the question set; another one than eval/questions.yaml is never sent to Langfuse (P1-37)."""
     from echo.evaluation import langfuse_sync as LF
 
-    qs = [q for q in Q.load() if not only or q.id in only]
+    qs = [q for q in Q.load(questions) if not only or q.id in only]
+    if Path(questions).resolve() != Q.QUESTIONS_FILE.resolve():
+        use_langfuse = False
     stored = None
     if rewrites_from:
         if stage == "judge" or not cfg.rewrite:
@@ -333,7 +336,7 @@ def run(cfg: RunConfig, *, stage: str = "judge", judges: list[str] | None = None
         src = load_result(rewrites_from)
         stored = {r["id"]: r.get("rewrites") for r in src["questions"]}
         lost = [q.id for q in qs if stored.get(q.id) is None]
-        if lost or src["question_set_version"] != Q.version():
+        if lost or src["question_set_version"] != Q.version(questions):
             raise ValueError(f"{rewrites_from} has no rewrites for {lost[:5]} or another question set")
         use_langfuse = False
     run_id = f"{cfg.version}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
@@ -375,7 +378,8 @@ def run(cfg: RunConfig, *, stage: str = "judge", judges: list[str] | None = None
     result = {
         "run_id": run_id, "note": note, "stage": stage, "git_sha": git_sha(),
         "config": cfg.model_dump(), "config_hash": config_hash(cfg),
-        "corpus_version": corpus.version_in_db(conn, cfg.chunker), "question_set_version": Q.version(),
+        "corpus_version": corpus.version_in_db(conn, cfg.chunker), "question_set_version": Q.version(questions),
+        "question_file": Q.file_label(questions),
         "embedding_version": embedding_version(conn, cfg),
         "reranker_version": rerank.version(reranker) if reranker else None,
         "judges": judges, "main_judge": cfg.judge, "total_cost_usd": float(total), "langfuse": use_langfuse,
@@ -400,12 +404,13 @@ def rejudge(source_run: str, *, judges: list[str] | None = None, metrics: list[s
     still apply. Writes a new result with answers_from=source_run; retrieval numbers are copied from it.
     metrics: default the answer metrics (the retrieval judge metrics have no human labels)."""
     old = load_result(source_run)
-    if old["question_set_version"] != Q.version():
-        raise RuntimeError(f"{source_run} used question set {old['question_set_version']}, now {Q.version()}: "
-                           "its answers no longer match eval/questions.yaml")
+    qfile = ROOT / old.get("question_file", "eval/questions.yaml")  # results before P1-37 used the default set
+    if old["question_set_version"] != Q.version(qfile):
+        raise RuntimeError(f"{source_run} used question set {old['question_set_version']}, now {Q.version(qfile)}: "
+                           f"its answers no longer match {qfile.name}")
     raw_path = RESULTS / "raw" / f"{old['run_id']}.jsonl"
     raws = {r["id"]: r for r in map(json.loads, raw_path.read_text(encoding="utf-8").splitlines())}
-    qmap = {q.id: q for q in Q.load()}
+    qmap = {q.id: q for q in Q.load(qfile)}
     cfg = RunConfig(**old["config"])  # the source run's config, not the current one (DEBT D-038)
     judges = judges or old["judges"]
     metrics = metrics or REJUDGE_METRICS
@@ -427,6 +432,7 @@ def rejudge(source_run: str, *, judges: list[str] | None = None, metrics: list[s
     log_conn.close()
     result = {
         **{k: old[k] for k in ["config", "config_hash", "corpus_version", "question_set_version"]},
+        "question_file": Q.file_label(qfile),
         "run_id": run_id, "answers_from": old["run_id"], "rejudged_metrics": metrics,
         "note": note or f"rejudge of {old['run_id']}", "stage": "judge", "git_sha": git_sha(),
         "judges": judges, "main_judge": cfg.judge, "total_cost_usd": float(total), "langfuse": False,

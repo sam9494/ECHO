@@ -505,3 +505,21 @@
 - **還沒做的**
   - 忠實度、回答切題沒有新分數（重評約 US$1.8，要先問）。
   - D-041 的驗證題做好後，v7e 和 v7f 要在新題目上再比一次。
+
+## P1-37 另外保留的驗證題（D-041）
+
+2026-12-08 approve 了 `impl-report-d041.html`，三個決策都照建議。
+
+1. **`eval/holdout.yaml`，20 題**：general 8、story 4、hedged 4、unanswerable 4。
+   - 由 Claude 在對話裡讀逐字稿出題，不花錢。
+   - 每段標準答案都附原文 quote，由 `echoctl eval check-questions` 用程式確認。
+   - 標準答案的位置不和舊 50 題重疊。
+   - 無解題列出 `absent` 字詞，由程式確認語料裡沒有。
+   - 題目在跑任何驗證題評測之前就 commit。
+2. **只用來確認，不用來挑設定。** 用過一次之後，要再驗證新的改動就另外出一批（D-042）。
+3. **事前講好的判定條件**
+   - O2 KR1：v7e 的 Recall@10 ≥ 0.85，而且不低於 v7b，就算確認。低於 0.80 時，KR1 改回「沒達到」；落在 0.80 到 0.85 之間，就寫「壓線，沒有確認」。
+   - v7f：Sonnet 判定「沒有支撐」的句子比例要低於 v7e。沒有比較低的話，不自動撤回，先問使用者。
+   - 程式指標：v7f 的 KR5、KR6、被擋下的比例都不能比 v7e 差，變差就停下來回報。
+4. **四次評測共用同一份改寫**（`--rewrites-from`）。評審只評「引用有支撐」。
+5. **程式**：`eval run --questions`、`eval check-questions`、`Question.absent`；結果檔記下 `question_file`，rejudge 讀來源評測的題庫。

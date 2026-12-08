@@ -1,0 +1,202 @@
+# ECHO 驗證題 v1（20 題）。DECISIONS.md P1-37、DEBT D-041。
+#
+# 這批題目只用來確認結果，不用來挑設定或調參數。用過一次之後，要再驗證新的改動就另外出一批（D-042）。
+#
+# 出題：Claude，2026-12-08，在這次對話裡讀資料庫中的逐字稿段落（fixed-100-15）出題，沒有呼叫 API。
+# 題目在跑任何一次驗證題評測之前就 commit。
+# 規則同 P1-11，另外：
+#   - 每段標準答案都附一小段原文 quote；`echoctl eval check-questions` 用程式確認 quote 在那一場、那段時間或那一頁
+#   - 標準答案的位置不和 eval/questions.yaml 的 50 題重疊（同一場的時間重疊，或 PDF 同一頁，都算重疊）
+#   - unanswerable 列出 absent：語料裡完全沒有的字詞，由程式確認
+# 題型分配：general 8、story 4、hedged 4、unanswerable 4。
+# 限制：出題的人看過舊題目的錯誤和評審理由，可能偏向 v7f 擅長的題目（impl-report-d041 決策 3）。
+
+# ---------------------------------------------------------------- general (8)
+
+- id: vg01
+  kind: general
+  text: Why does NVIDIA try to avoid splitting its processors into many small dies?
+  gold:
+    - {event_id: 2026-02-25-q4-fy26-earnings-call, page: 10, quote: "Every time you cross an interface, you add latency, you add power unnecessarily."}
+  reference_answer: >-
+    He says every time a design crosses from one die to another it crosses an interface, which adds latency and
+    power, so NVIDIA uses separate dies only when it has no choice; Grace Blackwell and Rubin abut two giant
+    reticle-limited dies. He calls the cost a "dielet tax" that shows up in competitors' architecture effectiveness.
+
+- id: vg02
+  kind: general
+  text: How is NVIDIA's Vera CPU designed differently from other data center CPUs, and why?
+  gold:
+    - {event_id: 2026-02-25-q4-fy26-earnings-call, page: 15, quote: "It's the only data center CPU that supports LPDDR5."}
+  reference_answer: >-
+    He says NVIDIA made fundamentally different architecture decisions: it is the only data center CPU that supports
+    LPDDR5, it is built for very high data processing, and its single-threaded performance relative to bandwidth is
+    "off the charts". The reason is that AI is data-driven and post-training uses tools that run on CPUs, and
+    Amdahl's law calls for very fast single-threaded CPUs once the rest is accelerated.
+
+- id: vg03
+  kind: general
+  text: What does he name as the main thing that keeps NVIDIA's gross margins up?
+  gold:
+    - {event_id: 2026-02-25-q4-fy26-earnings-call, page: 13, quote: "The single most important lever of our gross margins is actually delivering generational leaps to our customers."}
+  reference_answer: >-
+    Delivering generational leaps to customers: if NVIDIA delivers performance per watt far beyond what Moore's law
+    gives, and performance per dollar far beyond the price of its systems, it can sustain its gross margins. That is
+    why it ships a whole new AI infrastructure every year.
+
+- id: vg04
+  kind: general
+  text: If NVIDIA is not becoming a cloud provider, why does it run its own DGX Cloud supercomputers?
+  gold:
+    - {event_id: 2026-01-05-ces-2026-keynote, start_s: 715, end_s: 750, quote: "We're building these DGX supercomputers for our own use."}
+  reference_answer: >-
+    He says the answer to whether NVIDIA is going into the cloud business is no: the DGX supercomputers are for its
+    own use, billions of dollars of them, so that NVIDIA can develop its open models in areas such as proteins,
+    weather and language.
+
+- id: vg05
+  kind: general
+  text: Where were NVIDIA's first chips made, according to what he told a European audience?
+  gold:
+    - {event_id: 2026-10-21-gtc-berlin-2026-keynote, start_s: 284, end_s: 330, quote: "We manufactured a chip in Crolles, France, assembled it in Malta"}
+  reference_answer: >-
+    He said NV1, NV2 and NV3 (which became Riva 128, the chip that saved the company) were all built in Europe: the
+    first partner was SGS Thomson, the chips were made in Crolles, France, and assembled in Malta.
+
+- id: vg06
+  kind: general
+  text: How much has NVIDIA improved AI performance over the past decade, compared with what Moore's law would have given?
+  gold:
+    - {event_id: 2026-10-21-gtc-berlin-2026-keynote, start_s: 1061, end_s: 1130, quote: "In the course of that last 10 years, we've improved AI performance by 1 million times."}
+  reference_answer: >-
+    He said NVIDIA improved AI performance a million times in ten years, while Moore's law would have given about
+    100 times (10 times in each five years). He credits "extreme co-design" across chips, systems, software and
+    algorithms.
+
+- id: vg07
+  kind: general
+  text: How does NVIDIA's self-driving system decide when not to let its AI model drive?
+  gold:
+    - {event_id: 2026-01-05-ces-2026-keynote, start_s: 2598, end_s: 2660, quote: "then it goes back to the classical AV stack"}
+  reference_answer: >-
+    A second, fully traceable classical AV stack runs alongside the AI model (Alpamayo). A policy and safety
+    evaluator decides whether the situation is one it is confident about; if not, driving goes back to the simpler,
+    safer classical stack. He says safety systems need diversity and redundancy.
+
+- id: vg08
+  kind: general
+  text: Is NVIDIA gaining or losing share in AI inference, and why?
+  gold:
+    - {event_id: 2026-05-20-q1-fy27-earnings-call, page: 10, quote: "And so we're gaining share tremendously fast in inference."}
+  reference_answer: >-
+    Gaining, quickly: the number of frontier model companies grew, NVIDIA added Anthropic, whose coverage had been
+    almost zero, and it serves almost all of a second, fragmented category of AI data centers and physical AI.
+
+# ---------------------------------------------------------------- story (4)
+
+- id: vs01
+  kind: story
+  text: How did he describe what it cost NVIDIA to put CUDA on every GeForce card in the early years?
+  gold:
+    - {event_id: 2026-03-16-gtc-2026-keynote, start_s: 690, end_s: 730, quote: "we couldn't afford it at the time, and it consumed the vast majority of our company's profits"}
+  reference_answer: >-
+    He said putting CUDA on the backs of GeForce into every computer was one of the biggest investments NVIDIA made;
+    the company could not afford it at the time and it consumed most of its profits, but it stayed dedicated
+    through the early hardships, and after 13 generations over 20 years CUDA is installed everywhere.
+
+- id: vs02
+  kind: story
+  text: What first made him realize that AI applications would call on several models at once?
+  gold:
+    - {event_id: 2026-01-05-ces-2026-keynote, start_s: 1085, end_s: 1121, quote: "the first time I realized they were using multiple models at the same time, I thought it was completely genius"}
+  reference_answer: >-
+    Seeing Perplexity, the AI search company, use multiple models at the same time; he thought it was "completely
+    genius", and concluded AI applications are multi-model, using whichever model best fits each task.
+
+- id: vs03
+  kind: story
+  text: How long was the RTX Spark PC in development, and who did NVIDIA build it with?
+  gold:
+    - {event_id: 2026-10-21-gtc-berlin-2026-keynote, start_s: 4625, end_s: 4665, quote: "We've been secretly working on it for 4 years, created a chip called the N1X"}
+  reference_answer: >-
+    He said NVIDIA worked on it secretly for four years in partnership with Microsoft, creating a chip called the
+    N1X, with thousands of engineering years going into it.
+
+- id: vs04
+  kind: story
+  text: What did he tell an audience in India NVIDIA decided after seeing what AlexNet could do?
+  gold:
+    - {event_id: 2024-10-31-ai-summit-india, start_s: 612, end_s: 683, quote: "12 years ago we decided to dedicate our entire company to go pursue this Vision"}
+  reference_answer: >-
+    He said NVIDIA asked why AlexNet was so effective and how far deep learning could go, concluded it would have to
+    change every layer of the computing stack, and twelve years earlier decided to dedicate the entire company to
+    that vision.
+
+# ---------------------------------------------------------------- hedged (4)
+
+- id: vh01
+  kind: hedged
+  text: Do data centers in space make economic sense, in his view?
+  gold:
+    - {event_id: 2026-02-25-q4-fy26-earnings-call, page: 13, quote: "Well, the economics are poor today, but it's going to improve over time."}
+  reference_answer: >-
+    Not yet: he said the economics are poor today but will improve over time. Space has abundant energy and cold,
+    but no airflow, so heat must be removed by conduction with large radiators. He sees good uses such as imaging,
+    processed in space instead of sending petabytes back to Earth.
+  must_keep: ["poor today", "improve over time"]
+
+- id: vh02
+  kind: hedged
+  text: How big is NVIDIA in Ethernet networking, by his account?
+  gold:
+    - {event_id: 2026-02-25-q4-fy26-earnings-call, page: 10, quote: "I think that we're probably the largest Ethernet networking company in the world today"}
+    - {event_id: 2026-01-05-ces-2026-keynote, start_s: 4257, end_s: 4299, quote: "NVIDIA today is the largest networking company the world has ever seen."}
+  reference_answer: >-
+    On the Q4 FY2026 call he said NVIDIA is "probably" the largest Ethernet networking company in the world today
+    and "surely will be soon", a couple of years after entering Ethernet switching with Spectrum-X. At CES 2026 he
+    said, without a hedge, that NVIDIA is the largest networking company the world has ever seen.
+  must_keep: ["probably", "surely will be soon"]
+
+- id: vh03
+  kind: hedged
+  text: How large a share of the market does he expect low-latency accelerators like LPX to take?
+  gold:
+    - {event_id: 2026-05-20-q1-fy27-earnings-call, page: 11, quote: "will be a niche product for some time to come"}
+  reference_answer: >-
+    He expects LPX and other SRAM-based, decode-focused accelerators to be a niche product for some time, because
+    their throughput, model size and context capacity are low. Whether premium tokens are 10% or 20% depends on
+    where AI development is; today he thinks it is a lot less than 20%, and someday it could be 20%.
+  must_keep: ["niche", "a lot less than 20%", "someday"]
+
+- id: vh04
+  kind: hedged
+  text: How many cars does he expect to drive themselves?
+  gold:
+    - {event_id: 2026-01-05-ces-2026-keynote, start_s: 2440, end_s: 2472, quote: "We imagine that someday a billion cars on the road will all be autonomous."}
+  reference_answer: >-
+    He said NVIDIA imagines that someday a billion cars on the road will all be autonomous, whether robotaxis,
+    owned cars that drive themselves, or cars the owner chooses to drive, and that every car will have autonomous
+    capability. It is a long-term vision with no date.
+  must_keep: ["someday"]
+
+# ---------------------------------------------------------------- unanswerable (4)
+
+- id: vu01
+  kind: unanswerable
+  text: Why does he always wear a leather jacket on stage?
+  absent: ["leather", "jacket"]
+
+- id: vu02
+  kind: unanswerable
+  text: Does he see RISC-V processors as a threat to NVIDIA's CPUs?
+  absent: ["RISC"]
+
+- id: vu03
+  kind: unanswerable
+  text: What has he said about US tariffs on imported chips and servers?
+  absent: ["tariff", "tariffs"]
+
+- id: vu04
+  kind: unanswerable
+  text: Does he think AI data centers will need nuclear power plants?
+  absent: ["nuclear"]

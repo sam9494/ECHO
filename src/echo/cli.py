@@ -430,14 +430,17 @@ def eval_run(
     rewrites_from: str = typer.Option(None, help="Retrieval stage: reuse this run's stored rewrites instead of "
                                                  "rewriting again (compares corpora without rewrite noise)."),
     concurrency: int = typer.Option(6, help="Questions at a time; 1 measures single-user latency."),
+    questions: Path = typer.Option(None, help="Question set; default eval/questions.yaml. eval/holdout.yaml only "
+                                              "confirms a result (DECISIONS P1-37)."),
 ) -> None:
     """Run the eval set and write eval/results/<run_id>.json."""
+    from echo.evaluation import questions as Q
     from echo.evaluation import run as R
 
     cfg = R.load_config(config or R.CONFIG)
     judges = [cfg.judge, *cfg.other_judges] if all_judges else (judge or None)
     path = R.run(cfg, stage=stage, judges=judges, only=only or None, note=note, use_langfuse=None if langfuse else False,
-                 rewrites_from=rewrites_from, concurrency=concurrency)
+                 rewrites_from=rewrites_from, concurrency=concurrency, questions=questions or Q.QUESTIONS_FILE)
     res = R.load_result(str(path))
     typer.echo(f"{path.relative_to(PROJECT_DIR)}  cost US${res['total_cost_usd']:.3f}")
     for k, v in res["summary"].items():
@@ -446,6 +449,29 @@ def eval_run(
             typer.echo(f"  {k:55s} {v['mean']:.3f}{ci}  n={v['n']}")
         elif not isinstance(v, dict):
             typer.echo(f"  {k:55s} {v}")
+
+
+@eval_app.command("check-questions")
+def eval_check_questions(
+    questions: Path = typer.Option(None, help="Question set to check; default eval/holdout.yaml."),
+    against: Path = typer.Option(None, help="Its gold spans must not overlap this set's (e.g. eval/questions.yaml)."),
+    chunker: str = typer.Option(None, help="Chunks to look in; default: the current config's."),
+    strict: bool = typer.Option(True, help="Every gold span needs a quote, every unanswerable question absent words."),
+) -> None:
+    """Check a question set against the corpus by code: quotes where the gold says, absent words absent."""
+    from echo import db
+    from echo.evaluation import questions as Q
+    from echo.evaluation import run as R
+
+    qs = Q.load(questions or Q.HOLDOUT_FILE)
+    other = Q.load(against) if against else []
+    with db.connect() as conn:
+        problems = Q.check(conn, qs, chunker=chunker or R.load_config(R.CONFIG).chunker, against=other, strict=strict)
+    for p in problems:
+        typer.echo(f"  {p.question_id}: {p.what}")
+    typer.echo(f"{len(qs)} questions, {len(problems)} problem(s)")
+    if problems:
+        raise typer.Exit(1)
 
 
 @eval_app.command("rejudge")

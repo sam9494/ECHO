@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：D-041 實作報告（另外保留的驗證題）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-v7f-2.html">v7f 補充報告</a><b>D-041 實作報告</b></nav>
+
+<h1>D-041：另外保留、只用來驗證的 20 題</h1>
+<div class="meta">ECHO · 2026-12-08 · 依據 DEBT D-041、DECISIONS P1-10、P1-11（出題規則）、P1-17（不做人工標註）、P1-34、P1-36 · 沒有 Jira 卡</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#goal">目標</a></li>
+<li><a href="#now">現況</a></li>
+<li><a href="#decide">關鍵決策點</a></li>
+<li><a href="#files">檔案清單</a></li>
+<li><a href="#iface">介面草稿</a></li>
+<li><a href="#test">測試策略</a></li>
+<li><a href="#accept">驗收對照</a></li>
+<li><a href="#debt">風險與技術債</a></li>
+</ol></div>
+
+<h2 id="goal">1. 目標</h2>
+<p><b>現在的兩個好數字都是在同一批 42 題上挑出來的：v7e 的 Recall@10 0.903，和 v7f 的「引用有支撐」0.951。這次另外出 20 題只用來驗證、不用來挑設定的題目，看這兩個數字在沒看過的題目上還站不站得住。</b></p>
+<p>驗收條件：</p>
+<ol>
+<li>20 題，每個標準答案都由程式確認原文真的在那裡；無解題也由程式確認語料裡沒有相關字詞。</li>
+<li>標準答案的位置和現有 50 題都不重疊。</li>
+<li>在新題目上跑 v7b 和 v7e 的檢索、v7e 和 v7f 的回答，加上 v7e、v7f 的「引用有支撐」評審，依事前講好的條件寫結論。</li>
+<li>這批題目以後只用來驗證；用過一次之後，就不能拿來調參數。</li>
+</ol>
+
+<h2 id="now">2. 現況</h2>
+<ul>
+<li>題庫 <code>eval/questions.yaml</code> 有 50 題：general 25、story 10、hedged 7、unanswerable 8。2026-12-06 由 Claude 讀逐字稿出題，在跑任何檢索之前就 commit 了。</li>
+<li>標準答案標在原文的位置上：影片用秒數，PDF 用頁碼加一小段原文。程式只在算 Recall 時，檢查段落有沒有碰到那個位置；出題時沒有程式確認「這段時間裡真的在講這件事」。</li>
+<li><code>run.py</code>、<code>rejudge</code>、<code>compare</code> 都寫死只讀 <code>eval/questions.yaml</code>，結果檔記下題庫的雜湊值。</li>
+<li>語料共 19 場，v7e/v7f 用的是 <code>fixed-100-15+ctx</code>，共 2223 段。</li>
+</ul>
+
+<h2 id="decide">3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：怎麼才算「確認了」★</h3>
+<p>20 題太少，信賴區間會很寬，量不出「明顯」的差異。所以這批題目回答的問題是「數字有沒有掉下來」，不是「有沒有變好」。條件要先講好：</p>
+<table>
+<tr><th>要確認的</th><th>確認</th><th>重新打開</th></tr>
+<tr><td>O2 KR1：Recall@10 ≥ 0.85（v7e 檢索）</td><td>新題目上 v7e 的 Recall@10 ≥ 0.85，而且不低於 v7b</td><td>低於 0.80：KR1 改回「沒達到」，記一筆債<br>0.80–0.85：寫「壓線，沒有確認」</td></tr>
+<tr><td>v7f 的引用有支撐比 v7e 好</td><td>新題目上 v7f 的「沒有支撐」比例低於 v7e</td><td>v7f 沒有比較低：P1-36 加上註記「沒有在新題目上重現」，<b>但不自動撤回</b>（程式指標沒變差），再問你要不要退回 v7e</td></tr>
+<tr><td>程式指標</td><td>KR5（無解題說找不到）、KR6（有解題說找不到）、被擋下的比例，v7f 都不比 v7e 差</td><td>變差就停下來回報</td></tr>
+</table>
+<div class="rec"><b>建議照上表。</b>數字掉下來的話照實寫，不會因為結果不好看就再調設定。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：新題目可以和舊題目談同一個主題嗎</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th></tr>
+<tr><td><b>A. 標準答案的位置不能和舊題重疊</b></td><td>程式檢查：新題的每段標準答案，和舊 50 題的標準答案在時間或頁碼上都不重疊。主題可以相近（例如都談中國），但要問到原文的另一段</td><td>有些熱門主題的好段落已經被舊題用掉，出題比較費工</td></tr>
+<tr><td>B. 允許重疊，只要換問法</td><td>出題快</td><td>同一段原文又被考一次，驗證不到「沒看過的地方」</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>v7e 的上下文、v7f 的 prompt 規則，都是從舊題目找到的段落和錯誤歸納出來的；要驗證的就是換到沒看過的段落還行不行。</div>
+</div>
+
+<div class="decision">
+<h3>決策 3：題目的組成和誰來出</h3>
+<ul>
+<li><b>20 題</b>：general 8、story 4、hedged 4、unanswerable 4，比例接近舊題庫。</li>
+<li><b>出題者</b>：和舊題庫一樣，由我在這個對話裡讀逐字稿出題，<b>不呼叫 API，不花錢</b>。規則照 P1-11：題目要換說法、不照抄原文；hedged 題列出必須保留的語氣；無解題列出程式要確認「語料裡沒有」的字詞。</li>
+<li><b>你不用檢查題目</b>（P1-17，不做人工標註），只靠程式檢查。你想抽看幾題的話，題目檔是可讀的 YAML。</li>
+<li><b>出題要比跑評測先</b>：題目先 commit，再跑任何新題目的評測，跟舊題庫的做法一樣。</li>
+</ul>
+<p class="small">限制要先講：出題的我已經看過舊題目的錯誤和評審理由，可能下意識出到 v7f 擅長的題目。決策 2 的 A 和「先 commit 再跑」可以減少這種偏差，但沒辦法完全排除。</p>
+</div>
+
+<h2 id="files">4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增/修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>eval/holdout.yaml</code></td><td>新增</td><td>20 題，格式和 questions.yaml 相同；每段標準答案都附一小段原文 <code>quote</code></td><td>200</td></tr>
+<tr><td><code>src/echo/evaluation/questions.py</code></td><td>修改</td><td><code>Question.absent</code>（無解題要確認語料裡沒有的字詞）；<code>check()</code> 用程式檢查題目</td><td>+50</td></tr>
+<tr><td><code>src/echo/evaluation/run.py</code></td><td>修改</td><td><code>run(..., questions=path)</code>；結果檔記下題庫檔名；rejudge、compare 都用來源評測的那個題庫</td><td>±20</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td><code>eval run --questions</code>；新指令 <code>eval check-questions</code></td><td>+25</td></tr>
+<tr><td><code>tests/test_questions.py</code></td><td>新增或修改</td><td>check() 抓得到每一種錯；題庫參數一路傳到結果檔</td><td>+60</td></tr>
+<tr><td><code>DEBT.md</code>、<code>DECISIONS.md</code>、<code>eval/RESULTS.md</code></td><td>修改</td><td>P1-37（本報告）、新題目上的結果、D-041 的狀態</td><td>+50</td></tr>
+</table>
+<p class="small">不用新增套件，也不用改資料表。舊題庫和它的雜湊值都不變，所以舊結果都還能比。</p>
+
+<h2 id="iface">5. 介面草稿</h2>
+<pre>class Question(BaseModel):
+    ...
+    absent: list[str] = []      # unanswerable: words the corpus must not contain (checked by check())
+
+@dataclass
+class Problem:
+    question_id: str
+    what: str                   # e.g. "quote not found in 2025-05-19-computex-2025-keynote 1696-1750 s"
+
+def check(conn, qs: list[Question], *, chunker: str, against: list[Question] = ()) -> list[Problem]:
+    """For every gold span: its quote shares ≥ 8 words in a row with a chunk of that event, and that chunk
+    lies in the span's time range (videos) or on its page (PDFs). For unanswerable questions: no chunk
+    contains any word in absent. With against: no gold span overlaps a gold span of those questions."""
+
+def run(cfg, *, stage, ..., questions: Path = QUESTIONS_FILE) -> Path    # result: "question_file": "eval/holdout.yaml"</pre>
+<pre># 指令
+echoctl eval check-questions --questions eval/holdout.yaml --against eval/questions.yaml        # 免費，必須 0 個問題
+echoctl eval run --stage retrieval --config config/v7b.yaml --questions eval/holdout.yaml       # 改寫約 US$0.002
+echoctl eval run --stage retrieval --config config/v7e.yaml --questions eval/holdout.yaml --rewrites-from &lt;上一行&gt;   # 免費
+echoctl eval run --stage answer --config config/v7e.yaml --questions eval/holdout.yaml --rewrites-from &lt;同上&gt;     # 約 US$0.015
+echoctl eval run --stage answer --config config/v7f.yaml --questions eval/holdout.yaml --rewrites-from &lt;同上&gt;     # 約 US$0.015
+echoctl eval rejudge &lt;v7e 回答&gt; --judge anthropic:claude-sonnet-5-5 --metric citation_support      # 約 US$0.2
+echoctl eval rejudge &lt;v7f 回答&gt; --judge anthropic:claude-sonnet-5-5 --metric citation_support      # 約 US$0.2</pre>
+<p class="small">四次評測共用同一份改寫，所以 v7b/v7e 只差在檢索設定、v7e/v7f 只差在 prompt。<b>合計約 US$0.43。</b>評審前會再報一次實際費用。</p>
+
+<h2 id="test">6. 測試策略</h2>
+<table>
+<tr><th>測什麼</th><th>怎麼測</th></tr>
+<tr><td>check() 抓得到錯</td><td>測試資料庫放幾段假語料，各做一題錯的：quote 不在那場、quote 在那場但不在那段時間、PDF 頁碼不對、無解題的字詞其實在語料裡、和舊題的位置重疊。每一題都要被抓到；一題正確的不能被誤判</td></tr>
+<tr><td>題庫參數</td><td>run 用 <code>questions=</code> 指定的檔案，結果檔記下檔名和雜湊；rejudge 讀來源評測的題庫，不讀預設的。全部用假模型，<b>不會連到 API</b>（上次的意外）</td></tr>
+<tr><td>舊題庫</td><td>雜湊值不變；不給 <code>--questions</code> 時，行為和現在一樣</td></tr>
+<tr><td>真的題目檔</td><td><code>eval check-questions</code> 在真的語料上對 holdout.yaml 回報 0 個問題（這一步在出題之後跑，結果寫進 RESULTS）</td></tr>
+</table>
+
+<h2 id="accept">7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>1. 程式檢查標準答案和無解題</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>2. 位置不和舊題重疊</td><td><span class="tag ok">會</span>（決策 2 選 A 的話）</td></tr>
+<tr><td>3. 四次評測 + 兩次評審，依條件寫結論</td><td><span class="tag ok">會</span>；評審前先問你</td></tr>
+<tr><td>4. 只用來驗證</td><td><span class="tag ok">會</span>：寫進 DECISIONS，題目檔開頭也註明</td></tr>
+</table>
+
+<h2 id="debt">8. 風險與技術債</h2>
+<ul>
+<li><b>D-041 部分償還：</b>有了驗證題。但只有 20 題，而且只能乾淨地用一次；之後如果又要用它驗證新的改動，要另外出一批（新增 D-042，觸發條件是「下一次要在驗證題上確認改動」）。</li>
+<li><b>出題者看過舊錯誤：</b>見決策 3 的限制，結果會註明。</li>
+<li><b>quote 檢查只證明原文在那裡：</b>不證明題目和那段原文是對應的（例如題目問 A，原文其實在講 B）。這部分只能靠出題時讀前後文，屬於 P1-17 接受的風險。</li>
+<li><b>20 題太少：</b>結論只看會不會掉下來，不會說「明顯變好」。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>
