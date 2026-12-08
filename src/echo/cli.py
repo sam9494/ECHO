@@ -252,6 +252,8 @@ def ask(question: str, show_passages: bool = typer.Option(False, "--passages", h
             unverified = "  (speaker not verified)" if h.chunk.speaker_status == "assumed" else ""
             typer.echo(f"[{n}] {h.event_title}, {h.event_date}  {_link(h.event_url, h.chunk.start_s, h.chunk.page_start)}{unverified}")
     if show_passages:
+        if res.rewrites or res.rewrite_error:
+            typer.echo("\nsearched also for: " + ("; ".join(res.rewrites) or f"(rewriting failed: {res.rewrite_error})"))
         for i, h in enumerate(res.hits, 1):
             typer.echo(f"\n--- p{i} {h.event_title} ({h.chunk.event_id})\n{h.chunk.text}")
     typer.echo(f"\n{res.latency_ms} ms, US${res.cost_usd:.4f}", err=True)
@@ -383,7 +385,7 @@ def eval_run(
     only: list[str] = typer.Option(None, help="Question ids to run."),
     note: str = "",
     langfuse: bool = typer.Option(True, help="Also record the run as a Langfuse experiment, when Langfuse is set up."),
-    config: Path = typer.Option(None, help="Config file to run; default: the current one (config/v7.yaml)."),
+    config: Path = typer.Option(None, help="Config file to run; default: the current one (config/v7b.yaml)."),
 ) -> None:
     """Run the eval set and write eval/results/<run_id>.json."""
     from echo.evaluation import run as R

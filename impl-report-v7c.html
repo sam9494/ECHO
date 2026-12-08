@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v7c 實作報告（重新排序改用原問題加改寫打分）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-v7.html">v7 實作報告</a><a href="impl-report-v7b.html">v7b 實作報告</a><b>v7c 實作報告</b></nav>
+
+<h1>v7c：重新排序改用「原問題加上改寫」打分</h1>
+<div class="meta">ECHO · 2026-12-08 · 依據 DECISIONS.md P1-26、P1-27、P1-28、eval/RESULTS.md v7b 一節 · 沒有 Jira 卡</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#goal">目標</a></li>
+<li><a href="#now">現況</a></li>
+<li><a href="#decide">關鍵決策點</a></li>
+<li><a href="#files">檔案清單</a></li>
+<li><a href="#iface">介面草稿</a></li>
+<li><a href="#test">測試策略</a></li>
+<li><a href="#accept">驗收對照</a></li>
+<li><a href="#debt">風險與技術債</a></li>
+</ol></div>
+
+<h2 id="goal">1. 目標</h2>
+<p><b>v7b 的改寫已經把好幾題的正確段落帶進前 50 名，但 reranker 只拿原問題打分，又把它們排到前 10 名以外。v7c 只改一個地方：reranker 打分時，看到的是「原問題 + 3 個改寫」，讓它也知道「舊的發電機器」指的就是 Dynamo。</b></p>
+<table>
+<tr><th>題目</th><th>改寫後在合併名單的名次</th><th>v7b 重新排序後</th><th>改用原問題 + 改寫打分（離線）</th></tr>
+<tr><td>g05</td><td>2</td><td>36</td><td>前 10</td></tr>
+<tr><td>g22</td><td>2</td><td>13</td><td>前 10</td></tr>
+<tr><td>g11</td><td>3</td><td>30</td><td>前 10</td></tr>
+<tr><td>s04</td><td>16</td><td>43</td><td>前 10</td></tr>
+<tr><td>g13</td><td>12</td><td>21</td><td>前 10</td></tr>
+</table>
+<p class="small">離線比較用的是 v7b 評測存下的改寫和同一批 42 題：Recall@10 0.702 → 0.776，完全找不到的題目 8 → 5。是事後比出來的，正式數字以 v7c 自己的評測為準；v7c 會重新改寫一次，改寫內容和離線那次不同，算是重新量一次。</p>
+
+<div class="flow">
+<span class="box">Haiku 改寫成 3 個查詢<br><span class="small">同 v7b</span></span><span class="arrow">→</span>
+<span class="box">8 份名單 RRF 合併，前 50<br><span class="small">同 v7b</span></span><span class="arrow">→</span>
+<span class="box new">reranker 用<br><b>原問題 + 3 個改寫</b>打分</span><span class="arrow">→</span>
+<span class="box">前 10 名給 Haiku 回答<br><span class="small">回答時看到的還是原問題</span></span>
+</div>
+
+<p>驗收條件：</p>
+<ol>
+<li>設定檔可以選 reranker 打分用的查詢；沒設定的舊設定，結果和雜湊都不變。</li>
+<li>改寫失敗時，reranker 退回只用原問題打分（和 v7 一樣）。</li>
+<li>依事前講好的條件，決定 v7c、v7b 或維持 v7（決策 2）。</li>
+</ol>
+
+<h2 id="now">2. 現況</h2>
+<table>
+<tr><th>項目</th><th>v7（上線中）</th><th>v7b（還沒決定）</th><th>v7c 預估</th></tr>
+<tr><td>Recall@10</td><td>0.649</td><td>0.704</td><td>離線 0.776</td></tr>
+<tr><td>KR6</td><td>3/42</td><td>3/42</td><td>—</td></tr>
+<tr><td>檢索 p95（KR2 &lt; 4 秒）</td><td>1.43 秒</td><td>3.85 秒</td><td><b>約 4.3 秒，可能超標</b>（決策 3）</td></tr>
+<tr><td>回答 p95（護欄 &lt; 12 秒）</td><td>7.9 秒</td><td>10.5 秒</td><td>約 11 秒</td></tr>
+<tr><td>reranker 的查詢</td><td>原問題</td><td>原問題</td><td>原問題 + 改寫，約 60–80 個 token；段落約 130 個 token，在上限 512 之內</td></tr>
+</table>
+
+<h2 id="decide">3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：怎麼讓 reranker 看到改寫</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th></tr>
+<tr><td><b>A. 接成一個查詢</b></td><td>原問題、換行、3 個改寫，一起當作 reranker 的查詢；離線比較就是這樣做的</td><td>重新排序 p95 1.27 → 1.72 秒</td></tr>
+<tr><td>B. 每個查詢各打一次分，取最高分</td><td>原問題和 3 個改寫各自跟 50 段打分</td><td>重新排序要跑 4 次，約 5 秒，一定超過 KR2</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>已經離線量過，延遲也只有 A 放得下。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：和誰比、怎麼決定</h3>
+<p>v7c 只比 v7b 多改一個地方，所以先比 v7c 對 v7b，再決定最後要用哪一版：</p>
+<ol>
+<li><b>v7c 對 v7b</b>：Recall@10 或 KR6 至少一項明顯變好（信賴區間不跨過 0），沒有任何一項明顯變差，延遲在範圍內（檢索 p95 &lt; 4 秒、回答 p95 &lt; 12 秒，一題一題跑）→ <b>採用 v7c</b>。</li>
+<li>v7c 沒過 → 看 <b>v7b 對 v7</b>：已經量好，Recall@10 明顯變好、其他沒變差、檢索 3.85 秒、回答 10.5 秒，在放寬後的範圍內 → <b>採用 v7b</b>。</li>
+<li>採用哪一版，都要補跑 Sonnet 評審：約 37 題 × US$0.056，約 US$2.1，<b>跑之前先問你</b>。</li>
+</ol>
+<p class="small">KR5（沒講過的事回答找不到）要特別看：改寫裡可能有 LLM 自己猜的答案，reranker 看到之後，可能把「看起來像答案」的段落排上來。</p>
+</div>
+
+<div class="decision">
+<h3>決策 3：檢索 p95 很可能超過 4 秒 ★</h3>
+<p>v7b 是 3.85 秒，加上重新排序多的約 0.45 秒，估計約 4.3 秒。</p>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th></tr>
+<tr><td><b>A. 照規則：先量，超過 4 秒就不採用 v7c，改採 v7b</b></td><td>不先放寬，也不加別的改動</td><td>v7c 很可能因為延遲落選；評測只花約 US$0.04，量出來的數字可以留給之後的取捨</td></tr>
+<tr><td>B. 同時把 rerank_top 從 50 降到 35，抵銷多出的時間</td><td>重新排序的段落少了，時間大約回到 v7b</td><td>一次改兩個地方，分不出是誰造成的；名次 36–50 的段落沒機會被救（s04 在第 16 名，但其他題可能在後面）</td></tr>
+<tr><td>C. 先把 KR2 再放寬到 4.5 秒</td><td>改 OKR</td><td>一天內第三次放寬 KR2，目標會失去約束力</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>目標不該每次都跟著結果移動。v7c 超過的話，記下它值多少延遲，等之後有 GPU 或更快的 reranker（D-035）再重新考慮。</div>
+</div>
+
+<h2 id="files">4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增/修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>src/echo/search/retrieve.py</code></td><td>修改</td><td><code>Retrieval</code> 加 <code>rerank_query</code>；<code>retrieve()</code> 照它組 reranker 的查詢</td><td>±12</td></tr>
+<tr><td><code>src/echo/evaluation/run.py</code></td><td>修改</td><td><code>RunConfig</code> 加 <code>rerank_query</code>，傳進 <code>retrieval()</code></td><td>±3</td></tr>
+<tr><td><code>config/v7c.yaml</code></td><td>新增</td><td>和 v7b 只差 <code>rerank_query</code></td><td>20</td></tr>
+<tr><td><code>tests/test_rewrite.py</code></td><td>修改</td><td>見第 6 節</td><td>+35</td></tr>
+<tr><td><code>eval/RESULTS.md</code>、<code>DECISIONS.md</code>、<code>README.md</code></td><td>修改</td><td>v7c 結果、P1-29（本報告）、P1-30（採用哪一版）</td><td>+40</td></tr>
+</table>
+<p class="small">不用新增套件，也不用改資料表。</p>
+
+<h2 id="iface">5. 介面草稿</h2>
+<pre># echo/search/retrieve.py
+class Retrieval(BaseModel):
+    ...
+    rerank_query: Literal["question", "question+rewrites"] = "question"   # v7c (P1-29)
+
+def rerank_text(question: str, rewrites: list[str], how: str) -> str:
+    """What the reranker scores passages against. Without rewrites it is the question, whatever how says."""
+    return question if how == "question" or not rewrites else question + "\n" + "\n".join(rewrites)</pre>
+<pre># config/v7c.yaml（和 v7b 的差別）
+version: v7c
+rerank_query: question+rewrites</pre>
+<pre># 指令（都一題一題跑）
+echoctl eval run --stage retrieval --config config/v7c.yaml   # 約 US$0.005
+python -c "run(load_config('config/v7c.yaml'), stage='answer', concurrency=1)"   # 約 US$0.036</pre>
+
+<h2 id="test">6. 測試策略</h2>
+<table>
+<tr><th>測什麼</th><th>怎麼測</th></tr>
+<tr><td>reranker 看到的查詢</td><td>記錄型的假 reranker：v7c 看到「原問題 + 換行 + 改寫」；v7b 只看到原問題；改寫失敗時也只看到原問題</td></tr>
+<tr><td>救回段落</td><td>同 v7b 的 Dynamo 測試：只認得 dynamo 這個字的假 reranker，v7b 排不上來，v7c 排到第一</td></tr>
+<tr><td>設定</td><td>v0、v1、v7、v7b 的設定雜湊不變；v7c 和 v7b 只差 version 和 rerank_query</td></tr>
+</table>
+
+<h2 id="accept">7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>1. 設定檔可選，舊設定不變</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>2. 改寫失敗時退回原問題</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>3. 依條件決定 v7c、v7b 或 v7</td><td><span class="tag ok">會</span>；評審補跑前先問你</td></tr>
+</table>
+
+<h2 id="debt">8. 風險與技術債</h2>
+<p>不新增技術債。D-037（改寫讓評測不固定）同樣適用：v7c 的改寫和 v7b 那次不同，兩版的差距裡有一部分是改寫的隨機性。</p>
+<ul>
+<li><b>延遲：</b>見決策 3，很可能超過 KR2。</li>
+<li><b>帶偏：</b>改寫裡如果有 LLM 自己猜的答案，reranker 會順著它排。KR5、KR6 和回答驗證會量出來；評審補跑時看忠實度有沒有下降。</li>
+<li><b>評測題本身的偏差：</b>同 v7b，題目是 Claude 出的、改寫也是 Claude 做的，結果寫進 RESULTS 時會註明。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

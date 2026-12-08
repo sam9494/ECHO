@@ -26,11 +26,11 @@ from echo.llm import LLM, DbSink
 from echo.search import rerank
 from echo.search.embed import Embedder
 from echo.search.rerank import Reranker
-from echo.search.retrieve import Retrieval, retrieve
+from echo.search.retrieve import Retrieval, find
 
 ROOT = Path(__file__).resolve().parents[3]
 RESULTS = ROOT / "eval" / "results"
-CONFIG = ROOT / "config" / "v7.yaml"  # the current config: v7 adopted 2026-12-08 (DECISIONS P1-25)
+CONFIG = ROOT / "config" / "v7b.yaml"  # the current config: v7b adopted 2026-12-08 (DECISIONS P1-30)
 ANSWER_METRICS = ["faithfulness", "answer_relevancy", "citation_support"]
 RETRIEVAL_JUDGE_METRICS = ["contextual_recall", "contextual_precision"]
 
@@ -52,11 +52,16 @@ class RunConfig(BaseModel):
     # re-ranking (v7, DECISIONS P1-24)
     reranker: str | None = None
     rerank_top: int = 50
+    # rewriting the question before retrieval (v7b, DECISIONS P1-26)
+    rewrite: str | None = None
+    rewrite_model: str | None = None
+    rerank_query: str = "question"  # v7c (P1-29): "question+rewrites" scores passages against both
 
     def retrieval(self) -> Retrieval:
         return Retrieval(method=self.retriever, k=self.k, chunker=self.chunker, embedder=self.embedder,
                          candidates=self.candidates, rrf_k=self.rrf_k, reranker=self.reranker,
-                         rerank_top=self.rerank_top)
+                         rerank_top=self.rerank_top, rewrite=self.rewrite, rewrite_model=self.rewrite_model,
+                         rerank_query=self.rerank_query)
 
 
 def load_config(path: Path | str = CONFIG) -> RunConfig:
@@ -121,6 +126,7 @@ def summarise(records: list[dict], judges: list[str], stage: str = "judge") -> d
     out = {m: entry(score_of(r, m) for r in records) for m in names}
     for kind in ["general", "story", "hedged"]:
         out[f"recall_at_k/{kind}"] = entry(score_of(r, "recall_at_k") for r in records if r["kind"] == kind)
+    out["rewrite_errors"] = sum(1 for r in records if r.get("rewrite_error"))  # v7b: questions searched alone
     out["retrieval_latency_p95_ms"] = p95([r.get("retrieval_ms") for r in records])  # KR2; one question at a time only in the retrieval stage
     if stage == "retrieval":
         return out
@@ -215,9 +221,10 @@ async def _question(q: Q.Question, cfg: RunConfig, stage: str, judges: list[str]
     """One question end to end: retrieve, answer, verify, judge. Returns (scores record, raw record)."""
     if stage == "retrieval":
         t0 = time.monotonic()
-        hits = await asyncio.to_thread(retrieve, conn, q.text, cfg.retrieval(), embedder, reranker)
-        res = AnswerResult(question=q.text, hits=hits, answer=None, violations=[], shown=False, latency_ms=0, cost_usd=0,
-                           retrieval_ms=int((time.monotonic() - t0) * 1000))
+        f = await asyncio.to_thread(find, conn, q.text, cfg.retrieval(), embedder, reranker, llm, run_id)
+        res = AnswerResult(question=q.text, hits=f.hits, answer=None, violations=[], shown=False, latency_ms=0,
+                           cost_usd=f.cost_usd, retrieval_ms=int((time.monotonic() - t0) * 1000), rewrites=f.rewrites,
+                           rewrite_error=f.error)
     else:
         res = await asyncio.to_thread(answer, conn, llm, q.text, model=cfg.generator, prompt_version=cfg.prompt,
                                       retrieval=cfg.retrieval(), embedder=embedder, effort=cfg.effort, run_id=run_id,
@@ -228,6 +235,7 @@ async def _question(q: Q.Question, cfg: RunConfig, stage: str, judges: list[str]
         "found": bool(res.answer and res.answer.found), "shown": res.shown,
         "violations": [v.kind for v in res.violations], "latency_ms": res.latency_ms, "retrieval_ms": res.retrieval_ms,
         "cost_usd": res.cost_usd, "error": res.error if stage != "retrieval" else None, "judges": {},
+        "rewrites": res.rewrites, "rewrite_error": res.rewrite_error,
     }
     inp = JudgeInput.from_result(q, res)
     scores = await asyncio.gather(*(_judge_one(inp, llm, j, run_id, sem) for j in judges))
@@ -237,7 +245,8 @@ async def _question(q: Q.Question, cfg: RunConfig, stage: str, judges: list[str]
 
 def raw_record(q: Q.Question, res: AnswerResult) -> dict:
     """The local-only record of one answer (eval/results/raw); rejudge rebuilds the judges' input from it."""
-    return {"id": q.id, "question": q.text, "answer": res.answer.model_dump() if res.answer else None,
+    return {"id": q.id, "question": q.text, "rewrites": res.rewrites,
+            "answer": res.answer.model_dump() if res.answer else None,
             "violations": [v.model_dump() for v in res.violations], "error": res.error,
             "hits": [{"label": label(i), "id": h.chunk.id, "event_id": h.chunk.event_id, "title": h.event_title,
                       "date": h.event_date, "url": h.event_url, "start_s": h.chunk.start_s, "page": h.chunk.page_start,

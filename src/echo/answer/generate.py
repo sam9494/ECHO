@@ -12,7 +12,7 @@ from echo.llm import LLM
 from echo.search.embed import Embedder
 from echo.search.fts import Hit
 from echo.search.rerank import Reranker
-from echo.search.retrieve import Retrieval, retrieve
+from echo.search.retrieve import Retrieval, find
 
 PROMPTS = Path(__file__).parent / "prompts"
 
@@ -36,7 +36,9 @@ class AnswerResult(BaseModel):
     latency_ms: int
     cost_usd: float
     error: str | None = None
-    retrieval_ms: int | None = None  # finding the passages, without generation (KR2)
+    retrieval_ms: int | None = None  # finding the passages (rewriting included), without generation (KR2)
+    rewrites: list[str] = []  # the queries the question was rewritten into (v7b)
+    rewrite_error: str | None = None  # rewriting failed: the question was searched alone
 
     def chunk_for(self, label: str) -> Hit | None:
         i = int(label[1:]) - 1 if label[:1] == "p" and label[1:].isdigit() else -1
@@ -83,20 +85,23 @@ def answer(conn, llm: LLM, question: str, *, model: str, prompt_version: str = "
            run_id: str | None = None, reranker: Reranker | None = None) -> AnswerResult:
     """retrieval: how passages are found (default: v0 full-text, top 10). embedder, reranker: the models it names."""
     t0 = time.monotonic()
-    hits = retrieve(conn, question, retrieval or Retrieval(), embedder, reranker)
+    found = find(conn, question, retrieval or Retrieval(), embedder, reranker, llm=llm, run_id=run_id)
+    hits, rewrites, rw_error = found.hits, found.rewrites, found.error
     retrieval_ms = int((time.monotonic() - t0) * 1000)
     if not hits:  # nothing to answer from: no model call
         empty = Answer(found=False, sentences=[AnswerSentence(text="No passage matched the question.", citations=[])])
         return AnswerResult(question=question, hits=[], answer=empty, violations=[], shown=True,
-                            latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=0.0, retrieval_ms=retrieval_ms)
+                            latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=found.cost_usd,
+                            retrieval_ms=retrieval_ms, rewrites=rewrites, rewrite_error=rw_error)
     user = f"<passages>\n{passages(hits)}\n</passages>\n\nQuestion: {question}"
-    cost = 0.0
+    cost = found.cost_usd
     try:
         c = llm.call(purpose="answer", model=model, prompt_version=prompt_version, system=system_prompt(prompt_version),
                      messages=[{"role": "user", "content": user}], schema=Answer, effort=effort, run_id=run_id)
-        ans, cost, err = c.output, c.cost_usd, None
+        ans, cost, err = c.output, cost + c.cost_usd, None
     except Exception as e:  # logged in llm_calls already; the eval counts it as a failed answer
         ans, err = None, f"{type(e).__name__}: {e}"
     violations = verify(ans, {label(i): h.chunk.text for i, h in enumerate(hits)}) if ans else []
     return AnswerResult(question=question, hits=hits, answer=ans, violations=violations, shown=ans is not None and not violations,
-                        latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=cost, error=err, retrieval_ms=retrieval_ms)
+                        latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=cost, error=err, retrieval_ms=retrieval_ms,
+                        rewrites=rewrites, rewrite_error=rw_error)

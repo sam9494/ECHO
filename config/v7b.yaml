@@ -1,0 +1,18 @@
+# v7b：v7 加上檢索前改寫問題。Haiku 把問題改寫成 3 個查詢，和原問題一起混合檢索、合併，reranker 用原問題打分（DECISIONS.md P1-26）。
+# 一次只改一個地方：語料、混合檢索、重新排序、prompt、生成模型都和 v7 相同。
+version: v7b
+chunker: fixed-100-15
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v1
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）
+reranker: bge-reranker-v2-m3
+rerank_top: 50   # 合併後的前 50 名交給 reranker
+rewrite: rewrite_v1
+rewrite_model: anthropic:claude-haiku-5-5

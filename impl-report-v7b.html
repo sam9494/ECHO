@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v7b 實作報告（改寫問題）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-phase1.html">Phase 1 實作報告</a><a href="impl-report-v1.html">v1 實作報告</a><a href="impl-report-v4.html">v4 實作報告</a><a href="impl-report-v7.html">v7 實作報告</a><b>v7b 實作報告</b></nav>
+
+<h1>v7b：檢索前先改寫問題（query rewriting）</h1>
+<div class="meta">ECHO · 2026-12-08 · 依據 DECISIONS.md P1-25、eval/RESULTS.md「診斷」與 v7 兩節、03 OKR 的 O2 KR1／KR2、O3 護欄 · 沒有 Jira 卡</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#goal">目標</a></li>
+<li><a href="#now">現況</a></li>
+<li><a href="#decide">關鍵決策點</a></li>
+<li><a href="#files">檔案清單</a></li>
+<li><a href="#iface">介面草稿</a></li>
+<li><a href="#test">測試策略</a></li>
+<li><a href="#accept">驗收對照</a></li>
+<li><a href="#debt">風險與技術債</a></li>
+</ol></div>
+
+<h2 id="goal">1. 目標</h2>
+<p><b>v7 之後還有 9 題一個正確段落都沒找到，主要是「題目和原文用詞不同」：題目換了說法，和原文幾乎沒有共同的字，向量也沒把兩者連起來，正確段落連候選都進不去，重新排序救不到。v7b 在檢索前先請 Haiku 把問題改寫成「他實際可能會用的說法」，用原問題和改寫一起去檢索。</b></p>
+
+<table>
+<tr><th>題目</th><th>題目的說法</th><th>原文的說法</th></tr>
+<tr><td>s04</td><td>以一台舊的發電機器命名的軟體</td><td>Dynamo</td></tr>
+<tr><td>g11</td><td>關於買更多 NVIDIA 系統的口頭禪</td><td>the more you buy, the more you save / make</td></tr>
+<tr><td>s08</td><td>SoftBank 過去的持股</td><td>Masa was the largest shareholder of NVIDIA</td></tr>
+<tr><td>h02</td><td>H20 被禁後給中國的新晶片</td><td>We don't have anything at the moment（關鍵字在分析師的提問裡）</td></tr>
+</table>
+<p class="small">LLM 知道「舊的發電機器」可能是 dynamo、「買越多」的口頭禪是 the more you buy，所以改寫之後，全文檢索和向量都有機會碰到原文。h02 這類「關鍵字只在提問裡」的情況，改寫不一定救得到（v4b 的提問附加才救得到）。</p>
+
+<div class="flow">
+<span class="box new">Haiku 改寫成 3 個查詢<br><span class="small">約 1–2 秒、約 US$0.0003</span></span><span class="arrow">→</span>
+<span class="box">原問題 + 3 個改寫<br><span class="small">各自做混合檢索</span></span><span class="arrow">→</span>
+<span class="box new">全部名單用 RRF 合併<br><span class="small">取前 50</span></span><span class="arrow">→</span>
+<span class="box">reranker 用<b>原問題</b>打分<br><span class="small">同 v7</span></span><span class="arrow">→</span>
+<span class="box">前 10 名給 Haiku 回答</span>
+</div>
+<p class="small">reranker 永遠拿原問題打分，所以改寫寫歪了，帶進來的不相關段落也會被排到後面。回答、引用和驗證都不變：模型還是只能照檢索到的原文回答。</p>
+
+<p>驗收條件：</p>
+<ol>
+<li>設定檔可以選擇要不要改寫；沒設定的舊設定，結果和雜湊都不變。</li>
+<li>改寫的呼叫透過 <code>llm.py</code>，記在 <code>llm_calls</code>（KR4），花費算進每題的回答花費。</li>
+<li>結果檔記下每題的改寫內容，看得出救回來的題目是靠哪個改寫。</li>
+<li>依事前講好的條件決定採用與否（決策 4）。</li>
+</ol>
+
+<h2 id="now">2. 現況</h2>
+<table>
+<tr><th>項目</th><th>現在（v7）</th><th>v7b 之後</th></tr>
+<tr><td>Recall@10</td><td>0.649（O2 KR1 的目標是 ≥ 0.85）；9 題是 0：g05、g07、g11、g12、g13、g22、h02、s04、s08</td><td>預期救回其中「用詞不同」的幾題</td></tr>
+<tr><td>KR6（有答案卻回答找不到）</td><td>3/42 = 7%，已經達到 O3 KR6 的暫定目標 ≤ 10%</td><td>—</td></tr>
+<tr><td>檢索</td><td>一次混合檢索 → 前 50 → 重新排序</td><td>四次混合檢索（每次約 0.05 秒）→ 合併 → 前 50 → 重新排序</td></tr>
+<tr><td>檢索延遲 p95</td><td>1.43 秒（KR2 &lt; 1.5 秒）</td><td>估計約 3 秒：多一次 Haiku（過去極短回覆約 1.75 秒）。<b>會超過 KR2</b>（決策 3）</td></tr>
+<tr><td>回答延遲 p95</td><td>7.9 秒（護欄 &lt; 10 秒）</td><td>估計約 9.5 秒，很接近護欄</td></tr>
+<tr><td>檢索評測</td><td>不花錢、結果固定</td><td>要呼叫 Haiku：每次約 US$0.015，而且改寫每次可能不同，結果不再完全固定</td></tr>
+</table>
+
+<h2 id="decide">3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：怎麼改寫</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 改寫成 3 個查詢</b></td><td>請 Haiku 用「他在主題演講或法說會上實際會說的字」（產品名、口頭禪、數字）寫 3 個查詢，不要回答問題</td><td>一次短呼叫</td><td>改寫可能帶進 LLM 自己以為的答案；reranker 用原問題打分，可以擋掉大部分</td></tr>
+<tr><td>B. HyDE：寫一段假的回答原文</td><td>請 Haiku 用他的口吻寫一段「可能的原話」，拿去算向量</td><td>輸出比較長，比較慢</td><td>只幫得到向量，全文檢索用不上；假原文更像「答案」，更容易帶偏</td></tr>
+<tr><td>C. 只補關鍵字</td><td>只產生同義詞、專有名詞，加進全文檢索</td><td>最便宜</td><td>向量用不到；dynamo 這種「要先想到答案才知道的字」不一定補得出來</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>改寫的查詢同時給全文檢索和向量用，兩邊都受益，結構也最簡單。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：原問題和改寫的結果怎麼合併</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>風險</th></tr>
+<tr><td><b>A. 全部名單一起用 RRF 合併，取前 50，reranker 用原問題打分</b></td><td>原問題和 3 個改寫，各自有全文和向量 2 份名單，共 8 份，一起合併</td><td>原問題的名單只佔 8 份裡的 2 份，原本排很前面的段落可能被擠出前 50；但 v7 之後，原問題的好段落通常也會出現在改寫的名單裡</td></tr>
+<tr><td>B. 原問題的前 50 保留，改寫只補進新的段落</td><td>先保證 v7 的候選都在，再加改寫多找到的</td><td>候選會超過 50 段，重新排序更慢（約 88 段要 2 秒以上）</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>和 v1 的混合檢索是同一套做法，重新排序的段落數維持 50，延遲不會再增加。</div>
+</div>
+
+<div class="decision">
+<h3>決策 3：KR2（檢索 p95 &lt; 1.5 秒）怎麼辦 ★</h3>
+<p>多一次 Haiku 呼叫，檢索一定會超過 1.5 秒。這是改寫本身的代價，沒辦法靠調參數避開。</p>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th></tr>
+<tr><td><b>A. 改寫只用在「回答問題」，搜尋畫面不改寫</b></td><td>RAG 問答（<code>echoctl ask</code>、評測）用 v7b；之後 v8 的搜尋畫面用 v7 的檢索，KR2 照樣用 v7 量。問答的延遲看回答的護欄（&lt; 10 秒）</td><td>產品裡會有兩種檢索；搜尋畫面救不回這幾題</td></tr>
+<tr><td>B. 全部都改寫，KR2 放寬</td><td>改 OKR：KR2 改成約 3 秒</td><td>要改 OKR，搜尋變慢一倍</td></tr>
+<tr><td>C. 第一次檢索結果不好時才改寫</td><td>reranker 最高分低於某個門檻才改寫</td><td>多一個要調的門檻，42 題調出來的門檻會配合這些題目（同 D-025）</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>KR2 是「搜尋」的目標，問答本來就要等 LLM 寫回答（7–8 秒），多 1–2 秒的比例小很多。搜尋畫面要不要改寫，等 v8 有了畫面、看到真實使用的問題再決定。</div>
+<div class="rec" style="border-left-color: var(--accent); background: var(--card);"><b>2026-12-08 決定：B。</b>搜尋和問答都改寫，產品只有一種檢索。KR2 從 1.5 秒放寬到 3 秒（03 OKR 已更新）。實測檢索 p95 是 3.85 秒，同日再放寬到 4 秒（P1-27）。D-037（兩種檢索）因此不欠。</div>
+</div>
+
+<div class="decision">
+<h3>決策 4：和誰比、怎麼決定採用</h3>
+<ol>
+<li>和 <b>v7</b>（目前上線）比：Recall@10 或 KR6 至少一項明顯變好（信賴區間不跨過 0），而且沒有任何一項明顯變差。</li>
+<li>檢索的 p95 &lt; 3 秒（放寬後的 KR2），回答的 p95 &lt; 10 秒，都用一題一題跑的結果（P1-25）。超標就不採用，先回報。</li>
+<li>因為改寫每次可能不同，檢索評測和生成評測各跑一次就好，結果裡記下每題的改寫，不另外重跑來平均。</li>
+<li>費用：檢索評測約 US$0.015、生成約 US$0.035。採用的話要補跑評審，<b>依答出來的題數估價後先問你</b>（v7 這次是 36 題 US$2.03）。</li>
+</ol>
+</div>
+
+<h2 id="files">4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增/修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>src/echo/answer/prompts/rewrite_v1.md</code></td><td>新增</td><td>改寫的 prompt：用他實際會說的字寫 3 個查詢，不要回答</td><td>20</td></tr>
+<tr><td><code>src/echo/search/rewrite.py</code></td><td>新增</td><td><code>Rewrites</code> 輸出格式；<code>rewrite()</code> 透過 <code>llm.call</code> 呼叫 Haiku</td><td>40</td></tr>
+<tr><td><code>src/echo/search/retrieve.py</code></td><td>修改</td><td><code>retrieve()</code> 可以收多個查詢：各自混合檢索，全部用 RRF 合併；reranker 用原問題打分</td><td>±25</td></tr>
+<tr><td><code>src/echo/answer/generate.py</code></td><td>修改</td><td><code>answer()</code>：設定要改寫時先改寫，花費算進回答，改寫內容放進結果</td><td>±20</td></tr>
+<tr><td><code>src/echo/evaluation/run.py</code></td><td>修改</td><td><code>RunConfig</code> 加 <code>rewrite</code>（prompt 版本）、<code>rewrite_model</code>；檢索階段也會改寫；每題記下改寫內容</td><td>±30</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td><code>ask</code> 照設定改寫；<code>--passages</code> 時印出改寫</td><td>±10</td></tr>
+<tr><td><code>config/v7b.yaml</code></td><td>新增</td><td>和 v7 只差改寫兩個欄位</td><td>20</td></tr>
+<tr><td><code>tests/test_rewrite.py</code></td><td>新增</td><td>見第 6 節</td><td>80</td></tr>
+<tr><td><code>eval/RESULTS.md</code>、<code>DECISIONS.md</code>、<code>DEBT.md</code>、<code>README.md</code></td><td>修改</td><td>v7b 結果、P1-26（本報告）、P1-27（採用與否）、技術債</td><td>+60</td></tr>
+</table>
+<p class="small">不用新增套件，也不用改資料表。</p>
+
+<h2 id="iface">5. 介面草稿</h2>
+<pre># echo/search/rewrite.py
+class Rewrites(BaseModel):
+    queries: list[str]          # 3 search queries in the words he would use; never an answer
+
+def rewrite(llm: LLM, question: str, *, model: str, prompt_version: str = "rewrite_v1",
+            run_id: str | None = None) -> Completion      # .output: Rewrites, .cost_usd
+
+# echo/search/retrieve.py
+def retrieve(conn, question, r, embedder=None, reranker=None, extra_queries: list[str] = ()) -> list[Hit]
+    # hybrid: question + extra_queries each give a full-text and a vector list; all are fused with RRF;
+    # the top r.rerank_top are re-ranked against the original question
+
+# echo/answer/generate.py
+class AnswerResult(BaseModel):
+    ...
+    rewrites: list[str] = []
+
+def answer(conn, llm, question, *, ..., rewrite: str | None = None, rewrite_model: str | None = None) -> AnswerResult</pre>
+<pre># config/v7b.yaml（和 v7 的差別）
+version: v7b
+rewrite: rewrite_v1
+rewrite_model: anthropic:claude-haiku-5-5</pre>
+<pre># 指令
+echoctl eval run --stage retrieval --config config/v7b.yaml   # 約 US$0.015（改寫要呼叫 Haiku），一題一題跑
+echoctl eval run --stage answer    --config config/v7b.yaml   # 約 US$0.035，一題一題跑量延遲
+echoctl ask "Why is NVIDIA's AI factory software named Dynamo?" --passages   # 看改寫和段落</pre>
+
+<h2 id="test">6. 測試策略</h2>
+<table>
+<tr><th>測什麼</th><th>怎麼測</th></tr>
+<tr><td>多查詢合併</td><td>假的 embedder 和 reranker（同 v7 的測試）：只有改寫碰得到的段落會進前 10；reranker 拿到的是原問題；沒有改寫時，結果和 v7 一模一樣</td></tr>
+<tr><td>改寫呼叫</td><td>假的 LLM 回固定的改寫：走 <code>llm.call</code>、purpose 是 rewrite、花費算進回答；改寫失敗（例如 token 出錯）時退回只用原問題，並記下錯誤，不讓整題失敗</td></tr>
+<tr><td>設定</td><td>v0、v1、v7 的設定雜湊不變；v7b 和 v7 只差改寫兩個欄位</td></tr>
+<tr><td>結果檔</td><td>每題記下改寫內容</td></tr>
+</table>
+<p class="small">不測改寫的品質本身：那是評測要量的事。</p>
+
+<h2 id="accept">7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>1. 設定檔可選，舊設定不變</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>2. 改寫記在 llm_calls、花費算進回答</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>3. 結果檔記下改寫內容</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>4. 依條件決定採用與否</td><td><span class="tag ok">會</span>；評審要補跑的話會先問你</td></tr>
+</table>
+
+<h2 id="debt">8. 風險與技術債</h2>
+<table>
+<tr><th>編號</th><th>欠了什麼</th><th>為什麼現在欠</th><th>什麼時候還</th></tr>
+<tr><td>D-037</td><td>搜尋和問答用兩種檢索（決策 3 的 A）：搜尋畫面救不回「用詞不同」的題目</td><td>KR2 只有 1.5 秒，放不下一次 LLM 呼叫</td><td>v8 做搜尋畫面時，看真實問題裡「用詞不同」有多常見，再決定搜尋要不要改寫</td></tr>
+<tr><td>D-038</td><td>改寫每次可能不同，檢索評測不再完全固定，也開始要花錢</td><td>一次只跑一次評測，省錢；記下每題的改寫可以回頭查</td><td>如果改寫被採用、而且之後的實驗差距很小，再考慮把改寫存起來重複使用，或同一版跑兩次取平均</td></tr>
+</table>
+<p><b>風險：</b></p>
+<ul>
+<li><b>評測題本身的偏差：</b>評測題是 Claude 出的，而且刻意換了說法（D-011）；再請 Claude 改寫回去，可能比真實使用者的問題更容易「猜中」。救回來的題目要逐題看改寫內容，結果寫進 RESULTS 時會註明這個偏差。</li>
+<li><b>回答延遲很接近 10 秒：</b>估計 p95 約 9.5 秒，可能超標。超標就照規則不採用、先回報。</li>
+<li><b>改寫帶偏：</b>改寫裡如果有 LLM 自己以為的答案，可能把不相關的段落帶進候選；reranker 用原問題打分，加上回答和逐字驗證只看原文，影響應該有限。評測會量出淨效果。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>
