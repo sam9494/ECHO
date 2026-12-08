@@ -426,7 +426,7 @@ def eval_run(
     only: list[str] = typer.Option(None, help="Question ids to run."),
     note: str = "",
     langfuse: bool = typer.Option(True, help="Also record the run as a Langfuse experiment, when Langfuse is set up."),
-    config: Path = typer.Option(None, help="Config file to run; default: the current one (config/v7e.yaml)."),
+    config: Path = typer.Option(None, help="Config file to run; default: the current one (config/v7f.yaml)."),
     rewrites_from: str = typer.Option(None, help="Retrieval stage: reuse this run's stored rewrites instead of "
                                                  "rewriting again (compares corpora without rewrite noise)."),
     concurrency: int = typer.Option(6, help="Questions at a time; 1 measures single-user latency."),
@@ -452,12 +452,13 @@ def eval_run(
 def eval_rejudge(
     run_id: str,
     judge: list[str] = typer.Option(None, help="Judge model(s); default: the judges of the source run."),
+    metric: list[str] = typer.Option(None, help="Only these metrics, e.g. citation_support; default: all answer metrics."),
     note: str = "",
 ) -> None:
     """Judge a run's stored answers again (no retrieval, no generation); labels made on that run still apply."""
     from echo.evaluation import run as R
 
-    path = R.rejudge(run_id, judges=judge or None, note=note)
+    path = R.rejudge(run_id, judges=judge or None, metrics=metric or None, note=note)
     res = R.load_result(str(path))
     typer.echo(f"{path.relative_to(PROJECT_DIR)}  answers from {res['answers_from']}  cost US${res['total_cost_usd']:.3f}")
     for k, v in res["summary"].items():

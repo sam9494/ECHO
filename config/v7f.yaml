@@ -1,0 +1,19 @@
+# v7f：v7e 換成回答的 prompt answer_v2：少加詮釋、核對引文前後文、語氣照原樣（DECISIONS.md P1-35）。
+# 一次只改一個地方：檢索、改寫、上下文、重新排序、生成模型和 effort 都和 v7e 相同。
+version: v7f
+chunker: fixed-100-15+ctx
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v2
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）
+reranker: bge-reranker-v2-m3
+rerank_top: 30   # 合併後的前 30 名交給 reranker（v7e：段落多了上下文，減少段落數讓延遲和 v7b 一樣）
+rewrite: rewrite_v1
+rewrite_model: anthropic:claude-haiku-5-5
+rerank_context: true

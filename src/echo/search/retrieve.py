@@ -58,11 +58,14 @@ class Found(BaseModel):
 
 
 def find(conn, question: str, r: Retrieval, embedder: Embedder | None = None, reranker: Reranker | None = None,
-         llm=None, run_id: str | None = None) -> Found:
+         llm=None, run_id: str | None = None, rewrites: list[str] | None = None) -> Found:
     """retrieve(), after rewriting the question when r says so. Every caller that finds passages goes through
-    here, so search and answers use the same retrieval (P1-26)."""
+    here, so search and answers use the same retrieval (P1-26).
+    rewrites: queries stored by an earlier run, used instead of calling the model (evals only, P1-35)."""
     if not r.rewrite:
         return Found(hits=retrieve(conn, question, r, embedder, reranker))
+    if rewrites is not None:
+        return Found(hits=retrieve(conn, question, r, embedder, reranker, extra_queries=rewrites), rewrites=rewrites)
     if llm is None:
         raise ValueError("rewriting the question needs an LLM")
     from echo.search.rewrite import rewrite

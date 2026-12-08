@@ -82,10 +82,12 @@ def passages(hits: list[Hit]) -> str:
 
 def answer(conn, llm: LLM, question: str, *, model: str, prompt_version: str = "answer_v1",
            retrieval: Retrieval | None = None, embedder: Embedder | None = None, effort: str | None = "low",
-           run_id: str | None = None, reranker: Reranker | None = None) -> AnswerResult:
-    """retrieval: how passages are found (default: v0 full-text, top 10). embedder, reranker: the models it names."""
+           run_id: str | None = None, reranker: Reranker | None = None,
+           rewrites: list[str] | None = None) -> AnswerResult:
+    """retrieval: how passages are found (default: v0 full-text, top 10). embedder, reranker: the models it names.
+    rewrites: stored rewrites to search with instead of rewriting again (evals, P1-35)."""
     t0 = time.monotonic()
-    found = find(conn, question, retrieval or Retrieval(), embedder, reranker, llm=llm, run_id=run_id)
+    found = find(conn, question, retrieval or Retrieval(), embedder, reranker, llm=llm, run_id=run_id, rewrites=rewrites)
     hits, rewrites, rw_error = found.hits, found.rewrites, found.error
     retrieval_ms = int((time.monotonic() - t0) * 1000)
     if not hits:  # nothing to answer from: no model call

@@ -163,11 +163,32 @@ def test_stored_rewrites_are_reused_without_a_model_call(conn):  # noqa: F811
     assert rec["rewrites"] == ["Dynamo"] and raw["hits"][0]["id"] == "dyn"
 
 
-def test_rewrites_from_is_only_for_retrieval_of_a_rewriting_config():
+def test_rewrites_from_is_refused_before_anything_runs():
+    # every case must raise before run() connects or calls a model: a test that gets further would spend money
     with pytest.raises(ValueError):
         R.run(R.load_config(R.ROOT / "config" / "v7.yaml"), stage="retrieval", rewrites_from="v7b-20261208T035000Z")
     with pytest.raises(ValueError):
-        R.run(R.load_config(R.ROOT / "config" / "v7d.yaml"), stage="answer", rewrites_from="v7b-20261208T035000Z")
+        R.run(R.load_config(R.ROOT / "config" / "v7d.yaml"), stage="judge", rewrites_from="v7b-20261208T035000Z")
+
+
+def test_an_answer_reuses_stored_rewrites_without_a_rewrite_call(conn):  # noqa: F811
+    from echo.answer.generate import Answer, answer
+    from echo.search.retrieve import Retrieval
+    from echo.search.rewrite import Rewrites
+    corpus.write(conn, [(EV0, "u")], [chunk("dyn", "We call it Dynamo."), chunk("x", "AI factory software.")])
+    b = ScriptedBackend(Answer(found=False, sentences=[]))
+    seen = []
+
+    class OnlyAnswers:
+        def call(self, model, system, messages, schema, max_tokens, effort):
+            seen.append(schema)
+            assert schema is not Rewrites, "rewriting again"
+            return b.call(model, system, messages, schema, max_tokens, effort)
+    r = Retrieval(method="fts", k=1, reranker="fake-rr", rerank_top=2, rewrite="rewrite_v1", rewrite_model="fake:m")
+    res = answer(conn, LLM(lambda x: None, {"fake": OnlyAnswers()}, {"fake:m": {"input": 1, "output": 1}}),
+                 "Why the old electrical machine name?", model="fake:m", retrieval=r, reranker=OverlapReranker(),
+                 rewrites=["Dynamo"])
+    assert res.rewrites == ["Dynamo"] and res.hits[0].chunk.id == "dyn" and len(seen) == 1
 
 
 def test_v7d_differs_from_v7b_only_in_the_corpus():
@@ -237,3 +258,16 @@ def test_v7e_differs_from_v7b_in_the_corpus_and_reranking_and_old_hashes_stay():
     assert {k for k, v in v7e.model_dump().items() if v7b.model_dump()[k] != v} == {
         "version", "chunker", "rerank_top", "rerank_context"}
     assert v7e.retrieval().rerank_context and v7e.retrieval().rerank_top == 30
+
+
+# ---------- v7f: answer prompt answer_v2 (P1-35) ----------
+
+def test_v7f_differs_from_v7e_only_in_the_prompt_and_keeps_the_hard_rules():
+    v7e = R.load_config(R.ROOT / "config" / "v7e.yaml")
+    v7f = R.load_config(R.ROOT / "config" / "v7f.yaml")
+    assert {k for k, v in v7f.model_dump().items() if v7e.model_dump()[k] != v} == {"version", "prompt"}
+    assert R.config_hash(v7e) != R.config_hash(v7f)
+    p = (R.PROMPTS / "answer_v2.md").read_text(encoding="utf-8")
+    for rule in ("Use only the passages", "cites the passage ids", "copy them exactly", "set found to false",
+                 "Do not add facts from memory", "at most 6 sentences"):
+        assert rule in p

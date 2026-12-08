@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v7f 補充報告（回答評測沿用改寫、只評引用）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-v7f.html">v7f 實作報告</a><b>v7f 補充報告</b></nav>
+
+<h1>v7f 補充：回答評測沿用改寫，評審只評「引用有支撐」</h1>
+<div class="meta">ECHO · 2026-12-08 · 依據 eval/RESULTS.md v7f 一節、DECISIONS.md P1-35、DEBT D-037 · 沒有 Jira 卡</div>
+
+<h2>1. 目標</h2>
+<p><b>讓 v7f 和 v7e 只差 prompt：回答評測直接用 v7e 那次存下的改寫，不再重新改寫。評審只評這次要改善的「引用有支撐」，費用從約 US$2.3 降到約 US$0.5。</b></p>
+
+<h2>2. 現況</h2>
+<ul>
+<li>v7f 第一次的回答評測重新改寫了 50 題，沒有一題和 v7e 相同。Recall@10 因此從 0.903 變成 0.838，檢索 p95 也到了 4.38 秒；這些都和 prompt 無關（RESULTS v7f 一節）。</li>
+<li><code>--rewrites-from</code> 目前只能用在檢索評測（P1-31）。</li>
+<li>v7e 評審的花費：忠實度 US$1.32、引用有支撐 US$0.51、回答切題 US$0.43、保留語氣 US$0.03。今天資料庫記到的評測、評審和上下文花費合計 US$7.84。</li>
+</ul>
+
+<h2>3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：v7f 怎麼比</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>費用</th></tr>
+<tr><td><b>A. 沿用 v7e 的改寫，只評引用有支撐</b></td><td>回答評測加上 <code>--rewrites-from v7e-20261208T070050Z</code>，檢索到的段落和 v7e 完全相同；評審只跑 <code>citation_support</code>，和 v7e 已有的分數比</td><td>回答 US$0.036 + 評審約 US$0.5 ≈ <b>US$0.54</b></td></tr>
+<tr><td>B. 同 A，但四項評審都跑</td><td>多看忠實度、回答切題</td><td>約 US$2.3</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>決定只需要「引用有支撐」的方向，加上程式指標不能變差（KR5、KR6、被擋下的比例，都不用花錢量）。忠實度等到 v7f 採用、要更新完整評審時再補。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：延遲怎麼判斷</h3>
+<p>沿用改寫時沒有呼叫改寫模型，所以那次的檢索時間不包含改寫，不能拿來判斷 KR2。</p>
+<table>
+<tr><th>選項</th><th>做法</th><th>費用</th></tr>
+<tr><td><b>A. 只換 prompt 時，只比生成時間</b></td><td>v7f 只改 prompt，檢索不變，所以不重新判斷 KR2；回答延遲看「生成時間」（回答時間減去檢索時間）的 p95，加上 v7e 的檢索 p95，要在 12 秒內</td><td>US$0</td></tr>
+<tr><td>B. 同一個設定跑 3 次，取 p95 的中位數</td><td>KR2 的判斷不再受一次波動影響；改到檢索的實驗以後都這樣量</td><td>每次約 US$0.005 × 3</td></tr>
+</table>
+<div class="rec"><b>建議這次用 A。</b>B 是改 KR2 的量法，等下一個會動到檢索的實驗再決定，那時再問你。</div>
+</div>
+
+<h2>4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增/修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>src/echo/search/retrieve.py</code></td><td>修改</td><td><code>find(..., rewrites=None)</code>：給了改寫就不呼叫模型</td><td>±6</td></tr>
+<tr><td><code>src/echo/answer/generate.py</code></td><td>修改</td><td><code>answer(..., rewrites=None)</code> 傳給 <code>find</code></td><td>±3</td></tr>
+<tr><td><code>src/echo/evaluation/run.py</code></td><td>修改</td><td><code>rewrites_from</code> 也能用在回答評測；結果檔記下 <code>rewrites_from</code>；summary 加上生成時間的 p95</td><td>±15</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td><code>eval rejudge --metric citation_support</code></td><td>±4</td></tr>
+<tr><td><code>tests/test_context.py</code></td><td>修改</td><td>回答評測沿用改寫時不呼叫改寫模型；rejudge 只跑指定的指標</td><td>+30</td></tr>
+</table>
+
+<h2>5. 介面草稿</h2>
+<pre>def find(conn, question, r, embedder=None, reranker=None, llm=None, run_id=None,
+         rewrites: list[str] | None = None) -> Found      # rewrites given: no rewrite call
+
+echoctl eval run --stage answer --config config/v7f.yaml --concurrency 1 --rewrites-from v7e-20261208T070050Z   # US$0.036
+echoctl eval rejudge &lt;v7f 回答評測&gt; --judge anthropic:claude-sonnet-5-5 --metric citation_support        # 約 US$0.5</pre>
+
+<h2>6. 測試策略</h2>
+<p>假的 LLM：沿用改寫時，改寫模型一次都不被呼叫，每題用的改寫和來源評測相同；題目對不上就報錯。<code>rejudge --metric</code> 只產生那一項的評審呼叫。</p>
+
+<h2>7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>v7f 和 v7e 只差 prompt</td><td><span class="tag ok">會</span>：檢索到的段落逐題相同，會在結果裡檢查</td></tr>
+<tr><td>依 P1-35 的條件決定</td><td><span class="tag ok">會</span>；評審前先問你</td></tr>
+</table>
+
+<h2>8. 風險與技術債</h2>
+<ul>
+<li><b>D-037 部分償還：</b>比較 prompt 或回答時，可以完全排除改寫的隨機性；比較檢索時，沿用改寫已經能用（P1-31）。真實使用者每次都會重新改寫，這種波動在產品裡仍然存在，可以另外考慮把常見問題的改寫快取起來。</li>
+<li><b>只評一項：</b>忠實度和回答切題沒有新分數。v7f 如果採用，正式上線前再補（約 US$1.8，先問你）。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

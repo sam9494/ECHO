@@ -30,7 +30,7 @@ from echo.search.retrieve import Found, Retrieval, find, retrieve
 
 ROOT = Path(__file__).resolve().parents[3]
 RESULTS = ROOT / "eval" / "results"
-CONFIG = ROOT / "config" / "v7e.yaml"  # the current config: v7e adopted 2026-12-08 (DECISIONS P1-34)
+CONFIG = ROOT / "config" / "v7f.yaml"  # the current config: v7f adopted 2026-12-08 (DECISIONS P1-36)
 ANSWER_METRICS = ["faithfulness", "answer_relevancy", "citation_support"]
 RETRIEVAL_JUDGE_METRICS = ["contextual_recall", "contextual_precision"]
 
@@ -128,6 +128,8 @@ def summarise(records: list[dict], judges: list[str], stage: str = "judge") -> d
     for kind in ["general", "story", "hedged"]:
         out[f"recall_at_k/{kind}"] = entry(score_of(r, "recall_at_k") for r in records if r["kind"] == kind)
     out["rewrite_errors"] = sum(1 for r in records if r.get("rewrite_error"))  # v7b: questions searched alone
+    out["generation_latency_p95_ms"] = p95([r["latency_ms"] - r["retrieval_ms"] for r in records
+                                             if r.get("latency_ms") and r.get("retrieval_ms") is not None])  # P1-35
     out["retrieval_latency_p95_ms"] = p95([r.get("retrieval_ms") for r in records])  # KR2; one question at a time only in the retrieval stage
     if stage == "retrieval":
         return out
@@ -234,7 +236,7 @@ async def _question(q: Q.Question, cfg: RunConfig, stage: str, judges: list[str]
     else:
         res = await asyncio.to_thread(answer, conn, llm, q.text, model=cfg.generator, prompt_version=cfg.prompt,
                                       retrieval=cfg.retrieval(), embedder=embedder, effort=cfg.effort, run_id=run_id,
-                                      reranker=reranker)
+                                      reranker=reranker, rewrites=stored[q.id] if stored is not None else None)
     rec = {
         "id": q.id, "kind": q.kind,
         "retrieval": M.retrieval(q.gold, [h.chunk for h in res.hits], cfg.k) if q.answerable else None,
@@ -326,8 +328,8 @@ def run(cfg: RunConfig, *, stage: str = "judge", judges: list[str] | None = None
     qs = [q for q in Q.load() if not only or q.id in only]
     stored = None
     if rewrites_from:
-        if stage != "retrieval" or not cfg.rewrite:
-            raise ValueError("rewrites_from is for the retrieval stage of a config that rewrites")
+        if stage == "judge" or not cfg.rewrite:
+            raise ValueError("rewrites_from is for the retrieval or answer stage of a config that rewrites")
         src = load_result(rewrites_from)
         stored = {r["id"]: r.get("rewrites") for r in src["questions"]}
         lost = [q.id for q in qs if stored.get(q.id) is None]
@@ -404,7 +406,7 @@ def rejudge(source_run: str, *, judges: list[str] | None = None, metrics: list[s
     raw_path = RESULTS / "raw" / f"{old['run_id']}.jsonl"
     raws = {r["id"]: r for r in map(json.loads, raw_path.read_text(encoding="utf-8").splitlines())}
     qmap = {q.id: q for q in Q.load()}
-    cfg = load_config()
+    cfg = RunConfig(**old["config"])  # the source run's config, not the current one (DEBT D-038)
     judges = judges or old["judges"]
     metrics = metrics or REJUDGE_METRICS
     run_id = f"{cfg.version}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"

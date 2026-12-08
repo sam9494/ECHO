@@ -239,6 +239,8 @@
 
 ## D-038 rejudge 的結果檔名用的是目前的設定版本
 
+- **狀態（2026-12-08）：已還。** `rejudge()` 改用原本那次評測的設定（`RunConfig(**old["config"])`），命名和 main_judge 都跟著它。
+
 - **欠了什麼：** `evaluation/run.py` 的 `rejudge()` 用 `load_config()`（目前的 `CONFIG`）的 version 來命名 run_id；`main_judge` 也取自目前的設定。所以 v7b 的評審結果被存成 `v7-20261208T051943Z`。檔案裡記的設定和設定雜湊是從原本的回答評測複製過來的，所以是對的；`main_judge` 剛好 v7、v7b 相同，沒有影響。
 - **為什麼現在欠：** 改 `src/` 要先寫實作報告；這次只影響檔名，先記下來。
 - **什麼時候還：** 下一次動到 `evaluation/run.py` 時，順便改成用原本那次評測的設定來命名，並取它的 `main_judge`。
