@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v7d 實作報告（每段補一句上下文）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-v4.html">v4 實作報告</a><a href="impl-report-v7b.html">v7b 實作報告</a><a href="impl-report-v7c.html">v7c 實作報告</a><b>v7d 實作報告</b></nav>
+
+<h1>v7d：請 LLM 幫每段寫一句上下文，讓檢索看得到</h1>
+<div class="meta">ECHO · 2026-12-08 · 依據 DECISIONS.md P1-29 第 4 點、P1-22／P1-23（v4b 附提問）、migration 004 的 <code>chunks.context</code> · 沒有 Jira 卡</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#goal">目標</a></li>
+<li><a href="#now">現況</a></li>
+<li><a href="#decide">關鍵決策點</a></li>
+<li><a href="#files">檔案清單</a></li>
+<li><a href="#iface">介面草稿</a></li>
+<li><a href="#test">測試策略</a></li>
+<li><a href="#accept">驗收對照</a></li>
+<li><a href="#debt">風險與技術債</a></li>
+</ol></div>
+
+<h2 id="goal">1. 目標</h2>
+<p><b>有些段落本身沒寫出題目問的名詞，那個名詞在前後文裡，所以怎麼改寫問題都找不到。v7d 讓 Haiku 讀整份逐字稿，幫每一段寫一句「這段在講什麼、回答誰的什麼問題」，存進 <code>chunks.context</code>。全文檢索和向量會一起搜這句上下文；回答的模型看不到它，也不能引用它。</b></p>
+<table>
+<tr><th>題目</th><th>正確段落的原文</th><th>缺的名詞在哪</th><th>上下文可能寫成</th></tr>
+<tr><td>h02</td><td>We don't have anything at the moment, but we're considering it.</td><td>分析師的提問：H20 被禁後，有沒有給中國的新晶片</td><td>Jensen answers an analyst's question on whether NVIDIA will offer a new chip for China after the H20 export ban.</td></tr>
+<tr><td>g12</td><td>…we are expanding the reach of our ecosystem… that's our investment thesis</td><td>提問和前文裡的 OpenAI、Anthropic</td><td>Jensen explains why NVIDIA invests in AI labs such as OpenAI and Anthropic.</td></tr>
+<tr><td>s08</td><td>…at one point Masa was the largest shareholder of NVIDIA.</td><td>前文：這是 SoftBank 的活動，Masa 是孫正義</td><td>At SoftBank's AI Summit Japan, Jensen says SoftBank founder Masayoshi Son was once NVIDIA's largest shareholder.</td></tr>
+</table>
+<p class="small">這是 Anthropic 公開的「contextual retrieval」做法。v4b 只附上分析師的提問，而且只用在法說會；v7d 每段都有上下文，主題演講也包括在內。</p>
+
+<div class="flow">
+<span class="box new">一次性：Haiku 讀整份逐字稿<br>為 2,223 段各寫一句上下文<br><span class="small">約 US$0.5，存檔可重用</span></span><span class="arrow">→</span>
+<span class="box new">新語料 fixed-100-15+ctx<br><span class="small">段落文字、切法和 v7b 完全相同</span></span><span class="arrow">→</span>
+<span class="box">全文 + 向量（含上下文）<br>同 v7b 的改寫、合併</span><span class="arrow">→</span>
+<span class="box">reranker 只看段落原文<br><span class="small">決策 2</span></span><span class="arrow">→</span>
+<span class="box">回答只看段落原文</span>
+</div>
+
+<p>驗收條件：</p>
+<ol>
+<li>上下文只根據逐字稿本身產生，存成檔案；重建語料不必重新付錢。</li>
+<li>新語料和現在的語料並存；段落的文字、時間和切法都相同，所以標準答案可以直接比對。</li>
+<li>每一次呼叫都記在 <code>llm_calls</code>，包括快取讀寫的 token，花費要算得準（O2 KR4）。</li>
+<li>回答的模型看不到上下文；逐字驗證照舊只對段落原文。</li>
+<li>依事前講好的條件決定採用與否（決策 4）。</li>
+</ol>
+
+<h2 id="now">2. 現況</h2>
+<table>
+<tr><th>項目</th><th>現在</th><th>缺什麼</th></tr>
+<tr><td><code>chunks.context</code></td><td>migration 004 已經有：全文檢索的 tsv 由 text + context 產生，向量用 <code>embed_text()</code>（text + context）</td><td>不用改</td></tr>
+<tr><td>語料</td><td><code>fixed-100-15</code>：2,223 段、19 份逐字稿（13 場主題演講、6 場法說會），context 都是空的。最長一份約 17,000 字，約 23,000 個 token</td><td>要做一份有上下文的新語料</td></tr>
+<tr><td><code>llm.py</code></td><td>只記 <code>input_tokens</code>、<code>output_tokens</code>，費用照原價算；每次呼叫都把完整輸入存進 <code>llm_calls</code></td><td>沒有快取的 token 欄位。用了快取，費用就會算錯（Anthropic 回傳的 <code>input_tokens</code> 不包含快取的部分）；整份逐字稿存 2,223 次，約 200 MB</td></tr>
+<tr><td>改寫</td><td>每次評測都重新改寫，所以兩次結果的差距裡，有一部分是改寫的隨機性（D-037）</td><td>決策 5</td></tr>
+</table>
+<p class="small">Haiku 5.5 的快取規則（查過官方 SDK 文件，不是憑記憶）：至少 512 個 token 才能快取；寫入是原價的 1.25 倍，讀取約 0.1 倍；5 分鐘內再用到就會續命；回傳的 <code>input_tokens</code> 只算沒快取的部分，快取的部分另外記在 <code>cache_creation_input_tokens</code>、<code>cache_read_input_tokens</code>。</p>
+
+<h2 id="decide">3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：怎麼產生上下文、花多少錢</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>費用</th><th>時間</th></tr>
+<tr><td><b>A. 逐份逐字稿呼叫，用快取</b></td><td>整份逐字稿放在 prompt 前面、標記快取，後面接要寫上下文的那一段。同一份逐字稿的段落連續送，第一次寫入快取，之後都讀快取</td><td><b>約 US$0.5</b>：讀快取約 3,500 萬 token × US$0.01/百萬 ≈ US$0.35，加上段落和輸出約 US$0.15</td><td>一次一段約 75 分鐘；同一份逐字稿 4 段同時送，約 20 分鐘</td></tr>
+<tr><td>B. Batch API + 快取</td><td>一次送出，非同步處理，打五折</td><td>約 US$0.25，但 Batch 裡的快取命中沒有保證</td><td>最多 24 小時；還要另外寫 Batch 的程式</td></tr>
+<tr><td>C. 不用快取</td><td>每段都付整份逐字稿的原價</td><td>約 US$3.6</td><td>同 A</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>A 和 B 只差約 US$0.25，A 不用多寫 Batch 的程式，也能當場確認快取有沒有命中。跑之前我會先送 1 份逐字稿，確認 <code>cache_read_input_tokens</code> 大於 0、費用算得對，再跑全部。總花費超過 US$1 就停下來回報。</div>
+<p>prompt 的規則：</p>
+<ul>
+<li>1–2 句、最多 60 個字。</li>
+<li>寫出場次、主題；如果是法說會的回答，寫出分析師問了什麼。</li>
+<li>把代名詞和簡稱還原成全名，例如 Masa 寫成 Masayoshi Son。</li>
+<li><b>只能用逐字稿裡有的資訊</b>，不能加入模型自己知道的事。</li>
+</ul>
+</div>
+
+<div class="decision">
+<h3>決策 2：上下文給誰看</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>延遲</th><th>代價</th></tr>
+<tr><td><b>A. 只給全文檢索和向量</b></td><td>走 migration 004 已有的路，查詢時不多花時間</td><td>不變（檢索 p95 約 3.85 秒）</td><td>reranker 看不到上下文，可能又把 h02、g12 排出前 10，和 v7b 的 g05 一樣</td></tr>
+<tr><td>B. reranker 也看（上下文 + 原文）</td><td>每段多約 60 個 token 給 reranker</td><td>重新排序約多 0.45 秒，檢索 p95 約 4.3 秒，<b>超過 KR2</b></td><td>依 P1-29，KR2 不再放寬，所以超標就不能採用</td></tr>
+</table>
+<div class="rec"><b>建議 A 當正式實驗。</b>B 的找回率可以免費離線算出來（上下文是固定的，不像改寫每次不同，離線算出的數字和正式跑的一樣），我會一起列出來，但只當作參考，不拿來決定採用與否。如果 B 的找回率明顯比 A 好，就留到有 GPU 時再評估（D-035）。</div>
+</div>
+
+<div class="decision">
+<h3>決策 3：上下文要不要讓回答的模型看到</h3>
+<p><b>不給看，沒有其他選項。</b>上下文是 LLM 寫的，不是他說的話。回答的模型只能根據原文回答、只能引用原文；逐字驗證也只對原文。這一條寫進測試。</p>
+</div>
+
+<div class="decision">
+<h3>決策 4：和誰比、怎麼決定</h3>
+<ol>
+<li>和 <b>v7b</b>（目前上線）比。採用條件：Recall@10 或 KR6 至少一項明顯變好（信賴區間不跨過 0），沒有任何一項明顯變差；一題一題跑，檢索 p95 &lt; 4 秒、回答 p95 &lt; 12 秒。超標就不採用，先回報。</li>
+<li>KR5（他沒講過的事回答找不到）要特別看：上下文可能讓「看起來相關」的段落更容易被找到。</li>
+<li>費用：產生上下文約 US$0.5；檢索評測約 US$0.005；回答評測約 US$0.036。採用的話要補跑評審，約 US$2，先問你。</li>
+</ol>
+</div>
+
+<div class="decision">
+<h3>決策 5：檢索評測要不要沿用 v7b 的改寫</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th></tr>
+<tr><td><b>A. 沿用</b></td><td>檢索評測加一個選項，直接用 <code>v7b-20261208T035000Z</code> 存下的改寫，不重新呼叫 Haiku。兩邊唯一的差別就是語料，差距不會混進改寫的隨機性</td><td>多約 15 行程式；順便還掉 D-037 的一部分</td></tr>
+<tr><td>B. 重新改寫</td><td>照現在的做法</td><td>v7c 已經看到改寫的隨機性會讓題目一來一回；這次要看的差距可能只有 3 題，會被淹沒</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>決定採用與否用 A 的檢索結果。回答評測還是照常重新改寫，因為要量真實的延遲。</div>
+</div>
+
+<h2 id="files">4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增/修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>src/echo/db/migrations/005_llm_cache_tokens.sql</code></td><td>新增</td><td><code>llm_calls</code> 加 <code>cache_write_tokens</code>、<code>cache_read_tokens</code></td><td>5</td></tr>
+<tr><td><code>src/echo/llm.py</code></td><td>修改</td><td><code>Reply</code> 加快取 token；Anthropic 後端讀 usage 的快取欄位；費用照快取價格算；<code>call()</code> 可以傳 <code>log_input</code>，存進 <code>llm_calls</code> 時用逐字稿的 sha256 代替全文</td><td>±35</td></tr>
+<tr><td><code>config/prices.yaml</code></td><td>修改</td><td>Haiku 5.5 加 <code>cache_write: 0.125</code>、<code>cache_read: 0.01</code>（每百萬 token 美元）</td><td>±3</td></tr>
+<tr><td><code>src/echo/answer/prompts/context_v1.md</code></td><td>新增</td><td>寫上下文的 prompt（決策 1 的規則）</td><td>20</td></tr>
+<tr><td><code>src/echo/text/context.py</code></td><td>新增</td><td>逐份逐字稿產生每段的上下文，存到 <code>data/derived/contexts/&lt;sha&gt;.context_v1.json</code>；已經存在的不重跑</td><td>80</td></tr>
+<tr><td><code>src/echo/corpus.py</code></td><td>修改</td><td><code>build(..., chunk_context="context_v1")</code> 讀上下文檔，產生 <code>fixed-100-15+ctx</code>；缺任何一段的上下文就報錯，不做出一半的語料</td><td>±25</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td><code>echoctl context --prompt context_v1 [--only &lt;sha&gt;]</code>；<code>build --chunk-context context_v1</code>；<code>eval run --rewrites-from &lt;run&gt;</code></td><td>±30</td></tr>
+<tr><td><code>src/echo/evaluation/run.py</code></td><td>修改</td><td>檢索評測可以沿用某次評測存下的改寫（決策 5）</td><td>±15</td></tr>
+<tr><td><code>config/v7d.yaml</code></td><td>新增</td><td>和 v7b 只差 <code>chunker: fixed-100-15+ctx</code></td><td>20</td></tr>
+<tr><td><code>tests/test_context.py</code></td><td>新增</td><td>見第 6 節</td><td>120</td></tr>
+<tr><td><code>eval/RESULTS.md</code>、<code>DECISIONS.md</code>、<code>DEBT.md</code>、<code>README.md</code></td><td>修改</td><td>v7d 結果、P1-31（本報告）、P1-32（採用與否）</td><td>+60</td></tr>
+</table>
+<p class="small">不用新增套件。<code>data/derived/</code> 不進 git，和轉錄檔一樣。</p>
+
+<h2 id="iface">5. 介面草稿</h2>
+<pre># echo/llm.py
+class Reply(BaseModel):
+    output: Any
+    input_tokens: int            # uncached input only (Anthropic usage semantics)
+    output_tokens: int
+    cache_write_tokens: int = 0
+    cache_read_tokens: int = 0
+
+def cost(self, model, input_tokens, output_tokens, cache_write_tokens=0, cache_read_tokens=0) -> float
+    # a model with cached tokens but no cache prices in prices.yaml raises, so cost is never silently wrong
+
+def call(self, *, ..., log_input: dict | None = None) -> Completion
+    # log_input replaces what llm_calls stores as input (the transcript stored as its sha256)
+
+# echo/text/context.py
+class ChunkContext(BaseModel):
+    context: str                 # 1-2 sentences; only what the transcript says
+
+def write_contexts(llm, data_dir, source_sha256: str, chunks: list[Chunk], *, model: str,
+                   prompt_version: str = "context_v1", concurrency: int = 4) -> Path
+    # system = prompt; user content = [transcript block with cache_control, chunk block]
+    # the first chunk runs alone to write the cache, then the rest run with the given concurrency;
+    # stops if cache_read_tokens stays 0 after the second call
+
+def load_contexts(data_dir, source_sha256, prompt_version) -> dict[int, str]   # chunk ordinal -> context</pre>
+<pre># 指令
+echoctl context --prompt context_v1 --only &lt;一份法說會的 sha&gt;   # 先試 1 份：看快取有沒有命中、費用
+echoctl context --prompt context_v1                             # 全部，約 US$0.5，超過 US$1 自動停
+echoctl build --chunk-context context_v1 && echoctl embed      # 新語料 fixed-100-15+ctx，本機重算向量
+echoctl eval run --stage retrieval --config config/v7d.yaml --rewrites-from v7b-20261208T035000Z
+python -c "run(load_config('config/v7d.yaml'), stage='answer', concurrency=1)"</pre>
+
+<h2 id="test">6. 測試策略</h2>
+<table>
+<tr><th>測什麼</th><th>怎麼測</th></tr>
+<tr><td>快取費用</td><td>假的後端回傳含快取 token 的 Reply：費用 = 原價 × 沒快取的 token + 寫入價 × 寫入 token + 讀取價 × 讀取 token；有快取 token 但價格表沒有快取價 → 報錯；<code>llm_calls</code> 記下兩個新欄位</td></tr>
+<tr><td>不存整份逐字稿</td><td><code>log_input</code> 給了，<code>llm_calls.input</code> 裡只有 sha256，沒有逐字稿全文</td></tr>
+<tr><td>產生上下文</td><td>假的 LLM：每段都有上下文、存檔；再跑一次不呼叫模型；中途失敗的話，已完成的不會重跑；快取一直沒命中就停</td></tr>
+<tr><td>新語料</td><td><code>fixed-100-15+ctx</code> 和 <code>fixed-100-15</code> 的段落文字、時間、序號完全相同，只有 id 和 context 不同；缺上下文就報錯</td></tr>
+<tr><td>回答看不到上下文</td><td>送給回答模型的 prompt 裡沒有 context 的文字</td></tr>
+<tr><td>沿用改寫</td><td><code>--rewrites-from</code> 時不呼叫改寫模型，每題用的改寫和來源評測相同；題目對不上就報錯</td></tr>
+<tr><td>設定</td><td>v0、v1、v7、v7b 的設定雜湊不變；v7d 和 v7b 只差 version 和 chunker</td></tr>
+</table>
+<p class="small">不測上下文本身寫得好不好：那是評測要量的事。上下文寫好後，我會抽查 h02、g12、s08 正確段落的上下文，再跑評測。</p>
+
+<h2 id="accept">7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>1. 只根據逐字稿、存檔可重用</td><td><span class="tag ok">會</span>；「只根據逐字稿」是 prompt 的規則，靠抽查確認，程式檢查不了</td></tr>
+<tr><td>2. 新語料和現在的並存、可直接比對</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>3. 快取的 token 和費用記得準</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>4. 回答看不到上下文</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>5. 依條件決定</td><td><span class="tag ok">會</span>；評審補跑前先問你</td></tr>
+</table>
+
+<h2 id="debt">8. 風險與技術債</h2>
+<table>
+<tr><th>編號</th><th>欠了什麼</th><th>為什麼現在欠</th><th>什麼時候還</th></tr>
+<tr><td>D-039</td><td>上下文是一次性產生的：逐字稿更新、換切法或換 prompt，都要重新產生（約 US$0.5）</td><td>語料現在不常變</td><td>語料開始定期更新時，改成只為新的或改過的逐字稿產生</td></tr>
+<tr><td>D-040</td><td>「上下文只根據逐字稿」只靠 prompt 規則和抽查，程式檢查不了</td><td>上下文只用在搜尋，不會顯示、也不能被引用，寫錯的後果是搜錯，不是說錯</td><td>如果之後要把上下文顯示給使用者看，先加檢查</td></tr>
+</table>
+<p><b>風險：</b></p>
+<ul>
+<li><b>評測題本身的偏差：</b>評測題是 Claude 讀逐字稿出的，上下文也是 Claude 寫的，用詞可能比真實使用者的問題更接近。結果寫進 RESULTS 時會註明。</li>
+<li><b>reranker 可能抵銷效果（決策 2 選 A）：</b>上下文只讓段落進到前 50 名，能不能進前 10 名還要看 reranker。離線的 B 數字會告訴我們損失了多少。</li>
+<li><b>費用超出預估：</b>先跑 1 份逐字稿確認快取有命中；總花費超過 US$1 就自動停。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

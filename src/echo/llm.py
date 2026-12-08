@@ -29,12 +29,15 @@ class LLMError(RuntimeError):
 class Completion(BaseModel):
     output: Any
     cost_usd: float
+    cache_read_tokens: int = 0  # lets a caller check its prompt cache is being hit (P1-31)
 
 
 class Reply(BaseModel):
     output: Any  # a schema instance, or text
-    input_tokens: int
+    input_tokens: int  # uncached input only (Anthropic's usage semantics)
     output_tokens: int
+    cache_write_tokens: int = 0  # prompt caching (P1-31)
+    cache_read_tokens: int = 0
 
 
 class Backend(Protocol):
@@ -62,7 +65,10 @@ class AnthropicBackend:
         else:
             r = self.client.messages.create(**kw)
             out = "".join(b.text for b in r.content if b.type == "text")
-        return Reply(output=out, input_tokens=r.usage.input_tokens, output_tokens=r.usage.output_tokens)
+        u = r.usage
+        return Reply(output=out, input_tokens=u.input_tokens, output_tokens=u.output_tokens,
+                     cache_write_tokens=getattr(u, "cache_creation_input_tokens", None) or 0,
+                     cache_read_tokens=getattr(u, "cache_read_input_tokens", None) or 0)
 
 
 class OpenAIBackend:
@@ -106,10 +112,11 @@ class DbSink:
         with self.lock:
             self.conn.execute(
                 "INSERT INTO llm_calls (purpose, model, prompt_version, run_id, input, output, input_tokens,"
-                " output_tokens, latency_ms, cost_usd, error) VALUES (%(purpose)s, %(model)s, %(prompt_version)s,"
-                " %(run_id)s, %(input)s, %(output)s, %(input_tokens)s, %(output_tokens)s, %(latency_ms)s,"
-                " %(cost_usd)s, %(error)s)",
-                row,
+                " output_tokens, cache_write_tokens, cache_read_tokens, latency_ms, cost_usd, error) VALUES"
+                " (%(purpose)s, %(model)s, %(prompt_version)s, %(run_id)s, %(input)s, %(output)s, %(input_tokens)s,"
+                " %(output_tokens)s, %(cache_write_tokens)s, %(cache_read_tokens)s, %(latency_ms)s, %(cost_usd)s,"
+                " %(error)s)",
+                {"cache_write_tokens": 0, "cache_read_tokens": 0, **row},
             )
             self.conn.commit()
 
@@ -134,9 +141,17 @@ class LLM:
             self._backends[provider] = factories[provider]()
         return self._backends[provider]
 
-    def cost(self, model: str, input_tokens: int, output_tokens: int) -> float:
+    def cost(self, model: str, input_tokens: int, output_tokens: int, cache_write_tokens: int = 0,
+             cache_read_tokens: int = 0) -> float:
+        """Prices are US$ per million tokens. Cached tokens need the model's cache prices: a model without them
+        raises, so a cost is never silently wrong (KR4)."""
         p = self.prices[model]
-        return (input_tokens * p["input"] + output_tokens * p["output"]) / 1_000_000
+        usd = input_tokens * p["input"] + output_tokens * p["output"]
+        if cache_write_tokens or cache_read_tokens:
+            if "cache_write" not in p or "cache_read" not in p:
+                raise LLMError(f"{model} returned cached tokens but has no cache prices in config/prices.yaml")
+            usd += cache_write_tokens * p["cache_write"] + cache_read_tokens * p["cache_read"]
+        return usd / 1_000_000
 
     def complete(self, **kw):
         """The model's output (a schema instance, or text). See call()."""
@@ -144,15 +159,18 @@ class LLM:
 
     def call(self, *, purpose: str, model: str, prompt_version: str, messages: list[dict], system: str = "",
              schema: type[BaseModel] | None = None, max_tokens: int = 4000, effort: str | None = None,
-             run_id: str | None = None) -> Completion:
+             run_id: str | None = None, log_input: dict | None = None) -> Completion:
         """One logged model call. cost_usd is this call's own cost: spent_usd is shared by every caller
-        of this object, including concurrent ones, so a difference of it is not one caller's cost (DEBT D-022)."""
+        of this object, including concurrent ones, so a difference of it is not one caller's cost (DEBT D-022).
+        log_input: what llm_calls stores as the input instead of the messages, e.g. a transcript's sha256 in place
+        of the whole transcript (P1-31)."""
         if model not in self.prices:
             raise LLMError(f"{model} has no price in config/prices.yaml; add it before calling the model")
         provider, _, name = model.partition(":")
         row: dict[str, Any] = {
             "purpose": purpose, "model": model, "prompt_version": prompt_version, "run_id": run_id,
-            "input": {"system": system, "messages": messages, "schema": schema.__name__ if schema else None},
+            "input": {"system": system, "messages": messages if log_input is None else log_input,
+                      "schema": schema.__name__ if schema else None},
             "output": None, "input_tokens": None, "output_tokens": None, "cost_usd": None, "error": None,
         }
         params = {"max_tokens": max_tokens, "effort": effort, "prompt_version": prompt_version}
@@ -167,17 +185,26 @@ class LLM:
                 if o is not None:
                     o.update(level="ERROR", status_message=row["error"])
                 raise
-            cost = self.cost(model, reply.input_tokens, reply.output_tokens)
+            try:
+                cost = self.cost(model, reply.input_tokens, reply.output_tokens, reply.cache_write_tokens,
+                                 reply.cache_read_tokens)
+            except LLMError as e:
+                row.update(latency_ms=int((time.monotonic() - t0) * 1000), input_tokens=reply.input_tokens,
+                           output_tokens=reply.output_tokens, cache_write_tokens=reply.cache_write_tokens,
+                           cache_read_tokens=reply.cache_read_tokens, error=str(e))
+                self.sink(row)
+                raise
             out = reply.output.model_dump() if isinstance(reply.output, BaseModel) else reply.output
             row.update(latency_ms=int((time.monotonic() - t0) * 1000), output=out, input_tokens=reply.input_tokens,
-                       output_tokens=reply.output_tokens, cost_usd=round(cost, 6))
+                       output_tokens=reply.output_tokens, cache_write_tokens=reply.cache_write_tokens,
+                       cache_read_tokens=reply.cache_read_tokens, cost_usd=round(cost, 6))
             self.sink(row)
             if o is not None:
                 o.update(output=out, usage_details={"input": reply.input_tokens, "output": reply.output_tokens},
                          cost_details={"total": cost})
         with self._lock:
             self.spent_usd += cost
-        return Completion(output=reply.output, cost_usd=cost)
+        return Completion(output=reply.output, cost_usd=cost, cache_read_tokens=reply.cache_read_tokens)
 
     async def acomplete(self, **kw):
         return await asyncio.to_thread(self.complete, **kw)

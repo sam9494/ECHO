@@ -23,8 +23,8 @@ class Hit(BaseModel):
 
 # the columns every search returns, in the order to_hits() reads them; {score} is the search's own score
 COLUMNS = """c.id, c.chunker, c.source_sha256, c.event_id, c.turn_index, c.ordinal, c.speaker_id, c.speaker_status,
-       c.section, c.text, c.start_s, c.end_s, c.page_start, c.page_end,
-       {score} AS score, e.title, e.date::text, e.url"""
+       c.section, c.text, c.start_s, c.end_s, c.page_start, c.page_end, c.context,
+       {score} AS score, e.title, e.date::text, e.url"""  # context: read by the reranker only (v7e, P1-33)
 
 _SQL = """
 WITH q AS (
@@ -39,12 +39,12 @@ LIMIT %(k)s
 """.format(columns=COLUMNS.format(score="ts_rank(c.tsv, q.q, 1)"))
 
 _FIELDS = ["id", "chunker", "source_sha256", "event_id", "turn_index", "ordinal", "speaker_id", "speaker_status",
-           "section", "text", "start_s", "end_s", "page_start", "page_end"]
+           "section", "text", "start_s", "end_s", "page_start", "page_end", "context"]
 
 
 def to_hits(rows) -> list[Hit]:
     return [
-        Hit(chunk=Chunk(**dict(zip(_FIELDS, r[:14]))), rank=i + 1, score=r[14], event_title=r[15], event_date=r[16], event_url=r[17])
+        Hit(chunk=Chunk(**dict(zip(_FIELDS, r[:15]))), rank=i + 1, score=r[15], event_title=r[16], event_date=r[17], event_url=r[18])
         for i, r in enumerate(rows)
     ]
 

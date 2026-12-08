@@ -26,6 +26,7 @@ class Retrieval(BaseModel):
     rewrite_model: str | None = None
     # v7c (P1-29): what the reranker scores passages against
     rerank_query: Literal["question", "question+rewrites"] = "question"
+    rerank_context: bool = False  # v7e (P1-33): the reranker reads "context\ntext"; nothing else reads context
 
     @model_validator(mode="after")
     def _needs_embedder(self) -> Retrieval:
@@ -82,7 +83,7 @@ def retrieve(conn, question: str, r: Retrieval, embedder: Embedder | None = None
     hits = _candidates(conn, [question, *extra_queries], r, n, embedder)
     if not r.reranker:
         return hits
-    return rerank(rerank_text(question, list(extra_queries), r.rerank_query), hits, reranker, r.k)
+    return rerank(rerank_text(question, list(extra_queries), r.rerank_query), hits, reranker, r.k, r.rerank_context)
 
 
 def rerank_text(question: str, rewrites: list[str], how: str) -> str:
@@ -90,9 +91,14 @@ def rerank_text(question: str, rewrites: list[str], how: str) -> str:
     return question if how == "question" or not rewrites else question + "\n" + "\n".join(rewrites)
 
 
-def rerank(question: str, hits: list[Hit], reranker: Reranker, k: int) -> list[Hit]:
-    """Sort by the reranker's score (ties keep the earlier rank), keep k. rank and score become the new ones."""
-    scores = reranker.score(question, [h.chunk.text for h in hits])
+def passage_for_rerank(h: Hit, with_context: bool) -> str:
+    return f"{h.chunk.context}\n{h.chunk.text}" if with_context and h.chunk.context else h.chunk.text
+
+
+def rerank(question: str, hits: list[Hit], reranker: Reranker, k: int, with_context: bool = False) -> list[Hit]:
+    """Sort by the reranker's score (ties keep the earlier rank), keep k. rank and score become the new ones.
+    with_context: the reranker reads each chunk's search-only context before its text (v7e)."""
+    scores = reranker.score(question, [passage_for_rerank(h, with_context) for h in hits])
     order = sorted(range(len(hits)), key=lambda i: (-scores[i], i))[:k]
     return [hits[i].model_copy(update={"rank": n + 1, "score": scores[i]}) for n, i in enumerate(order)]
 

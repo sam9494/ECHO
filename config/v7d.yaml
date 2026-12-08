@@ -1,0 +1,18 @@
+# v7d：v7b 換成每段附上 LLM 寫的上下文的語料 fixed-100-15+ctx（DECISIONS.md P1-31）。上下文只給全文檢索和向量，reranker 和回答都看不到。
+# 一次只改一個地方：改寫、合併、重新排序、prompt、生成模型都和 v7b 相同。
+version: v7d
+chunker: fixed-100-15+ctx
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v1
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）
+reranker: bge-reranker-v2-m3
+rerank_top: 50   # 合併後的前 50 名交給 reranker
+rewrite: rewrite_v1
+rewrite_model: anthropic:claude-haiku-5-5

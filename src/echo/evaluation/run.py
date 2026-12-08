@@ -26,11 +26,11 @@ from echo.llm import LLM, DbSink
 from echo.search import rerank
 from echo.search.embed import Embedder
 from echo.search.rerank import Reranker
-from echo.search.retrieve import Retrieval, find
+from echo.search.retrieve import Found, Retrieval, find, retrieve
 
 ROOT = Path(__file__).resolve().parents[3]
 RESULTS = ROOT / "eval" / "results"
-CONFIG = ROOT / "config" / "v7b.yaml"  # the current config: v7b adopted 2026-12-08 (DECISIONS P1-30)
+CONFIG = ROOT / "config" / "v7e.yaml"  # the current config: v7e adopted 2026-12-08 (DECISIONS P1-34)
 ANSWER_METRICS = ["faithfulness", "answer_relevancy", "citation_support"]
 RETRIEVAL_JUDGE_METRICS = ["contextual_recall", "contextual_precision"]
 
@@ -56,12 +56,13 @@ class RunConfig(BaseModel):
     rewrite: str | None = None
     rewrite_model: str | None = None
     rerank_query: str = "question"  # v7c (P1-29): "question+rewrites" scores passages against both
+    rerank_context: bool = False  # v7e (P1-33): the reranker reads each chunk's context too
 
     def retrieval(self) -> Retrieval:
         return Retrieval(method=self.retriever, k=self.k, chunker=self.chunker, embedder=self.embedder,
                          candidates=self.candidates, rrf_k=self.rrf_k, reranker=self.reranker,
                          rerank_top=self.rerank_top, rewrite=self.rewrite, rewrite_model=self.rewrite_model,
-                         rerank_query=self.rerank_query)
+                         rerank_query=self.rerank_query, rerank_context=self.rerank_context)
 
 
 def load_config(path: Path | str = CONFIG) -> RunConfig:
@@ -217,11 +218,16 @@ async def _judge_one(inp: JudgeInput, llm: LLM, judge: str, run_id: str, sem: as
 
 async def _question(q: Q.Question, cfg: RunConfig, stage: str, judges: list[str], llm: LLM, conn, run_id: str,
                     sem: asyncio.Semaphore, embedder: Embedder | None = None,
-                    reranker: Reranker | None = None) -> tuple[dict, dict]:
-    """One question end to end: retrieve, answer, verify, judge. Returns (scores record, raw record)."""
+                    reranker: Reranker | None = None, stored: dict[str, list[str]] | None = None) -> tuple[dict, dict]:
+    """One question end to end: retrieve, answer, verify, judge. Returns (scores record, raw record).
+    stored: rewrites per question id from an earlier run, used instead of rewriting again (P1-31)."""
     if stage == "retrieval":
         t0 = time.monotonic()
-        f = await asyncio.to_thread(find, conn, q.text, cfg.retrieval(), embedder, reranker, llm, run_id)
+        if stored is not None:
+            hits = await asyncio.to_thread(retrieve, conn, q.text, cfg.retrieval(), embedder, reranker, stored[q.id])
+            f = Found(hits=hits, rewrites=stored[q.id])
+        else:
+            f = await asyncio.to_thread(find, conn, q.text, cfg.retrieval(), embedder, reranker, llm, run_id)
         res = AnswerResult(question=q.text, hits=f.hits, answer=None, violations=[], shown=False, latency_ms=0,
                            cost_usd=f.cost_usd, retrieval_ms=int((time.monotonic() - t0) * 1000), rewrites=f.rewrites,
                            rewrite_error=f.error)
@@ -308,13 +314,26 @@ def _run_langfuse(qs, cfg, stage, judges, llm, conn, run_id, concurrency, note, 
 
 
 def run(cfg: RunConfig, *, stage: str = "judge", judges: list[str] | None = None, only: list[str] | None = None,
-        concurrency: int = 6, note: str = "", use_langfuse: bool | None = None) -> Path:
+        concurrency: int = 6, note: str = "", use_langfuse: bool | None = None,
+        rewrites_from: str | None = None) -> Path:
     """stage: retrieval (no LLM, free) | answer (generation only) | judge (everything).
     With Langfuse set up (and use_langfuse not False) the run is also a Langfuse experiment.
-    The retrieval stage runs one question at a time, so its retrieval times are single-user latency (KR2)."""
+    The retrieval stage runs one question at a time, so its retrieval times are single-user latency (KR2).
+    rewrites_from: a retrieval run whose stored rewrites are reused, so two corpora are compared without the
+    randomness of rewriting (P1-31, DEBT D-037). Its retrieval times then leave the rewrite call out."""
     from echo.evaluation import langfuse_sync as LF
 
     qs = [q for q in Q.load() if not only or q.id in only]
+    stored = None
+    if rewrites_from:
+        if stage != "retrieval" or not cfg.rewrite:
+            raise ValueError("rewrites_from is for the retrieval stage of a config that rewrites")
+        src = load_result(rewrites_from)
+        stored = {r["id"]: r.get("rewrites") for r in src["questions"]}
+        lost = [q.id for q in qs if stored.get(q.id) is None]
+        if lost or src["question_set_version"] != Q.version():
+            raise ValueError(f"{rewrites_from} has no rewrites for {lost[:5]} or another question set")
+        use_langfuse = False
     run_id = f"{cfg.version}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
     judges = judges if judges is not None else ([cfg.judge] if stage == "judge" else [])
     conn, log_conn = db.connect(), db.connect()
@@ -340,7 +359,8 @@ def run(cfg: RunConfig, *, stage: str = "judge", judges: list[str] | None = None
 
             async def one(q):
                 async with qsem:
-                    return q.id, await _question(q, cfg, stage, judges, llm, conn, run_id, sem, embedder, reranker)
+                    return q.id, await _question(q, cfg, stage, judges, llm, conn, run_id, sem, embedder, reranker,
+                                                 stored)
             return dict(await asyncio.gather(*(one(q) for q in qs)))
         done = asyncio.run(all_questions())
     missing = [q.id for q in qs if q.id not in done]
@@ -357,6 +377,7 @@ def run(cfg: RunConfig, *, stage: str = "judge", judges: list[str] | None = None
         "embedding_version": embedding_version(conn, cfg),
         "reranker_version": rerank.version(reranker) if reranker else None,
         "judges": judges, "main_judge": cfg.judge, "total_cost_usd": float(total), "langfuse": use_langfuse,
+        "rewrites_from": rewrites_from,
         "summary": summarise(records, judges, stage), "questions": records,
     }
     conn.close()

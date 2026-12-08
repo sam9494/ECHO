@@ -191,14 +191,16 @@ def build(size: int = 100, overlap: int = 15,
           chunker: str = typer.Option("fixed", help="fixed: windows of SIZE words overlapping by OVERLAP (v0); "
                                                     "sentence: whole sentences up to SIZE words (v4)."),
           qa_question: bool = typer.Option(False, "--qa-question", help="Earnings-call answers carry the analyst "
-                                                                        "question, searched but not shown (v4).")) -> None:
+                                                                        "question, searched but not shown (v4)."),
+          chunk_context: str = typer.Option(None, help="Every chunk carries the context `echoctl context` wrote with "
+                                                       "this prompt version, searched but not shown (v7d).")) -> None:
     """Turn L0 raw files into chunks and load them into PostgreSQL (keynotes + earnings calls, Jensen only).
     Each variant gets its own chunker name (fixed-100-15, sent-100+whisperx+q), so all corpora stay."""
     from echo import corpus, db
 
     try:
-        events, turns, chunks = corpus.build(data_dir(), size, overlap, text, chunker, qa_question)
-    except (corpus.MissingTranscripts, ValueError) as e:
+        events, turns, chunks = corpus.build(data_dir(), size, overlap, text, chunker, qa_question, chunk_context)
+    except (corpus.MissingTranscripts, corpus.MissingContexts, ValueError) as e:
         raise typer.BadParameter(str(e)) from e
     with db.connect() as conn:
         db.migrate(conn)
@@ -208,6 +210,45 @@ def build(size: int = 100, overlap: int = 15,
         typer.echo(f"{sum(1 for c in chunks if c.context)} chunks carry an analyst question")
     typer.echo(f"{len(events)} events, {len(turns)} turns, {len(chunks)} chunks ({words} words incl. overlap), "
                f"chunker {chunks[0].chunker if chunks else '-'}, corpus {corpus.corpus_version(chunks)}")
+
+
+@app.command()
+def context(prompt: str = typer.Option("context_v1", help="Prompt version (src/echo/answer/prompts)."),
+            model: str = "anthropic:claude-haiku-5-5",
+            only: list[str] = typer.Option(None, help="Source sha256 prefixes to do; default: all."),
+            concurrency: int = 4,
+            budget: float = typer.Option(1.0, help="Stop once this many US$ are spent.")) -> None:
+    """Write a search-only context for every chunk of the v0 corpus (fixed-100-15), one transcript at a time with
+    prompt caching (DECISIONS.md P1-31). Saved under data/derived/contexts/; a rerun writes only missing ones."""
+    from collections import defaultdict
+
+    from echo import corpus, db
+    from echo.llm import LLM, DbSink
+    from echo.text import context as ctx
+
+    events, turns, chunks = corpus.build(data_dir())
+    by_event = {e.id: e for e, _ in events}
+    turns_of, chunks_of = defaultdict(list), defaultdict(list)
+    for t in turns:
+        turns_of[t.source_sha256].append(t)
+    for c in chunks:
+        chunks_of[c.source_sha256].append(c)
+    shas = sorted(s for s in chunks_of if not only or any(s.startswith(p) for p in only))
+    with db.connect() as log:
+        db.migrate(log)
+        llm = LLM(DbSink(log))
+        for sha in shas:
+            cs = chunks_of[sha]
+            try:
+                st = ctx.write_contexts(llm, data_dir(), by_event[cs[0].event_id], turns_of[sha], cs, model=model,
+                                        prompt_version=prompt, concurrency=concurrency, budget_usd=budget,
+                                        run_id=f"context-{prompt}")
+            except (ctx.CacheMiss, ctx.OverBudget) as e:
+                typer.echo(f"stopped: {e}  (spent US${llm.spent_usd:.3f})", err=True)
+                raise typer.Exit(1) from e
+            typer.echo(f"{cs[0].event_id} {sha[:8]}: {st['written']} written, {st['failed']} failed, "
+                       f"US${st['cost_usd']:.4f}, cache read {st['cache_read_tokens']} tokens")
+    typer.echo(f"total US${llm.spent_usd:.3f}")
 
 
 @app.command()
@@ -385,14 +426,18 @@ def eval_run(
     only: list[str] = typer.Option(None, help="Question ids to run."),
     note: str = "",
     langfuse: bool = typer.Option(True, help="Also record the run as a Langfuse experiment, when Langfuse is set up."),
-    config: Path = typer.Option(None, help="Config file to run; default: the current one (config/v7b.yaml)."),
+    config: Path = typer.Option(None, help="Config file to run; default: the current one (config/v7e.yaml)."),
+    rewrites_from: str = typer.Option(None, help="Retrieval stage: reuse this run's stored rewrites instead of "
+                                                 "rewriting again (compares corpora without rewrite noise)."),
+    concurrency: int = typer.Option(6, help="Questions at a time; 1 measures single-user latency."),
 ) -> None:
     """Run the eval set and write eval/results/<run_id>.json."""
     from echo.evaluation import run as R
 
     cfg = R.load_config(config or R.CONFIG)
     judges = [cfg.judge, *cfg.other_judges] if all_judges else (judge or None)
-    path = R.run(cfg, stage=stage, judges=judges, only=only or None, note=note, use_langfuse=None if langfuse else False)
+    path = R.run(cfg, stage=stage, judges=judges, only=only or None, note=note, use_langfuse=None if langfuse else False,
+                 rewrites_from=rewrites_from, concurrency=concurrency)
     res = R.load_result(str(path))
     typer.echo(f"{path.relative_to(PROJECT_DIR)}  cost US${res['total_cost_usd']:.3f}")
     for k, v in res["summary"].items():

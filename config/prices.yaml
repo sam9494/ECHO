@@ -1,9 +1,9 @@
 # 每百萬 token 的價格（美元）。llm.py 不會呼叫這裡沒列的模型，所以每一筆呼叫都算得出花費。
-# Anthropic：2026-12 官方價格。
+# Anthropic：2026-12 官方價格。快取（P1-31）：寫入（5 分鐘）是原價的 1.25 倍、讀取約 0.1 倍，只列有用到快取的模型。
 # OpenAI：型號用 models.list 確認，價格取自官方價目表 developers.openai.com/api/docs/pricing
 # （2026-12-06，Standard、短上下文 ≤272K）。gpt-6.2-sol 和 Sonnet 5.5 同價位，當第二個評審；
 # gpt-6-luna 和 Haiku 5.5 同價位，v2 比較生成模型時用。
-anthropic:claude-haiku-5-5:  {input: 0.10, output: 0.50}
+anthropic:claude-haiku-5-5:  {input: 0.10, output: 0.50, cache_write: 0.125, cache_read: 0.01}
 anthropic:claude-sonnet-5-5: {input: 2.00, output: 10.00}
 anthropic:claude-opus-5-5:   {input: 4.00, output: 20.00}
 openai:gpt-6.2-sol:          {input: 2.00, output: 10.00}

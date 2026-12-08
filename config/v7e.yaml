@@ -1,0 +1,19 @@
+# v7e：v7b 加上上下文：語料改成 fixed-100-15+ctx（P1-31），reranker 讀「上下文 + 原文」，只重排前 30 段，延遲和 v7b 一樣（DECISIONS.md P1-33）。
+# 改寫、合併、prompt、生成模型都和 v7b 相同；回答的模型看不到上下文。
+version: v7e
+chunker: fixed-100-15+ctx
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v1
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）
+reranker: bge-reranker-v2-m3
+rerank_top: 30   # 合併後的前 30 名交給 reranker（v7e：段落多了上下文，減少段落數讓延遲和 v7b 一樣）
+rewrite: rewrite_v1
+rewrite_model: anthropic:claude-haiku-5-5
+rerank_context: true

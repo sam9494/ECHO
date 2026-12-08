@@ -38,6 +38,11 @@ def event_url(event: Event, objs: list[RawObject]) -> str:
 TEXT_LABELS = {"captions": "", "whisperx": "+whisperx"}  # keynote text source → chunker name suffix (P1-20)
 CHUNKERS = ("fixed", "sentence")  # P1-03 / P1-22
 QUESTION_LABEL = "+q"  # answers carry the analyst question as search-only context (P1-22)
+CONTEXT_LABEL = "+ctx"  # every chunk carries an LLM-written context, searched but never shown (P1-31)
+
+
+class MissingContexts(RuntimeError):
+    pass
 
 
 class MissingTranscripts(RuntimeError):
@@ -80,18 +85,23 @@ def turns_for(event: Event, objs: list[RawObject], store: RawStore, speaker_of, 
 
 
 def build(data_dir: Path, size: int = 100, overlap: int = 15, text: str = "captions", chunker: str = "fixed",
-          qa_question: bool = False) -> tuple[list[tuple[Event, str]], list[Turn], list[Chunk]]:
+          qa_question: bool = False, chunk_context: str | None = None,
+          ) -> tuple[list[tuple[Event, str]], list[Turn], list[Chunk]]:
     """Returns (events with their URL, all turns, Jensen chunks).
     text: where keynote text comes from: YouTube captions (v0) or WhisperX transcripts (v3). Earnings calls
     always come from their PDFs.
     chunker: fixed windows of `size` words overlapping by `overlap` (v0), or whole sentences up to `size` words (v4).
     qa_question: earnings-call answers carry the analyst question they reply to, searched but not shown (v4).
+    chunk_context: a context prompt version (v7d): every chunk carries the context `echoctl context` wrote for the
+    same chunk of the corpus built without it; a missing one raises MissingContexts, never half a corpus.
     The chunker name carries all of this (fixed-100-15, sent-100+whisperx+q), so corpora live side by side."""
+    if qa_question and chunk_context:
+        raise ValueError("qa_question and chunk_context both set the context: choose one")
     if text not in TEXT_LABELS:
         raise ValueError(f"text must be one of {sorted(TEXT_LABELS)}")
     if chunker not in CHUNKERS:
         raise ValueError(f"chunker must be one of {CHUNKERS}")
-    label = TEXT_LABELS[text] + (QUESTION_LABEL if qa_question else "")
+    label = TEXT_LABELS[text] + (QUESTION_LABEL if qa_question else "") + (CONTEXT_LABEL if chunk_context else "")
     store = RawStore(data_dir)
     objs = Manifest(data_dir / "manifest.jsonl").read()
     names = {a.name.casefold(): a.speaker_id for a in load_aliases()}
@@ -112,7 +122,28 @@ def build(data_dir: Path, size: int = 100, overlap: int = 15, text: str = "capti
                 chunks += sentence.chunk_turn(t, size, label=label, context=context)
             else:
                 chunks += [c.model_copy(update={"context": context}) for c in fixed.chunk_turn(t, size, overlap, label)]
+    if chunk_context:
+        chunks = with_contexts(data_dir, chunks, chunk_context)
     return events, turns, chunks
+
+
+def with_contexts(data_dir: Path, chunks: list[Chunk], prompt_version: str) -> list[Chunk]:
+    from echo.text import context as ctx
+
+    out, missing, cache = [], [], {}
+    for c in chunks:
+        base = c.chunker.removesuffix(CONTEXT_LABEL)
+        if (c.source_sha256, base) not in cache:
+            cache[(c.source_sha256, base)] = ctx.load(data_dir, c.source_sha256, base, prompt_version)
+        got = cache[(c.source_sha256, base)].get(ctx.key(c))
+        if got is None:
+            missing.append(c.event_id)
+        out.append(c.model_copy(update={"context": got}))
+    if missing:
+        n = len(missing)
+        raise MissingContexts(f"{n} chunks have no {prompt_version} context, e.g. in {sorted(set(missing))[:3]}: "
+                              "run echoctl context first")
+    return out
 
 
 def corpus_version(chunks: Iterable[Chunk]) -> str:
