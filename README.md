@@ -53,7 +53,7 @@ cp .env.example .env        # 填 EDGAR_CONTACT（SEC 規定要有聯絡信箱�
 ## Phase 1 v0 程式：附出處的回答（RAG）
 
 v0 是最便宜的基準版：法說會逐字稿和主題演講字幕 → 固定長度 chunk → PostgreSQL 全文檢索 → Claude Haiku 5.5 生成回答 → 程式驗證出處和引言。
-目前是 v1：檢索改成全文 + BGE-M3 向量，用 RRF 合併（DECISIONS.md P1-15、P1-16）。v2（換 Sonnet 生成）沒有採用；v3（WhisperX 轉錄主題演講）文字品質變好但檢索沒有變好，也沒有採用（P1-21）。v4（照句子切、法說會附上提問）檢索方向變好但不顯著，也沒有採用（P1-23）。
+目前是 v7：全文 + BGE-M3 向量用 RRF 合併（v1，P1-15、P1-16），再用 bge-reranker-v2-m3 重新排序前 50 名（P1-24、P1-25）。v2（換 Sonnet 生成）沒有採用；v3（WhisperX 轉錄主題演講）文字品質變好但檢索沒有變好，也沒有採用（P1-21）。v4（照句子切、法說會附上提問）檢索方向變好但不顯著，也沒有採用（P1-23）。
 之後每一版只改一個地方，用同一份評測集比較（DECISIONS.md P1-04 到 P1-06）。
 
 ```bash
@@ -75,7 +75,7 @@ docker compose up -d --wait   # PostgreSQL 17 + pgvector，只綁 127.0.0.1:5432
 | `echoctl index embed` | 替還沒有向量的 chunk 算 BGE-M3 向量（v1 起需要；要先 `uv sync --extra embed`）。重跑 `build` 後要再跑一次 |
 | `echoctl ask "<問題>"` | 回答並附出處；驗證沒過就不顯示回答。`--passages` 同時印出檢索到的原文 |
 | `echoctl eval run --stage retrieval` | 只量檢索（Recall@10、MRR），不呼叫模型、不花錢 |
-| `echoctl eval run` | 完整評測：生成 + DeepEval 評審，結果寫到 `eval/results/`。`--config config/v1-vector.yaml` 可以跑目前設定（`config/v1.yaml`）以外的設定 |
+| `echoctl eval run` | 完整評測：生成 + DeepEval 評審，結果寫到 `eval/results/`。`--config config/v1-vector.yaml` 可以跑目前設定（`config/v7.yaml`）以外的設定 |
 | `echoctl eval rejudge <run_id>` | 用某次評測存下來的答案重新評分，不重新檢索、不重新生成 |
 | `echoctl eval compare <a> <b>` | 比較兩次評測：同一批題目的差值和 95% 信賴區間（paired bootstrap） |
 | `echoctl eval sync` | 讓 Langfuse 和 `eval/questions.yaml` 一致：資料集、分數設定、兩個標註佇列 |

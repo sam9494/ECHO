@@ -11,6 +11,7 @@ from echo.answer.verify import Violation, verify
 from echo.llm import LLM
 from echo.search.embed import Embedder
 from echo.search.fts import Hit
+from echo.search.rerank import Reranker
 from echo.search.retrieve import Retrieval, retrieve
 
 PROMPTS = Path(__file__).parent / "prompts"
@@ -35,6 +36,7 @@ class AnswerResult(BaseModel):
     latency_ms: int
     cost_usd: float
     error: str | None = None
+    retrieval_ms: int | None = None  # finding the passages, without generation (KR2)
 
     def chunk_for(self, label: str) -> Hit | None:
         i = int(label[1:]) - 1 if label[:1] == "p" and label[1:].isdigit() else -1
@@ -78,14 +80,15 @@ def passages(hits: list[Hit]) -> str:
 
 def answer(conn, llm: LLM, question: str, *, model: str, prompt_version: str = "answer_v1",
            retrieval: Retrieval | None = None, embedder: Embedder | None = None, effort: str | None = "low",
-           run_id: str | None = None) -> AnswerResult:
-    """retrieval: how passages are found (default: v0 full-text, top 10). embedder: the model it names, if any."""
+           run_id: str | None = None, reranker: Reranker | None = None) -> AnswerResult:
+    """retrieval: how passages are found (default: v0 full-text, top 10). embedder, reranker: the models it names."""
     t0 = time.monotonic()
-    hits = retrieve(conn, question, retrieval or Retrieval(), embedder)
+    hits = retrieve(conn, question, retrieval or Retrieval(), embedder, reranker)
+    retrieval_ms = int((time.monotonic() - t0) * 1000)
     if not hits:  # nothing to answer from: no model call
         empty = Answer(found=False, sentences=[AnswerSentence(text="No passage matched the question.", citations=[])])
         return AnswerResult(question=question, hits=[], answer=empty, violations=[], shown=True,
-                            latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=0.0)
+                            latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=0.0, retrieval_ms=retrieval_ms)
     user = f"<passages>\n{passages(hits)}\n</passages>\n\nQuestion: {question}"
     cost = 0.0
     try:
@@ -96,4 +99,4 @@ def answer(conn, llm: LLM, question: str, *, model: str, prompt_version: str = "
         ans, err = None, f"{type(e).__name__}: {e}"
     violations = verify(ans, {label(i): h.chunk.text for i, h in enumerate(hits)}) if ans else []
     return AnswerResult(question=question, hits=hits, answer=ans, violations=violations, shown=ans is not None and not violations,
-                        latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=cost, error=err)
+                        latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=cost, error=err, retrieval_ms=retrieval_ms)

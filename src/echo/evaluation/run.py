@@ -11,6 +11,7 @@ import asyncio
 import hashlib
 import json
 import subprocess
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,12 +23,14 @@ from echo.answer.generate import PROMPTS, AnswerResult, answer, format_passage, 
 from echo.evaluation import metrics as M
 from echo.evaluation import questions as Q
 from echo.llm import LLM, DbSink
+from echo.search import rerank
 from echo.search.embed import Embedder
+from echo.search.rerank import Reranker
 from echo.search.retrieve import Retrieval, retrieve
 
 ROOT = Path(__file__).resolve().parents[3]
 RESULTS = ROOT / "eval" / "results"
-CONFIG = ROOT / "config" / "v1.yaml"  # the current config: v1 adopted 2026-12-07 (DECISIONS P1-16)
+CONFIG = ROOT / "config" / "v7.yaml"  # the current config: v7 adopted 2026-12-08 (DECISIONS P1-25)
 ANSWER_METRICS = ["faithfulness", "answer_relevancy", "citation_support"]
 RETRIEVAL_JUDGE_METRICS = ["contextual_recall", "contextual_precision"]
 
@@ -46,10 +49,14 @@ class RunConfig(BaseModel):
     embedder: str | None = None
     candidates: int = 50
     rrf_k: int = 60
+    # re-ranking (v7, DECISIONS P1-24)
+    reranker: str | None = None
+    rerank_top: int = 50
 
     def retrieval(self) -> Retrieval:
         return Retrieval(method=self.retriever, k=self.k, chunker=self.chunker, embedder=self.embedder,
-                         candidates=self.candidates, rrf_k=self.rrf_k)
+                         candidates=self.candidates, rrf_k=self.rrf_k, reranker=self.reranker,
+                         rerank_top=self.rerank_top)
 
 
 def load_config(path: Path | str = CONFIG) -> RunConfig:
@@ -100,6 +107,11 @@ def score_of(rec: dict, metric: str, judge: str | None = None) -> float | None:
     return s
 
 
+def p95(xs: list) -> float | None:
+    xs = sorted(x for x in xs if x is not None)
+    return xs[min(len(xs) - 1, int(0.95 * len(xs)))] if xs else None
+
+
 def summarise(records: list[dict], judges: list[str], stage: str = "judge") -> dict:
     def entry(xs):
         xs = [x for x in xs if x is not None]
@@ -109,13 +121,13 @@ def summarise(records: list[dict], judges: list[str], stage: str = "judge") -> d
     out = {m: entry(score_of(r, m) for r in records) for m in names}
     for kind in ["general", "story", "hedged"]:
         out[f"recall_at_k/{kind}"] = entry(score_of(r, "recall_at_k") for r in records if r["kind"] == kind)
+    out["retrieval_latency_p95_ms"] = p95([r.get("retrieval_ms") for r in records])  # KR2; one question at a time only in the retrieval stage
     if stage == "retrieval":
         return out
     for j in judges:
         for m in [*ANSWER_METRICS, *RETRIEVAL_JUDGE_METRICS, "hedge"]:
             out[f"{j}/{m}"] = entry(score_of(r, m, j) for r in records)
-    lat = sorted(r["latency_ms"] for r in records)
-    out["latency_p95_ms"] = lat[min(len(lat) - 1, int(0.95 * len(lat)))] if lat else None
+    out["latency_p95_ms"] = p95([r["latency_ms"] for r in records])
     out["answer_cost_usd_per_question"] = M.mean([r["cost_usd"] for r in records])
     return out
 
@@ -198,19 +210,23 @@ async def _judge_one(inp: JudgeInput, llm: LLM, judge: str, run_id: str, sem: as
 # ---------- the run ----------
 
 async def _question(q: Q.Question, cfg: RunConfig, stage: str, judges: list[str], llm: LLM, conn, run_id: str,
-                    sem: asyncio.Semaphore, embedder: Embedder | None = None) -> tuple[dict, dict]:
+                    sem: asyncio.Semaphore, embedder: Embedder | None = None,
+                    reranker: Reranker | None = None) -> tuple[dict, dict]:
     """One question end to end: retrieve, answer, verify, judge. Returns (scores record, raw record)."""
     if stage == "retrieval":
-        hits = await asyncio.to_thread(retrieve, conn, q.text, cfg.retrieval(), embedder)
-        res = AnswerResult(question=q.text, hits=hits, answer=None, violations=[], shown=False, latency_ms=0, cost_usd=0)
+        t0 = time.monotonic()
+        hits = await asyncio.to_thread(retrieve, conn, q.text, cfg.retrieval(), embedder, reranker)
+        res = AnswerResult(question=q.text, hits=hits, answer=None, violations=[], shown=False, latency_ms=0, cost_usd=0,
+                           retrieval_ms=int((time.monotonic() - t0) * 1000))
     else:
         res = await asyncio.to_thread(answer, conn, llm, q.text, model=cfg.generator, prompt_version=cfg.prompt,
-                                      retrieval=cfg.retrieval(), embedder=embedder, effort=cfg.effort, run_id=run_id)
+                                      retrieval=cfg.retrieval(), embedder=embedder, effort=cfg.effort, run_id=run_id,
+                                      reranker=reranker)
     rec = {
         "id": q.id, "kind": q.kind,
         "retrieval": M.retrieval(q.gold, [h.chunk for h in res.hits], cfg.k) if q.answerable else None,
         "found": bool(res.answer and res.answer.found), "shown": res.shown,
-        "violations": [v.kind for v in res.violations], "latency_ms": res.latency_ms,
+        "violations": [v.kind for v in res.violations], "latency_ms": res.latency_ms, "retrieval_ms": res.retrieval_ms,
         "cost_usd": res.cost_usd, "error": res.error if stage != "retrieval" else None, "judges": {},
     }
     inp = JudgeInput.from_result(q, res)
@@ -247,7 +263,8 @@ def _trace_view(raw: dict) -> dict:
                          + f"\n{h['text']}" for h in raw["hits"]]}
 
 
-def _run_langfuse(qs, cfg, stage, judges, llm, conn, run_id, concurrency, note, embedder) -> dict[str, tuple[dict, dict]]:
+def _run_langfuse(qs, cfg, stage, judges, llm, conn, run_id, concurrency, note, embedder,
+                  reranker=None) -> dict[str, tuple[dict, dict]]:
     from langfuse.experiment import Evaluation
 
     from echo.evaluation import langfuse_sync as LF
@@ -262,7 +279,7 @@ def _run_langfuse(qs, cfg, stage, judges, llm, conn, run_id, concurrency, note, 
 
     async def task(*, item, **_):
         qid = item.metadata["id"]
-        rec, raw = await _question(qmap[qid], cfg, stage, judges, llm, conn, run_id, sem, embedder)
+        rec, raw = await _question(qmap[qid], cfg, stage, judges, llm, conn, run_id, sem, embedder, reranker)
         done[qid] = (rec, raw)
         return _trace_view(raw)
 
@@ -284,7 +301,8 @@ def _run_langfuse(qs, cfg, stage, judges, llm, conn, run_id, concurrency, note, 
 def run(cfg: RunConfig, *, stage: str = "judge", judges: list[str] | None = None, only: list[str] | None = None,
         concurrency: int = 6, note: str = "", use_langfuse: bool | None = None) -> Path:
     """stage: retrieval (no LLM, free) | answer (generation only) | judge (everything).
-    With Langfuse set up (and use_langfuse not False) the run is also a Langfuse experiment."""
+    With Langfuse set up (and use_langfuse not False) the run is also a Langfuse experiment.
+    The retrieval stage runs one question at a time, so its retrieval times are single-user latency (KR2)."""
     from echo.evaluation import langfuse_sync as LF
 
     qs = [q for q in Q.load() if not only or q.id in only]
@@ -301,16 +319,19 @@ def run(cfg: RunConfig, *, stage: str = "judge", judges: list[str] | None = None
         if have < total:
             raise RuntimeError(f"{total - have} of {total} chunks have no {cfg.embedder} vector: run `echoctl index embed`")
         embedder = embed.get(cfg.embedder)
+    reranker = rerank.get(cfg.reranker) if cfg.reranker else None
+    if stage == "retrieval":
+        concurrency = 1
 
     if use_langfuse:
-        done = _run_langfuse(qs, cfg, stage, judges, llm, conn, run_id, concurrency, note, embedder)
+        done = _run_langfuse(qs, cfg, stage, judges, llm, conn, run_id, concurrency, note, embedder, reranker)
     else:
         async def all_questions():
             sem, qsem = asyncio.Semaphore(concurrency), asyncio.Semaphore(concurrency)
 
             async def one(q):
                 async with qsem:
-                    return q.id, await _question(q, cfg, stage, judges, llm, conn, run_id, sem, embedder)
+                    return q.id, await _question(q, cfg, stage, judges, llm, conn, run_id, sem, embedder, reranker)
             return dict(await asyncio.gather(*(one(q) for q in qs)))
         done = asyncio.run(all_questions())
     missing = [q.id for q in qs if q.id not in done]
@@ -325,6 +346,7 @@ def run(cfg: RunConfig, *, stage: str = "judge", judges: list[str] | None = None
         "config": cfg.model_dump(), "config_hash": config_hash(cfg),
         "corpus_version": corpus.version_in_db(conn, cfg.chunker), "question_set_version": Q.version(),
         "embedding_version": embedding_version(conn, cfg),
+        "reranker_version": rerank.version(reranker) if reranker else None,
         "judges": judges, "main_judge": cfg.judge, "total_cost_usd": float(total), "langfuse": use_langfuse,
         "summary": summarise(records, judges, stage), "questions": records,
     }

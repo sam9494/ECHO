@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v7 實作報告（重新排序，提前做）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-phase1.html">Phase 1 實作報告</a><a href="impl-report-v1.html">v1 實作報告</a><a href="impl-report-v3.html">v3 實作報告</a><a href="impl-report-v4.html">v4 實作報告</a><b>v7 實作報告</b></nav>
+
+<h1>v7：檢索結果重新排序（reranker），提前做</h1>
+<div class="meta">ECHO · 2026-12-08 · 依據 DECISIONS.md P1-06（v7）、P1-23、eval/RESULTS.md「診斷」一節、02 技術選型報告的檢索流程圖、03 OKR 的 KR2 · 沒有 Jira 卡</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#goal">目標</a></li>
+<li><a href="#now">現況</a></li>
+<li><a href="#decide">關鍵決策點</a></li>
+<li><a href="#files">檔案清單</a></li>
+<li><a href="#iface">介面草稿</a></li>
+<li><a href="#test">測試策略</a></li>
+<li><a href="#accept">驗收對照</a></li>
+<li><a href="#debt">風險與技術債</a></li>
+</ol></div>
+
+<h2 id="goal">1. 目標</h2>
+<p><b>v1 的混合檢索已經把很多正確段落撈進候選清單，只是排得不夠前面。v7 在取前 10 名之前加一步：用一個專門比對「問題和段落」的模型（reranker）把前 50 名重新打分、重新排序。</b></p>
+
+<p>為什麼現在做：逐題診斷（RESULTS.md）發現，42 題裡有 15 題的正確段落不在前 10 名。其中 <b>8 題排在 11–50 名</b>，段落已經在候選裡，只差排序：</p>
+<table>
+<tr><th>正確段落排在</th><th>題數</th><th>v7 救得到嗎</th></tr>
+<tr><td>11–20</td><td>6（g05、g06、g15、g22、g24、s07）</td><td><span class="tag ok">有機會</span></td></tr>
+<tr><td>21–50</td><td>2（g20、h04）</td><td><span class="tag ok">有機會</span></td></tr>
+<tr><td>51 以後、不在候選裡</td><td>7（g07、g11、g12、g13、s04、s08、h02）</td><td><span class="tag bad">救不到</span>：題目和原文用詞不同，要靠改寫問題（之後的實驗）</td></tr>
+</table>
+
+<div class="cmp">
+<div><b>現在：怎麼排序</b>全文檢索和向量各自打分，各取前 50 名，再用 RRF 依「在兩份名單裡的名次」合併。<b>問題和段落從來沒有被放在一起看過</b>：向量是分開算好再比距離的。</div>
+<div><b>v7：多一步</b>把問題和每一段候選段落<b>一起</b>送進 reranker，讓模型直接判斷「這段有沒有回答這個問題」。比較準，但比較慢，所以只排前 50 名。</div>
+</div>
+
+<div class="flow">
+<span class="box">全文檢索前 50</span><span class="arrow">+</span>
+<span class="box">向量前 50</span><span class="arrow">→</span>
+<span class="box">RRF 合併，取前 50</span><span class="arrow">→</span>
+<span class="box new">reranker 重新打分<br><span class="small">bge-reranker-v2-m3，本機</span></span><span class="arrow">→</span>
+<span class="box">前 10 名給 Haiku</span>
+</div>
+<p class="small">一次只改一個地方：語料（v1 的字幕版 <code>fixed-100-15</code>）、混合檢索、prompt、生成模型都不變，只在最後加重新排序。這就是 02 技術選型報告流程圖上原本就畫好的那一格。</p>
+
+<p><b>為什麼提前：</b>P1-06 原本的下一步是 v5（說話者分段），它解決的是「這句話是誰說的」（KR3），不是檢索找不到。檢索是目前最大的瓶頸（P1-19、P1-23），這 8 題又剛好是重新排序能處理的。編號沿用 P1-06 的 v7，不重新編號，免得文件裡的「v5」「v6」意思改變。</p>
+
+<p>驗收條件：</p>
+<ol>
+<li>設定檔可以選擇要不要重新排序、排前幾名；沒設定的舊設定，結果和雜湊都不變。</li>
+<li>檢索評測每一題都記下檢索花的時間（不含生成），算出 p95，對照 KR2（&lt; 1.5 秒）。</li>
+<li>結果檔記下 reranker 的模型和版本。</li>
+<li>依事前講好的條件決定採用與否（決策 4）。</li>
+</ol>
+
+<h2 id="now">2. 現況</h2>
+<table>
+<tr><th>項目</th><th>現在</th><th>v7 之後</th></tr>
+<tr><td>排序</td><td><code>retrieve()</code>：RRF 合併後直接取前 10</td><td>RRF 合併後取前 50 → reranker 打分 → 取前 10</td></tr>
+<tr><td>模型</td><td>BGE-M3（向量），用 sentence-transformers 在本機的 Apple GPU（MPS）上跑</td><td>多一個 <code>BAAI/bge-reranker-v2-m3</code>，同樣用 sentence-transformers（CrossEncoder），套件不用新增。模型約 2.3 GB，已經下載到快取（為了量速度）</td></tr>
+<tr><td>檢索延遲（實測，本機 MPS）</td><td>中位數 0.09 秒</td><td>重新排序前 20 名：+0.5 秒；<b>前 50 名：+1.2 秒</b>（最慢 1.25 秒）；前 88 名（全部候選）：+2.0 秒（最慢 2.3 秒）</td></tr>
+<tr><td>延遲的紀錄</td><td>只有整個回答的 p95（含生成），而且評測是 6 題同時跑，時間會互相影響</td><td>檢索評測改成一題一題跑，記下每題的檢索時間，算 p95</td></tr>
+<tr><td>延遲目標</td><td colspan="2">KR2：查詢延遲 p95 &lt; 1.5 秒。回答的護欄：p95 &lt; 10 秒（現在 7.7 秒）</td></tr>
+</table>
+
+<h2 id="decide">3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：用哪個 reranker</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. bge-reranker-v2-m3，本機跑</b></td><td>和 BGE-M3 同一家，02 報告原本就選它</td><td>免費；多佔約 2.3 GB 記憶體；前 50 名約 1.2 秒</td><td>雲端沒有 GPU 時會慢很多（見第 8 節）</td></tr>
+<tr><td>B. Cohere Rerank 等 API</td><td>呼叫外部服務</td><td>每 1,000 次查詢約 US$2，要新的帳號和 key</td><td>有版權的逐字稿要送到第三方；多一個外部依賴</td></tr>
+<tr><td>C. 請 Haiku 排序</td><td>把 50 段和問題一起給 LLM，請它排出前 10</td><td>每題約 US$0.003，多 2–4 秒</td><td>結果每次可能不同；長清單的排序 LLM 不一定可靠</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>免費、結果固定、資料不出本機，速度在 KR2 以內。先量出「重新排序值多少」，如果值得，上雲端時再決定要用 GPU、縮小名單還是改用 API。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：重新排序前幾名</h3>
+<table>
+<tr><th>選項</th><th>救得到的題目</th><th>檢索延遲（本機 MPS）</th></tr>
+<tr><td>前 20 名</td><td>6 題（排 11–20 的）</td><td>約 0.6 秒</td></tr>
+<tr><td><b>前 50 名</b></td><td>8 題（排 11–50 的）</td><td>約 1.3 秒，最慢約 1.35 秒，在 1.5 秒以內</td></tr>
+<tr><td>全部候選（約 88 名）</td><td>8 題，另外 g07（85）有機會</td><td>約 2.1 秒，最慢約 2.4 秒，<b>超過 KR2</b></td></tr>
+</table>
+<div class="rec"><b>建議前 50 名。</b>多救 2 題（g20、h04），延遲仍在 KR2 以內。全部候選多換到的只有 1 題，卻會超過 KR2。</div>
+</div>
+
+<div class="decision">
+<h3>決策 3：最後的分數怎麼算</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>風險</th></tr>
+<tr><td><b>A. 只看 reranker 的分數</b></td><td>前 50 名照 reranker 分數重排；分數一樣時照原本的名次</td><td>reranker 判斷錯時，沒有原本的排序幫忙</td></tr>
+<tr><td>B. reranker 分數和 RRF 加權混合</td><td>多一個權重參數</td><td>只有 42 題，調權重會配合這些題目（和 D-025 不調 RRF 參數的理由一樣）</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>這是最常見、沒有參數要調的用法。</div>
+</div>
+
+<div class="decision">
+<h3>決策 4：和誰比、怎麼決定採用</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>風險</th></tr>
+<tr><td><b>A. 在 v1 上面加，和 v1 比</b></td><td>語料、檢索都用目前上線的 v1，只多重新排序</td><td>沒用到 v4 比較好的切法；但 v4 沒有採用，不該混進來</td></tr>
+<tr><td>B. 在 v4b 上面加</td><td>v4b 的 Recall 最高</td><td>一次改了三件事（文字來源、切法、重新排序），有變化也不知道是誰造成的</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>一次只改一個地方。如果 v7 採用，之後可以再試「v7 + 照句子切」。</div>
+<p><b>事前講好的條件：</b></p>
+<ol>
+<li>和 v1 比，Recall@10 或 KR6 至少一項明顯變好（信賴區間不跨過 0），而且沒有任何一項明顯變差。</li>
+<li>檢索的 p95 &lt; 1.5 秒（KR2），回答的 p95 &lt; 10 秒（護欄）。延遲超標就不採用，先回報再討論，例如改成半精度或縮小名單。</li>
+<li>費用：檢索評測不花錢；生成約 US$0.03。採用的話要補跑評審（約 US$1.7），<b>會先問你</b>。</li>
+</ol>
+</div>
+
+<h2 id="files">4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增/修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>src/echo/search/rerank.py</code></td><td>新增</td><td><code>Reranker</code> 介面、<code>BgeReranker</code>（CrossEncoder，MPS，一次只讓一個呼叫進來）、模型版本</td><td>60</td></tr>
+<tr><td><code>src/echo/search/retrieve.py</code></td><td>修改</td><td><code>Retrieval</code> 加 <code>reranker</code>、<code>rerank_top</code>；合併後先取前 <code>rerank_top</code> 名，重新排序，再取前 <code>k</code></td><td>±25</td></tr>
+<tr><td><code>src/echo/evaluation/run.py</code></td><td>修改</td><td><code>RunConfig</code> 加兩個欄位；每次評測只載入一次 reranker；結果記下 reranker 版本；檢索階段一題一題跑，記檢索時間和 p95</td><td>±40</td></tr>
+<tr><td><code>src/echo/answer/generate.py</code></td><td>修改</td><td><code>answer()</code> 把 reranker 傳給 <code>retrieve()</code></td><td>±5</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td><code>ask</code> 依設定載入 reranker</td><td>±10</td></tr>
+<tr><td><code>config/v7.yaml</code></td><td>新增</td><td>和 v1 只差 <code>reranker</code>、<code>rerank_top</code></td><td>17</td></tr>
+<tr><td><code>tests/test_rerank.py</code></td><td>新增</td><td>見第 6 節</td><td>80</td></tr>
+<tr><td><code>eval/RESULTS.md</code>、<code>DECISIONS.md</code>、<code>DEBT.md</code>、<code>README.md</code></td><td>修改</td><td>v7 結果、P1-24（本報告，含順序調整）、P1-25（採用與否）、技術債</td><td>+60</td></tr>
+</table>
+<p class="small">不用新增套件，也不用改資料表。</p>
+
+<h2 id="iface">5. 介面草稿</h2>
+<pre># echo/search/rerank.py
+class Reranker(Protocol):
+    name: str                                                   # e.g. "bge-reranker-v2-m3"
+    def score(self, question: str, texts: list[str]) -> list[float]: ...
+
+class BgeReranker:
+    name = "bge-reranker-v2-m3"
+    model_id = "BAAI/bge-reranker-v2-m3"
+    def __init__(self, max_length: int = 512, batch_size: int = 32) -> None   # MPS when available, else CPU
+    def version(self) -> str                                    # model id @ Hugging Face revision
+
+RERANKERS = {"bge-reranker-v2-m3": BgeReranker}
+def get(name: str) -> Reranker
+
+# echo/search/retrieve.py
+class Retrieval(BaseModel):
+    ...
+    reranker: str | None = None    # v7 (P1-24)
+    rerank_top: int = 50           # how many fused candidates the reranker sees
+
+def retrieve(conn, question, r: Retrieval, embedder=None, reranker: Reranker | None = None) -> list[Hit]
+    # hybrid: fuse → top r.rerank_top → reranker scores → sort (ties: fused rank) → top r.k
+    # Hit.score is the reranker score; Hit.rank the new rank</pre>
+<pre># config/v7.yaml（和 v1 的差別）
+version: v7
+reranker: bge-reranker-v2-m3
+rerank_top: 50
+
+# 結果檔多記
+"reranker_version": "BAAI/bge-reranker-v2-m3@&lt;revision&gt;",
+"summary": { ..., "retrieval_latency_p95_ms": 1290 }</pre>
+<pre># 指令
+echoctl eval run --stage retrieval --config config/v7.yaml    # 不花錢，一題一題跑，量檢索延遲
+echoctl eval run --stage retrieval --config config/v1.yaml    # 同樣的方式量 v1 的檢索延遲，當對照
+echoctl eval run --stage answer    --config config/v7.yaml    # 約 US$0.03</pre>
+
+<h2 id="test">6. 測試策略</h2>
+<table>
+<tr><th>測什麼</th><th>怎麼測</th></tr>
+<tr><td>重新排序</td><td>假的 reranker（用問題和段落共同的字數打分）：前 <code>rerank_top</code> 名照分數重排；排在 <code>rerank_top</code> 之後的段落永遠不會進來；分數一樣時照原本的名次；最後取 <code>k</code> 名</td></tr>
+<tr><td>名次和分數</td><td>回傳的 <code>rank</code> 是新名次，<code>score</code> 是 reranker 的分數</td></tr>
+<tr><td>舊設定不變</td><td>v0、v1、v3、v4 的設定雜湊不變（新欄位用預設值）；沒設定 reranker 時，結果和現在一模一樣</td></tr>
+<tr><td>缺 reranker</td><td>設定要 reranker、呼叫時卻沒給，直接報錯，不會默默跳過</td></tr>
+<tr><td>延遲統計</td><td>p95 的算法；檢索階段沒有生成時也有檢索時間</td></tr>
+</table>
+<p class="small">不測真的模型：和 BGE-M3 一樣，CI 不裝 torch，測試用假的模型。真的模型由評測本身驗證。</p>
+
+<h2 id="accept">7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>1. 設定檔可選，舊設定不變</td><td><span class="tag ok">會</span>，另外重跑 v1 的檢索評測確認</td></tr>
+<tr><td>2. 記下每題檢索時間和 p95</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>3. 結果檔記下 reranker 版本</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>4. 依條件決定採用與否</td><td><span class="tag ok">會</span>；評審要補跑的話會先問你</td></tr>
+</table>
+
+<h2 id="debt">8. 風險與技術債</h2>
+<table>
+<tr><th>編號</th><th>欠了什麼</th><th>為什麼現在欠</th><th>什麼時候還</th></tr>
+<tr><td>D-035</td><td>reranker 在沒有 GPU 的機器上很慢：本機 CPU 重新排序 50 段要約 3.2 秒，雲端 2 核心的機器（先前建議的 <code>t4g.large</code>）可能要 10 秒以上，遠超過 KR2</td><td>現在只在本機跑</td><td>上雲端之前：選有 GPU 的機器、縮小名單、改用半精度，或改用 API（決策 1 的 B）。也會影響先前的 AWS 配置建議</td></tr>
+<tr><td>D-036</td><td>沒有比較其他 reranker 或名單長度</td><td>一次只改一個變因；42 題分不出細微差別</td><td>評測集超過 100 題時</td></tr>
+</table>
+<p><b>風險：</b></p>
+<ul>
+<li><b>可能救不到預期的 8 題：</b>reranker 對「用詞不同」也比較敏感，但排在 11–50 名的段落不一定都會被排進前 10；也可能把原本在前 10 名的段落擠出去。評測會量出淨效果。</li>
+<li><b>記憶體：</b>多 2.3 GB。評測時 BGE-M3 和 reranker 會同時載入，約 5 GB，這台 32 GB 的電腦沒問題。</li>
+<li><b>延遲很接近 KR2：</b>實測最慢 1.35 秒，離 1.5 秒只差一點。電腦忙的時候可能超過，所以檢索評測要一題一題跑，而且跑的時候不要同時做轉錄這類重的工作。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

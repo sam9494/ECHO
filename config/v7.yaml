@@ -1,0 +1,16 @@
+# v7：v1 加上重新排序。RRF 合併後的前 50 名交給 bge-reranker-v2-m3 重新打分，取前 10（DECISIONS.md P1-24）。
+# 一次只改一個地方：語料（字幕版 fixed-100-15）、混合檢索、prompt、生成模型都和 v1 相同。
+version: v7
+chunker: fixed-100-15
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v1
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）
+reranker: bge-reranker-v2-m3
+rerank_top: 50   # 合併後的前 50 名交給 reranker

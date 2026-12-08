@@ -224,9 +224,14 @@ def ask(question: str, show_passages: bool = typer.Option(False, "--passages", h
         from echo.search import embed
 
         embedder = embed.get(cfg.embedder)  # loads the model: a few seconds (DEBT D-023)
+    reranker = None
+    if cfg.reranker:
+        from echo.search import rerank
+
+        reranker = rerank.get(cfg.reranker)
     with db.connect() as conn, db.connect() as log:
         res = answer(conn, LLM(DbSink(log)), question, model=cfg.generator, prompt_version=cfg.prompt,
-                     retrieval=cfg.retrieval(), embedder=embedder, effort=cfg.effort)
+                     retrieval=cfg.retrieval(), embedder=embedder, effort=cfg.effort, reranker=reranker)
     if res.error:
         typer.echo(f"error: {res.error}", err=True)
         raise typer.Exit(1)
@@ -378,7 +383,7 @@ def eval_run(
     only: list[str] = typer.Option(None, help="Question ids to run."),
     note: str = "",
     langfuse: bool = typer.Option(True, help="Also record the run as a Langfuse experiment, when Langfuse is set up."),
-    config: Path = typer.Option(None, help="Config file to run; default: the current one (config/v1.yaml)."),
+    config: Path = typer.Option(None, help="Config file to run; default: the current one (config/v7.yaml)."),
 ) -> None:
     """Run the eval set and write eval/results/<run_id>.json."""
     from echo.evaluation import run as R
