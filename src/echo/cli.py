@@ -187,19 +187,25 @@ def _link(url: str, start_s: float | None, page: int | None) -> str:
 
 @app.command()
 def build(size: int = 100, overlap: int = 15,
-          text: str = typer.Option("captions", help="Keynote text: captions (v0) or whisperx (v3 transcripts).")) -> None:
+          text: str = typer.Option("captions", help="Keynote text: captions (v0) or whisperx (v3 transcripts)."),
+          chunker: str = typer.Option("fixed", help="fixed: windows of SIZE words overlapping by OVERLAP (v0); "
+                                                    "sentence: whole sentences up to SIZE words (v4)."),
+          qa_question: bool = typer.Option(False, "--qa-question", help="Earnings-call answers carry the analyst "
+                                                                        "question, searched but not shown (v4).")) -> None:
     """Turn L0 raw files into chunks and load them into PostgreSQL (keynotes + earnings calls, Jensen only).
-    Each text source gets its own chunker name (fixed-100-15, fixed-100-15+whisperx), so both corpora stay."""
+    Each variant gets its own chunker name (fixed-100-15, sent-100+whisperx+q), so all corpora stay."""
     from echo import corpus, db
 
     try:
-        events, turns, chunks = corpus.build(data_dir(), size, overlap, text)
-    except corpus.MissingTranscripts as e:
+        events, turns, chunks = corpus.build(data_dir(), size, overlap, text, chunker, qa_question)
+    except (corpus.MissingTranscripts, ValueError) as e:
         raise typer.BadParameter(str(e)) from e
     with db.connect() as conn:
         db.migrate(conn)
         corpus.write(conn, events, chunks)
     words = sum(len(c.text.split()) for c in chunks)
+    if qa_question:
+        typer.echo(f"{sum(1 for c in chunks if c.context)} chunks carry an analyst question")
     typer.echo(f"{len(events)} events, {len(turns)} turns, {len(chunks)} chunks ({words} words incl. overlap), "
                f"chunker {chunks[0].chunker if chunks else '-'}, corpus {corpus.corpus_version(chunks)}")
 

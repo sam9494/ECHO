@@ -2,7 +2,7 @@
 
 BGE-M3 runs locally with sentence-transformers, which lives in the optional `embed` extra
 (`uv sync --extra embed`): CI and everyday development do not install torch. Tests use a fake embedder.
-The text embedded is the chunk text as is; embedding other text than what is shown is the v4 experiment.
+The text embedded is the chunk text, followed by its search-only context when it has one (v4, P1-22).
 """
 
 from __future__ import annotations
@@ -57,20 +57,25 @@ def literal(vec: list[float]) -> str:
     return "[" + ",".join(f"{x:.7g}" for x in vec) + "]"
 
 
+def embed_text(text: str, context: str | None) -> str:
+    """Chunk text first: if the model's 512-token limit cuts anything, it cuts the end of the context."""
+    return text if not context else f"{text}\n\nQuestion: {context}"
+
+
 def embed_missing(conn, embedder: Embedder, chunker: str, batch: int = 64, progress=None) -> int:
     """Embed this chunker's chunks that have no vector from this embedder yet. Returns how many were embedded."""
     rows = conn.execute(
-        "SELECT c.id, c.text FROM chunks c LEFT JOIN chunk_embeddings v ON v.chunk_id = c.id AND v.embedder = %s "
+        "SELECT c.id, c.text, c.context FROM chunks c LEFT JOIN chunk_embeddings v ON v.chunk_id = c.id AND v.embedder = %s "
         "WHERE c.chunker = %s AND v.chunk_id IS NULL ORDER BY c.id",
         (embedder.name, chunker),
     ).fetchall()
     for i in range(0, len(rows), batch):
         part = rows[i:i + batch]
-        vecs = embedder.embed([t for _, t in part])
+        vecs = embedder.embed([embed_text(t, ctx) for _, t, ctx in part])
         with conn.transaction():
             with conn.cursor() as cur:
                 cur.executemany("INSERT INTO chunk_embeddings (chunk_id, embedder, embedding) VALUES (%s, %s, %s::vector)",
-                                [(cid, embedder.name, literal(v)) for (cid, _), v in zip(part, vecs)])
+                                [(cid, embedder.name, literal(v)) for (cid, _, _), v in zip(part, vecs)])
         if progress:
             progress(min(i + batch, len(rows)), len(rows))
     return len(rows)
@@ -86,10 +91,12 @@ def coverage(conn, embedder: str, chunker: str) -> tuple[int, int]:
 
 
 def version_in_db(conn, embedder: str, chunker: str) -> str:
-    """Which chunks have vectors: changes when chunks are rebuilt or embedded again."""
+    """Which chunks have vectors, and the context they were embedded with: changes when chunks are rebuilt or
+    embedded again. Chunks without context hash as before v4, so older versions stay the same."""
     rows = conn.execute(
-        "SELECT v.chunk_id FROM chunk_embeddings v JOIN chunks c ON c.id = v.chunk_id "
+        "SELECT v.chunk_id, md5(c.context) FROM chunk_embeddings v JOIN chunks c ON c.id = v.chunk_id "
         "WHERE v.embedder = %s AND c.chunker = %s ORDER BY v.chunk_id",
         (embedder, chunker),
     ).fetchall()
-    return hashlib.sha256((embedder + "\n" + "\n".join(r[0] for r in rows)).encode()).hexdigest()[:12]
+    lines = (cid if ctx is None else f"{cid}\t{ctx}" for cid, ctx in rows)
+    return hashlib.sha256((embedder + "\n" + "\n".join(lines)).encode()).hexdigest()[:12]

@@ -19,11 +19,12 @@ class Chunk(BaseModel):
     speaker_id: str
     speaker_status: str
     section: str
-    text: str
+    text: str  # shown to the model, quoted and verified
     start_s: float | None = None
     end_s: float | None = None
     page_start: int | None = None
     page_end: int | None = None
+    context: str | None = None  # searched, never shown: e.g. the analyst question an answer replies to (P1-22)
 
 
 def chunk_id(source_sha256: str, chunker: str, turn_index: int, start_token: int) -> str:
@@ -46,30 +47,31 @@ def windows(n: int, size: int, overlap: int) -> list[tuple[int, int]]:
     return out
 
 
+def make_chunk(turn: Turn, chunker: str, ordinal: int, start: int, end: int, context: str | None = None) -> Chunk:
+    """The chunk of turn.tokens[start:end], with its times or pages."""
+    toks = turn.tokens[start:end]
+    times = [t for t in toks if t.t_s is not None]
+    pages = [t.page for t in toks if t.page is not None]
+    return Chunk(
+        id=chunk_id(turn.source_sha256, chunker, turn.index, start),
+        chunker=chunker,
+        source_sha256=turn.source_sha256,
+        event_id=turn.event_id,
+        turn_index=turn.index,
+        ordinal=ordinal,
+        speaker_id=turn.speaker_id,
+        speaker_status=turn.speaker_status,
+        section=turn.section,
+        text=" ".join(t.text for t in toks),
+        start_s=times[0].t_s if times else None,
+        end_s=max(t.t_end_s or t.t_s for t in times) if times else None,
+        page_start=min(pages) if pages else None,
+        page_end=max(pages) if pages else None,
+        context=context,
+    )
+
+
 def chunk_turn(turn: Turn, size: int = 100, overlap: int = 15, label: str = "") -> list[Chunk]:
     """label: appended to the chunker name to tell corpora apart, e.g. "+whisperx" (DECISIONS.md P1-20)."""
     name = f"fixed-{size}-{overlap}{label}"
-    out = []
-    for i, (a, b) in enumerate(windows(len(turn.tokens), size, overlap)):
-        toks = turn.tokens[a:b]
-        times = [t for t in toks if t.t_s is not None]
-        pages = [t.page for t in toks if t.page is not None]
-        out.append(
-            Chunk(
-                id=chunk_id(turn.source_sha256, name, turn.index, a),
-                chunker=name,
-                source_sha256=turn.source_sha256,
-                event_id=turn.event_id,
-                turn_index=turn.index,
-                ordinal=i,
-                speaker_id=turn.speaker_id,
-                speaker_status=turn.speaker_status,
-                section=turn.section,
-                text=" ".join(t.text for t in toks),
-                start_s=times[0].t_s if times else None,
-                end_s=max(t.t_end_s or t.t_s for t in times) if times else None,
-                page_start=min(pages) if pages else None,
-                page_end=max(pages) if pages else None,
-            )
-        )
-    return out
+    return [make_chunk(turn, name, i, a, b) for i, (a, b) in enumerate(windows(len(turn.tokens), size, overlap))]

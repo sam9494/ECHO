@@ -1,0 +1,14 @@
+# v4a：照句子切塊（每段 100 字以內，重疊最後一句），主題演講用 WhisperX 文字。其他和 v3 相同（DECISIONS.md P1-22）。
+# 和 v3 比，一次只改切法。
+version: v4a
+chunker: sent-100+whisperx
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v1
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）

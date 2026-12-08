@@ -95,3 +95,17 @@ def test_answer_end_to_end_with_a_scripted_model(conn):
     n = len(rows)
     res = answer(conn, LLM(rows.append, {"fake": ScriptedBackend(bad)}, prices), "When?", model="fake:m")
     assert res.hits == [] and not res.answer.found and len(rows) == n  # nothing retrieved: no model call
+
+
+def test_context_is_searched_but_old_chunks_index_as_before(conn):
+    ev = Event(id="2025-01-01-test", title="Test", date=date(2025, 1, 1), kind="keynote", speakers=["jensen-huang"],
+               sources=[SourceRef(adapter="youtube", url="https://www.youtube.com/watch?v=x", tier="T1")])
+    plain = chunk("a", "We don't have anything at the moment.")
+    asked = chunk("b", "We don't have anything at the moment.", chunker="sent").model_copy(
+        update={"context": "Is there a new chip for China after the H20?"})
+    corpus.write(conn, [(ev, "u")], [plain, asked])
+    same = conn.execute("SELECT tsv = to_tsvector('english', text) FROM chunks WHERE id = 'a'").fetchone()[0]
+    assert same  # no context: the same tsvector as before migration 004
+    assert [h.chunk.id for h in search(conn, "chip for China", chunker="sent")] == ["b"]
+    assert search(conn, "chip for China") == []
+    assert conn.execute("SELECT context FROM chunks WHERE id = 'b'").fetchone()[0].startswith("Is there")

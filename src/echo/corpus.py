@@ -13,12 +13,13 @@ from pathlib import Path
 
 import pymupdf
 
-from echo.chunking.fixed import Chunk, chunk_turn
+from echo.chunking import fixed, sentence
+from echo.chunking.fixed import Chunk
 from echo.l0.manifest import Manifest
 from echo.l0.store import RawStore
 from echo.models import Event, RawObject, SourceKind
 from echo.registry import load_aliases, load_events
-from echo.text import captions, pdf_turns
+from echo.text import captions, pdf_turns, qa
 from echo.text.models import Turn
 
 SPEAKER = "jensen-huang"
@@ -35,6 +36,8 @@ def event_url(event: Event, objs: list[RawObject]) -> str:
 
 
 TEXT_LABELS = {"captions": "", "whisperx": "+whisperx"}  # keynote text source → chunker name suffix (P1-20)
+CHUNKERS = ("fixed", "sentence")  # P1-03 / P1-22
+QUESTION_LABEL = "+q"  # answers carry the analyst question as search-only context (P1-22)
 
 
 class MissingTranscripts(RuntimeError):
@@ -76,13 +79,19 @@ def turns_for(event: Event, objs: list[RawObject], store: RawStore, speaker_of, 
     return out
 
 
-def build(data_dir: Path, size: int = 100, overlap: int = 15,
-          text: str = "captions") -> tuple[list[tuple[Event, str]], list[Turn], list[Chunk]]:
+def build(data_dir: Path, size: int = 100, overlap: int = 15, text: str = "captions", chunker: str = "fixed",
+          qa_question: bool = False) -> tuple[list[tuple[Event, str]], list[Turn], list[Chunk]]:
     """Returns (events with their URL, all turns, Jensen chunks).
     text: where keynote text comes from: YouTube captions (v0) or WhisperX transcripts (v3). Earnings calls
-    always come from their PDFs. The chunker name carries the source, so both corpora can live side by side."""
+    always come from their PDFs.
+    chunker: fixed windows of `size` words overlapping by `overlap` (v0), or whole sentences up to `size` words (v4).
+    qa_question: earnings-call answers carry the analyst question they reply to, searched but not shown (v4).
+    The chunker name carries all of this (fixed-100-15, sent-100+whisperx+q), so corpora live side by side."""
     if text not in TEXT_LABELS:
         raise ValueError(f"text must be one of {sorted(TEXT_LABELS)}")
+    if chunker not in CHUNKERS:
+        raise ValueError(f"chunker must be one of {CHUNKERS}")
+    label = TEXT_LABELS[text] + (QUESTION_LABEL if qa_question else "")
     store = RawStore(data_dir)
     objs = Manifest(data_dir / "manifest.jsonl").read()
     names = {a.name.casefold(): a.speaker_id for a in load_aliases()}
@@ -94,9 +103,15 @@ def build(data_dir: Path, size: int = 100, overlap: int = 15,
         events.append((event, event_url(event, mine)))
         ts = turns_for(event, mine, store, speaker_of, text, data_dir)
         turns += ts
+        asked = qa.questions(ts) if qa_question else {}
         for t in ts:
-            if t.speaker_id == SPEAKER:
-                chunks += chunk_turn(t, size, overlap, TEXT_LABELS[text])
+            if t.speaker_id != SPEAKER:
+                continue
+            context = asked.get((t.source_sha256, t.index))
+            if chunker == "sentence":
+                chunks += sentence.chunk_turn(t, size, label=label, context=context)
+            else:
+                chunks += [c.model_copy(update={"context": context}) for c in fixed.chunk_turn(t, size, overlap, label)]
     return events, turns, chunks
 
 
@@ -104,7 +119,7 @@ def corpus_version(chunks: Iterable[Chunk]) -> str:
     """A hash of every chunk's id and text: two runs compare cleanly only on the same corpus."""
     h = hashlib.sha256()
     for c in sorted(chunks, key=lambda c: c.id):
-        h.update(f"{c.id}\t{c.text}\n".encode())
+        h.update(f"{c.id}\t{c.text}\n".encode() if c.context is None else f"{c.id}\t{c.text}\t{c.context}\n".encode())
     return h.hexdigest()[:12]
 
 
@@ -122,18 +137,18 @@ def write(conn, events: list[tuple[Event, str]], chunks: list[Chunk]) -> None:
             conn.execute("DELETE FROM chunks WHERE chunker = %s", (name,))
         with conn.cursor().copy(
             "COPY chunks (id, chunker, source_sha256, event_id, turn_index, ordinal, speaker_id, speaker_status,"
-            " section, text, start_s, end_s, page_start, page_end) FROM STDIN"
+            " section, text, start_s, end_s, page_start, page_end, context) FROM STDIN"
         ) as cp:
             for c in chunks:
                 cp.write_row(
                     (c.id, c.chunker, c.source_sha256, c.event_id, c.turn_index, c.ordinal, c.speaker_id,
-                     c.speaker_status, c.section, c.text, c.start_s, c.end_s, c.page_start, c.page_end)
+                     c.speaker_status, c.section, c.text, c.start_s, c.end_s, c.page_start, c.page_end, c.context)
                 )
 
 
 def version_in_db(conn, chunker: str) -> str:
-    rows = conn.execute("SELECT id, text FROM chunks WHERE chunker = %s ORDER BY id", (chunker,)).fetchall()
+    rows = conn.execute("SELECT id, text, context FROM chunks WHERE chunker = %s ORDER BY id", (chunker,)).fetchall()
     h = hashlib.sha256()
-    for cid, text in rows:
-        h.update(f"{cid}\t{text}\n".encode())
+    for cid, text, context in rows:
+        h.update(f"{cid}\t{text}\n".encode() if context is None else f"{cid}\t{text}\t{context}\n".encode())
     return h.hexdigest()[:12]

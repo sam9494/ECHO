@@ -143,3 +143,18 @@ def test_each_call_reports_its_own_cost_even_when_others_run_at_the_same_time():
     [t.join() for t in ts]
     assert got == {"a": [1.0] * 5, "b": [3.0] * 5}
     assert llm.spent_usd == pytest.approx(20.0)
+
+
+def test_vectors_are_of_text_and_context_and_the_version_tracks_the_context(conn):  # noqa: F811
+    class Recorder(WordEmbedder):
+        def embed(self, texts):
+            self.seen = texts
+            return super().embed(texts)
+    e = Recorder()
+    corpus.write(conn, [(EV, "u")], [chunk("a", "alpha"), chunk("b", "beta").model_copy(update={"context": "why?"})])
+    embed.embed_missing(conn, e, "fixed-100-15")
+    assert sorted(e.seen) == ["alpha", "beta\n\nQuestion: why?"]
+    v1 = embed.version_in_db(conn, "fake", "fixed-100-15")
+    corpus.write(conn, [(EV, "u")], [chunk("a", "alpha"), chunk("b", "beta").model_copy(update={"context": "how?"})])
+    embed.embed_missing(conn, e, "fixed-100-15")
+    assert embed.version_in_db(conn, "fake", "fixed-100-15") != v1

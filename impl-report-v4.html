@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v4 實作報告（照句子切塊 + 法說會提問）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-phase1.html">Phase 1 實作報告</a><a href="impl-report-v1.html">v1 實作報告</a><a href="impl-report-v3.html">v3 實作報告</a><b>v4 實作報告</b></nav>
+
+<h1>v4：照句子切塊，法說會的回答附上分析師的提問</h1>
+<div class="meta">ECHO · 2026-12-07 · 依據 DECISIONS.md P1-03（切法 A、B）、P1-06（v4）、P1-21、DEBT D-009 · 沒有 Jira 卡</div>
+
+<div class="toc"><b>目錄</b>
+<ol>
+<li><a href="#goal">目標</a></li>
+<li><a href="#now">現況</a></li>
+<li><a href="#decide">關鍵決策點</a></li>
+<li><a href="#files">檔案清單</a></li>
+<li><a href="#iface">介面草稿</a></li>
+<li><a href="#test">測試策略</a></li>
+<li><a href="#accept">驗收對照</a></li>
+<li><a href="#debt">風險與技術債</a></li>
+</ol></div>
+
+<h2 id="goal">1. 目標</h2>
+<p><b>v1 到 v3 都在換檢索方法、模型和文字來源，切塊方式一直是「每 100 字一刀」，沒有動過。v4 改兩件事，分成兩步各自量：</b></p>
+<ol>
+<li><b>v4a 照句子切：</b>段落只在句尾結束。這要靠 v3 轉錄出來的標點，所以 v3 雖然沒有採用，這一步要用它的文字。</li>
+<li><b>v4b 法說會的回答附上分析師的提問：</b>提問只放進「拿來檢索的文字」（向量和全文檢索），顯示給模型的原文、引用和逐字驗證都不變。這就是 P1-06 寫的「嵌入的文字和顯示的文字分開」。</li>
+</ol>
+
+<p>為什麼是這兩件事：</p>
+<ul>
+<li><b>法說會是目前最弱的地方。</b>v1 的 Recall@10，主題演講題是 0.63，法說會題只有 <b>0.36</b>；14 題法說會題裡有 <b>8 題一個正確段落都沒找到</b>。</li>
+<li><b>法說會找不到的原因，有很大一部分是關鍵字在提問裡，不在回答裡：</b></li>
+</ul>
+
+<div class="cmp">
+<div><b>分析師的提問（現在不會被檢索到）</b>Jensen, I wanted to ask about <u>China</u>. It sounds like the July guidance assumes there's no <u>SKU replacement for the H20</u>…</div>
+<div><b>黃仁勳的回答（h02 的標準答案）</b>We don't have anything at the moment, but we're considering it.</div>
+</div>
+<p class="small">h02「H20 被禁之後，NVIDIA 有沒有在做給中國的新晶片？」回答裡沒有 China、H20、chip，檢索不可能找到。g06（ASIC）、g07（CapEx）、g15（$3–4 兆）也是類似情況。</p>
+
+<ul>
+<li><b>現在 89% 的段落在句子中間結束</b>（轉錄版 2,156 段裡有 1,910 段）。答案的一句話常常被切成兩半，分在兩段裡，兩段都只有半句。</li>
+</ul>
+
+<div class="cmp">
+<div><b>現在（固定 100 字）</b><u>reaching an inflection point.</u> We've been working with quantum computing companies all over the world …</div>
+<div><b>v4a（照句子）</b>Quantum computing is reaching an inflection point. We've been working with quantum computing companies all over the world …</div>
+</div>
+<p class="small">GTC Paris 2025，同一段。現在的段落從半句開始，前半句在上一段。</p>
+
+<div class="flow">
+<span class="box">v3 轉錄文字<br><span class="small">已經在資料庫</span></span><span class="arrow">→</span>
+<span class="box new">v4a 照句子切<br><span class="small">和 v3 比</span></span><span class="arrow">→</span>
+<span class="box new">v4b 加上提問<br><span class="small">和 v4a 比</span></span><span class="arrow">→</span>
+<span class="box">採用與否<br><span class="small">留下的版本和 v1 比</span></span>
+</div>
+<p class="small">檢索方法（混合 RRF）、prompt、生成模型（Haiku）、評測集都不變。</p>
+
+<p>驗收條件：</p>
+<ol>
+<li>兩份新語料（<code>sent-100+whisperx</code>、<code>sent-100+whisperx+q</code>）都建好、算好向量，和舊語料並存。</li>
+<li>新語料的段落只在句尾結束（唯一的例外是單句超過 100 字被硬切）。</li>
+<li>法說會裡有提問的 48 段黃仁勳回答都附上提問；開場、結語不附。</li>
+<li>改了資料表之後，重跑 v1 的檢索評測，數字完全一樣（舊語料不受影響）。</li>
+<li>依事前講好的條件決定採用與否（決策 4），結果寫進 RESULTS.md 和 DECISIONS.md。</li>
+</ol>
+
+<h2 id="now">2. 現況</h2>
+<table>
+<tr><th>項目</th><th>現在</th><th>v4 之後</th></tr>
+<tr><td>切法</td><td><code>chunking/fixed.py</code>：每 100 字，重疊 15 字，不跨發言段</td><td>多一個 <code>chunking/sentence.py</code>；固定切法保留</td></tr>
+<tr><td>句子</td><td>WhisperX 每 100 字有 8.2 個句尾標點；單句最長 90 字。法說會 PDF 單句最長 100 字</td><td>不會出現 100 字以上的句子被硬切（目前的資料）</td></tr>
+<tr><td>法說會的問答</td><td>只保留黃仁勳的發言段，分析師的提問被丟掉。51 段問答裡，主持人宣布「下一個問題來自 X」後面那段就是提問；48 段可以這樣配上，另外 3 段是結語或一個字的回覆</td><td>提問存進新欄位 <code>chunks.context</code>，只拿來檢索</td></tr>
+<tr><td>全文檢索</td><td><code>chunks.tsv</code> 由 <code>text</code> 自動產生</td><td>由 <code>text</code> + <code>context</code> 產生；<code>context</code> 是空的（所有舊語料）就和現在一模一樣</td></tr>
+<tr><td>向量</td><td>BGE-M3 只算 <code>text</code>，上限 512 token</td><td>有 <code>context</code> 時算「原文 + 提問」，原文放前面</td></tr>
+<tr><td>評測的命中判斷</td><td>同場次 + 時間重疊或連續 8 個字相同，只看 <code>text</code></td><td>不變。提問不算命中，不會讓分數虛胖</td></tr>
+</table>
+<p class="small">不做：在檢索文字裡加場次標題。50 題裡只有 3 題提到場次或年份，這份評測集量不出效果，記成技術債（D-030）。</p>
+
+<h2 id="decide">3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：主題演講用哪份文字</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. WhisperX 轉錄（v3）</b></td><td>直接用資料庫裡的轉錄結果</td><td>沒有額外成本</td><td>如果 v4 被採用，等於同時把 v3 的文字也一起上線。不過 v3 和 v1 已經量過，沒有明顯差別（P1-21），所以這個風險已經量化過了</td></tr>
+<tr><td>B. YouTube 字幕</td><td>照字幕的標點切</td><td>不用動 v3</td><td>8 場自動字幕幾乎沒有標點（D-009），照句子切不起來，實驗會失真</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>照句子切需要標點，而 v3 正是為了這個才做的（P1-06：「v4 要先有 v3 的標點」）。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：怎麼照句子切</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 湊滿 100 字以內，重疊最後一句（最多 30 字）</b></td><td>一句一句往段落裡放，再放下一句會超過 100 字就收尾。下一段從上一段的最後一句開始；如果那句超過 30 字，就不重疊</td><td>試算：2,291 段（現在 2,156），長度中位數 93 字，平均重疊 11 字，和現在的 15 字差不多</td><td>P1-03 擔心長句重疊成本高；30 字的上限擋掉了這個問題</td></tr>
+<tr><td>B. 不重疊</td><td>同上，但段落之間不重疊</td><td>段落最少</td><td>答案剛好跨兩段時，兩段都不完整</td></tr>
+<tr><td>C. 維持固定 100 字，只把切點挪到最近的句尾</td><td>改動最小</td><td>—</td><td>和現在差太少，實驗量不出東西</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>這是 P1-03 原本設計的基準線切法（「切在句子邊界，重疊一句」），當時因為字幕沒有標點才退回固定 100 字。段落大小和現在差不多，比較才公平。</div>
+<p class="small">句尾的判斷：字尾是 <code>. ? !</code>（後面可以接引號或括號），但排除 Mr.、U.S.、e.g.、Inc. 這類縮寫。小數（$0.5）的句點在字中間，本來就不會被當成句尾。</p>
+</div>
+
+<div class="decision">
+<h3>決策 3：分析師的提問怎麼附上去</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 附完整提問，只用在檢索</b></td><td>同一個回答的每一段都附上同一段提問。向量算「原文 + 提問」，全文檢索也包含提問。模型看到的、引用的、驗證的都還是原文</td><td>不花錢，結果固定</td><td>提問中位數 91 字、最長 286 字。原文放前面，超過 512 token 時只會截掉最長那幾個提問的尾巴，原文不受影響</td></tr>
+<tr><td>B. 只附提問的前 60 字</td><td>同上，截短</td><td>向量比較不會被提問蓋過</td><td>提問開頭常常是客套話（Thanks for taking my question…），真正的問題在後面</td></tr>
+<tr><td>C. 用 Haiku 把提問濃縮成一句</td><td>建語料時呼叫 LLM，結果存檔</td><td>約 US$0.01</td><td>建語料要依賴 LLM，每次結果可能不同，還要多做快取</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>最簡單、結果固定、不花錢。如果 v4b 讓排序變亂（例如一個提問問了三件事，所有段落都沾到三個主題），MRR 會顯示出來，到時再考慮 C。</div>
+<p class="small">這次不讓生成模型看到提問：模型看到的段落維持原樣，一次只改檢索這一個變因（記成 D-031）。</p>
+</div>
+
+<div class="decision">
+<h3>決策 4：怎麼比較、怎麼決定採用</h3>
+<table>
+<tr><th>選項</th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 分兩步，各自和前一步比</b></td><td>v4a 和 v3 比，v4b 和 v4a 比。每一步都跑檢索（不花錢）和生成（約 US$0.03）</td><td>約 US$0.06，多建一份語料（約 3 分鐘算向量）</td><td>42 題太少，單一步的差別多半看不出顯著，只能看方向</td></tr>
+<tr><td>B. 一步到位</td><td>兩件事一起做，直接和 v1 比</td><td>約 US$0.03</td><td>有變化也不知道是哪一個造成的；違反 P1-04「一次改一個地方」</td></tr>
+</table>
+<div class="rec"><b>建議 A。</b>多花 US$0.03 就能知道兩個改動各自值多少。</div>
+<p><b>事前講好的條件：</b></p>
+<ol>
+<li>每一步只要沒有任何一項指標明顯變差（和前一步比，信賴區間沒有整個落在變差那一側），就保留。</li>
+<li>最後保留下來的版本和 <b>v1</b>（目前上線的設定）比：Recall@10 或 KR6 至少一項明顯變好（信賴區間不跨過 0），而且沒有任何一項明顯變差，才採用。</li>
+<li>另外列出法說會題（19 題）的 Recall@10，這是 v4b 主要想改善的地方，只看方向，不當採用條件。</li>
+<li>採用的話，照規則要補跑評審（約 US$1.7），<b>會先問你</b>。</li>
+</ol>
+</div>
+
+<h2 id="files">4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增/修改</th><th>職責</th><th>大約行數</th></tr>
+<tr><td><code>src/echo/db/migrations/004_chunk_context.sql</code></td><td>新增</td><td><code>chunks</code> 加 <code>context</code> 欄；<code>tsv</code> 改由 <code>text</code> + <code>context</code> 產生</td><td>10</td></tr>
+<tr><td><code>src/echo/chunking/sentence.py</code></td><td>新增</td><td>找句尾、把句子湊成段落、重疊最後一句</td><td>80</td></tr>
+<tr><td><code>src/echo/chunking/fixed.py</code></td><td>修改</td><td><code>Chunk</code> 加 <code>context</code>；建立 Chunk 的程式抽成共用函式</td><td>±20</td></tr>
+<tr><td><code>src/echo/text/qa.py</code></td><td>新增</td><td>法說會問答：每段黃仁勳的回答對到哪一段提問</td><td>40</td></tr>
+<tr><td><code>src/echo/corpus.py</code></td><td>修改</td><td><code>build()</code> 可以選切法、要不要附提問；寫入 <code>context</code></td><td>±30</td></tr>
+<tr><td><code>src/echo/search/embed.py</code></td><td>修改</td><td>有 <code>context</code> 時算「原文 + 提問」；向量版本的雜湊也算進 <code>context</code></td><td>±10</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td><code>build --chunker sentence --qa-question</code></td><td>+10</td></tr>
+<tr><td><code>config/v4a.yaml</code>、<code>config/v4b.yaml</code></td><td>新增</td><td>和 v3 只差 <code>chunker</code></td><td>2 × 15</td></tr>
+<tr><td><code>tests/test_sentence.py</code>、<code>tests/test_qa.py</code>、<code>tests/test_db.py</code></td><td>新增／修改</td><td>見第 6 節</td><td>150</td></tr>
+<tr><td><code>eval/RESULTS.md</code>、<code>DECISIONS.md</code>、<code>DEBT.md</code>、<code>README.md</code></td><td>修改</td><td>v4 結果、P1-22（本報告）、P1-23（採用與否）、技術債、新指令</td><td>+70</td></tr>
+</table>
+<p class="small">不用新增套件。全文檢索的查詢（<code>search/fts.py</code>）和評測的命中判斷都不用改。</p>
+
+<h2 id="iface">5. 介面草稿</h2>
+<pre>-- 004_chunk_context.sql
+ALTER TABLE chunks ADD COLUMN context text;          -- searched, never shown: e.g. the analyst question an answer replies to
+DROP INDEX chunks_tsv;
+ALTER TABLE chunks DROP COLUMN tsv;
+ALTER TABLE chunks ADD COLUMN tsv tsvector
+    GENERATED ALWAYS AS (to_tsvector('english', text || ' ' || coalesce(context, ''))) STORED;
+CREATE INDEX chunks_tsv ON chunks USING gin (tsv);</pre>
+<pre># echo/chunking/fixed.py
+class Chunk(BaseModel):
+    ...
+    text: str                    # shown to the model, quoted, verified
+    context: str | None = None   # only searched (P1-22)
+
+# echo/chunking/sentence.py
+def sentence_ends(tokens: list[Token]) -> list[tuple[int, int]]          # [start, end) token range of each sentence
+def pack(sentences, size: int = 100, max_overlap: int = 30) -> list[tuple[int, int]]
+def chunk_turn(turn: Turn, size: int = 100, label: str = "", context: str | None = None) -> list[Chunk]
+    # chunker name: sent-100{label}
+
+# echo/text/qa.py
+def questions(turns: list[Turn]) -> dict[tuple[str, int], str]
+    # (source_sha256, turn index) of each answer → the analyst question it replies to.
+    # The question is the turn right after an operator turn that announces one ("... question comes from ...").
+    # Every turn up to the next operator turn answers it.
+
+# echo/search/embed.py
+def embed_text(text: str, context: str | None) -> str     # text, then "\n\nQuestion: " + context
+
+# echo/corpus.py
+def build(data_dir, size=100, overlap=15, text="captions", chunker: Literal["fixed", "sentence"] = "fixed",
+          qa_question: bool = False) -> ...
+    # chunker names: fixed-100-15+whisperx | sent-100+whisperx | sent-100+whisperx+q</pre>
+<pre># 指令（照順序）；資料表的變更在 build 開頭自動套用（db.migrate）
+echoctl build --text whisperx --chunker sentence                 # v4a
+echoctl build --text whisperx --chunker sentence --qa-question   # v4b
+echoctl index embed --chunker sent-100+whisperx
+echoctl index embed --chunker sent-100+whisperx+q
+echoctl eval run --stage retrieval --config config/v1.yaml       # 確認舊語料不受影響
+echoctl eval run --stage retrieval --config config/v4a.yaml      # 不花錢
+echoctl eval run --stage answer    --config config/v4a.yaml      # 約 US$0.03
+echoctl eval run --stage retrieval --config config/v4b.yaml
+echoctl eval run --stage answer    --config config/v4b.yaml      # 約 US$0.03</pre>
+
+<h2 id="test">6. 測試策略</h2>
+<table>
+<tr><th>測什麼</th><th>怎麼測</th></tr>
+<tr><td>句尾判斷</td><td>自己寫的短句：一般句尾、問號、引號結尾、縮寫（U.S.、Mr.）、小數（$0.5）、最後沒有標點的半句</td></tr>
+<tr><td>湊段落</td><td>每段不超過 100 字；只在句尾結束；重疊剛好是上一段的最後一句；最後一句超過 30 字時不重疊；單句超過 100 字時硬切；每個字都至少出現在一段裡</td></tr>
+<tr><td>時間、頁碼、id</td><td>和固定切法一樣：段落的開始和結束時間、頁碼範圍正確；同樣的輸入產生同樣的 id</td></tr>
+<tr><td>提問配對</td><td>假的法說會：主持人宣布 → 分析師提問 → Colette 先答 → 黃仁勳再答，兩段都配到同一個提問；「沒有其他問題了，交還給 Toshiya」之後的結語不配；開場讀稿不配</td></tr>
+<tr><td>資料表</td><td>真的資料庫：<code>context</code> 是空的時候，<code>tsv</code> 和改之前一樣；有 <code>context</code> 時，只出現在提問裡的字也搜得到</td></tr>
+<tr><td>向量文字</td><td>有提問時原文在前、提問在後；向量版本的雜湊會因為提問改變而改變</td></tr>
+</table>
+<p class="small">不另外寫測試：評測本身（v1 檢索重跑數字一樣）就是舊語料沒被影響的整合測試。</p>
+
+<h2 id="accept">7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>1. 兩份新語料建好、算好向量</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>2. 段落只在句尾結束</td><td><span class="tag ok">會</span>，建好後用程式數一次（現在是 89% 在句子中間結束）</td></tr>
+<tr><td>3. 48 段回答附上提問</td><td><span class="tag ok">會</span>，建好後用程式數一次</td></tr>
+<tr><td>4. v1 的檢索評測重跑數字一樣</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>5. 依條件決定採用與否</td><td><span class="tag ok">會</span>；評審要補跑的話會先問你</td></tr>
+</table>
+
+<h2 id="debt">8. 風險與技術債</h2>
+<table>
+<tr><th>編號</th><th>欠了什麼</th><th>為什麼現在欠</th><th>什麼時候還</th></tr>
+<tr><td>D-030</td><td>檢索文字沒有加場次標題（例如「GTC 2025 主題演講，2025-03-18」）</td><td>50 題裡只有 3 題提到場次或年份，量不出效果</td><td>評測集加入針對場次的題目時</td></tr>
+<tr><td>D-031</td><td>生成模型看不到分析師的提問，只看得到回答原文</td><td>一次只改檢索一個變因</td><td>v4b 採用後，如果法說會題還是常常回答「找不到」，再做一次 A/B，讓模型也看到提問</td></tr>
+<tr><td>D-032</td><td>句尾判斷是簡單的規則，加上一份短的縮寫清單</td><td>目前的資料沒有遇到問題（沒有句子超過 100 字）</td><td>加入新類型的語料時（例如 v5 的座談），先檢查一次句子長度的分布</td></tr>
+</table>
+<p><b>風險：</b></p>
+<ul>
+<li><b>一個提問問了好幾件事：</b>同一個回答的每一段都會沾到所有主題，排序可能變亂。MRR 會反映出來；有的話考慮決策 3 的 C。</li>
+<li><b>42 題太少：</b>單一步的改變多半看不出顯著。所以採用條件看的是累積的結果（最後的版本和 v1 比），每一步只要求不明顯變差。</li>
+<li><b>v4 被採用就等於 v3 的文字也一起上線：</b>D-009（錯字、沒有標點）和 D-010（時間只到每一行）會在那時一起還掉。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>
