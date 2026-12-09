@@ -291,12 +291,12 @@ def ask(question: str, show_passages: bool = typer.Option(False, "--passages", h
         for n, c in enumerate(used, 1):
             h = res.chunk_for(c)
             unverified = "  (speaker not verified)" if h.chunk.speaker_status == "assumed" else ""
-            typer.echo(f"[{n}] {h.event_title}, {h.event_date}  {_link(h.event_url, h.chunk.start_s, h.chunk.page_start)}{unverified}")
+            typer.echo(f"[{n}] {h.event_title}, {h.event_date}  {_link(h.event_url, h.shown_start_s, h.chunk.page_start)}{unverified}")
     if show_passages:
         if res.rewrites or res.rewrite_error:
             typer.echo("\nsearched also for: " + ("; ".join(res.rewrites) or f"(rewriting failed: {res.rewrite_error})"))
         for i, h in enumerate(res.hits, 1):
-            typer.echo(f"\n--- p{i} {h.event_title} ({h.chunk.event_id})\n{h.chunk.text}")
+            typer.echo(f"\n--- p{i} {h.event_title} ({h.chunk.event_id})\n{h.shown_text}")
     typer.echo(f"\n{res.latency_ms} ms, US${res.cost_usd:.4f}", err=True)
 
 

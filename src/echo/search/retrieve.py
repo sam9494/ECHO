@@ -27,6 +27,7 @@ class Retrieval(BaseModel):
     # v7c (P1-29): what the reranker scores passages against
     rerank_query: Literal["question", "question+rewrites"] = "question"
     rerank_context: bool = False  # v7e (P1-33): the reranker reads "context\ntext"; nothing else reads context
+    expand_words: int = 0  # v7g (P1-38): widen each of the top k with this many words from each neighbour
 
     @model_validator(mode="after")
     def _needs_embedder(self) -> Retrieval:
@@ -59,9 +60,18 @@ class Found(BaseModel):
 
 def find(conn, question: str, r: Retrieval, embedder: Embedder | None = None, reranker: Reranker | None = None,
          llm=None, run_id: str | None = None, rewrites: list[str] | None = None) -> Found:
-    """retrieve(), after rewriting the question when r says so. Every caller that finds passages goes through
-    here, so search and answers use the same retrieval (P1-26).
+    """retrieve(), after rewriting the question when r says so, then the passages widened when r says so (v7g).
+    Every caller that finds passages goes through here, so search and answers use the same retrieval (P1-26).
     rewrites: queries stored by an earlier run, used instead of calling the model (evals only, P1-35)."""
+    found = _find(conn, question, r, embedder, reranker, llm, run_id, rewrites)
+    if r.expand_words:
+        from echo.search.expand import expand
+
+        found.hits = expand(conn, found.hits, r.expand_words)
+    return found
+
+
+def _find(conn, question: str, r: Retrieval, embedder, reranker, llm, run_id, rewrites) -> Found:
     if not r.rewrite:
         return Found(hits=retrieve(conn, question, r, embedder, reranker))
     if rewrites is not None:

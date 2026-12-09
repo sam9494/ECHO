@@ -57,12 +57,14 @@ class RunConfig(BaseModel):
     rewrite_model: str | None = None
     rerank_query: str = "question"  # v7c (P1-29): "question+rewrites" scores passages against both
     rerank_context: bool = False  # v7e (P1-33): the reranker reads each chunk's context too
+    expand_words: int = 0  # v7g (P1-38): widen each passage with its neighbours' words
 
     def retrieval(self) -> Retrieval:
         return Retrieval(method=self.retriever, k=self.k, chunker=self.chunker, embedder=self.embedder,
                          candidates=self.candidates, rrf_k=self.rrf_k, reranker=self.reranker,
                          rerank_top=self.rerank_top, rewrite=self.rewrite, rewrite_model=self.rewrite_model,
-                         rerank_query=self.rerank_query, rerank_context=self.rerank_context)
+                         rerank_query=self.rerank_query, rerank_context=self.rerank_context,
+                         expand_words=self.expand_words)
 
 
 def load_config(path: Path | str = CONFIG) -> RunConfig:
@@ -257,8 +259,9 @@ def raw_record(q: Q.Question, res: AnswerResult) -> dict:
             "answer": res.answer.model_dump() if res.answer else None,
             "violations": [v.model_dump() for v in res.violations], "error": res.error,
             "hits": [{"label": label(i), "id": h.chunk.id, "event_id": h.chunk.event_id, "title": h.event_title,
-                      "date": h.event_date, "url": h.event_url, "start_s": h.chunk.start_s, "page": h.chunk.page_start,
-                      "speaker_status": h.chunk.speaker_status, "text": h.chunk.text} for i, h in enumerate(res.hits)]}
+                      "date": h.event_date, "url": h.event_url, "start_s": h.shown_start_s, "page": h.chunk.page_start,
+                      "chunk_start_s": h.chunk.start_s,  # v7g: start_s and text are what the generator saw
+                      "speaker_status": h.chunk.speaker_status, "text": h.shown_text} for i, h in enumerate(res.hits)]}
 
 
 def evaluations(rec: dict) -> list[tuple[str, float]]:

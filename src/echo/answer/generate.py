@@ -72,8 +72,8 @@ def format_passage(label: str, *, event: str, date: str, where: str, speaker_sta
 
 def hit_passage(i: int, h: Hit) -> str:
     c = h.chunk
-    return format_passage(label(i), event=h.event_title, date=h.event_date, where=where_of(c.page_start, c.start_s),
-                          speaker_status=c.speaker_status, text=c.text)
+    return format_passage(label(i), event=h.event_title, date=h.event_date, where=where_of(c.page_start, h.shown_start_s),
+                          speaker_status=c.speaker_status, text=h.shown_text)
 
 
 def passages(hits: list[Hit]) -> str:
@@ -103,7 +103,7 @@ def answer(conn, llm: LLM, question: str, *, model: str, prompt_version: str = "
         ans, cost, err = c.output, cost + c.cost_usd, None
     except Exception as e:  # logged in llm_calls already; the eval counts it as a failed answer
         ans, err = None, f"{type(e).__name__}: {e}"
-    violations = verify(ans, {label(i): h.chunk.text for i, h in enumerate(hits)}) if ans else []
+    violations = verify(ans, {label(i): h.shown_text for i, h in enumerate(hits)}) if ans else []
     return AnswerResult(question=question, hits=hits, answer=ans, violations=violations, shown=ans is not None and not violations,
                         latency_ms=int((time.monotonic() - t0) * 1000), cost_usd=cost, error=err, retrieval_ms=retrieval_ms,
                         rewrites=rewrites, rewrite_error=rw_error)

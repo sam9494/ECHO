@@ -1,0 +1,20 @@
+# v7g：v7f 加上段落前後延伸：選出的前 10 段各接上前後段的 40 個字（DECISIONS.md P1-38）。
+# 一次只改一個地方：檢索、排序、改寫、prompt、模型都和 v7f 相同；Recall、MRR 照原段落算。
+version: v7g
+chunker: fixed-100-15+ctx
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v2
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）
+reranker: bge-reranker-v2-m3
+rerank_top: 30   # 合併後的前 30 名交給 reranker（v7e：段落多了上下文，減少段落數讓延遲和 v7b 一樣）
+rewrite: rewrite_v1
+rewrite_model: anthropic:claude-haiku-5-5
+rerank_context: true
+expand_words: 40  # 離線看過 35 題後選的（D-043）

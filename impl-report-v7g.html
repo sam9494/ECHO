@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v7g 實作報告（段落前後延伸，修切段邊界）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+<style>
+  .seg { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+  .seg .hit { background: var(--ok-bg); }
+  .seg .miss { background: var(--bad-bg); }
+  .seg .ext { background: var(--warn-bg); }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-d041.html">D-041 holdout 報告</a><b>v7g 實作報告</b></nav>
+<h1>v7g：把找到的段落往前後延伸，修切段邊界</h1>
+<div class="meta">2026-12-09 · 建立在 v7f（現行 CONFIG）之上 · 對應 holdout 唯一的 KR6 失誤 vs04 · 預計花費 約 US$0.05（不跑評審）</div>
+
+<div class="toc"><ol>
+<li>目標</li><li>現況</li><li>關鍵決策點</li><li>檔案清單</li><li>介面草稿</li><li>測試策略</li><li>驗收對照</li><li>風險與技術債</li>
+</ol></div>
+
+<h2>1. 目標</h2>
+<p>答案的關鍵句剛好被切在兩段中間、而系統只找到前面那段時，回答模型仍然看得到完整的句子。做法是不改切段方式，也不重建索引，只在檢索完成後把每一段往前後各延伸 N 個字，再交給回答模型和程式驗證。</p>
+<p>驗收條件：</p>
+<ul>
+<li>holdout 的 vs04 不再錯誤地回答「找不到」（KR6）</li>
+<li>舊題組和 holdout 上，KR5、KR6、驗證擋下的回答數都沒有變差</li>
+<li>檢索評估指標（Recall、MRR）的算法不受影響，延伸前後可以直接比較</li>
+<li>生成時間的 p95 仍在 12 秒的回答時間門檻內</li>
+</ul>
+
+<h2>2. 現況</h2>
+<p>vs04 問的是：在印度的演講裡，他說 NVIDIA 看到 AlexNet 之後決定了什麼。v7f 在 holdout 上的檢索結果如下（語料 <code>fixed-100-15+ctx</code>，2024-10-31 AI Summit India）：</p>
+<div class="seg">
+<b>#14</b> <span class="hit">573–619 s，有找到（排第 2）</span> … we had the benefit of taking a step back and asking ourselves what are we witnessing why is<br>
+<b>#15</b> <span class="hit">612–652 s，有找到（排第 3）</span> … so that we could reinvent Computing all together <span class="ext">12 years ago we</span><br>
+<b>#16</b> <span class="miss">646–683 s，沒有找到</span> the Computing stack so that we could reinvent Computing all together <span class="miss">12 years ago we decided to dedicate our entire company to go pursue this Vision</span> …
+</div>
+<p>重點那句的開頭在 #15 的最後，後半句在 #16。Recall 是用「時間重疊 5 秒」計算，所以這題算有找到；但回答模型手上只有「12 years ago we」，兩版都照規則回答找不到。</p>
+
+<h3>離線估算（US$0，用已存的檢索結果和資料庫裡的段落）</h3>
+<p>做法：對每一題有標準引文的題目，檢查標準引文是否完整出現在某一段裡。段落和前後段重疊的 15 個字已先扣掉，所以延伸出來的字不會和原段重複。</p>
+<table>
+<tr><th>每段延伸</th><th>舊題組（19 題有引文）</th><th>holdout（16 題有引文）</th></tr>
+<tr><td>不延伸（v7f 現況）</td><td>17</td><td>15</td></tr>
+<tr><td>前後各 20 字</td><td>17</td><td>16（vs04 救回）</td></tr>
+<tr><td>只往後 40 字</td><td>17</td><td>16</td></tr>
+<tr><td><b>前後各 40 字</b></td><td><b>18（g06 救回）</b></td><td><b>16</b></td></tr>
+<tr><td>前後各 85 字（相鄰段整段納入）</td><td>18</td><td>16</td></tr>
+</table>
+<p class="small">g06 是財報電話會議的逐字稿（PDF），標準引文在原段的前面。g23 延伸後仍然找不到完整引文，原因不在切段。g06 原本就答得出來（舊題組的 KR6 已經是 0），所以這次可以期待的改善在舊題組大概是 0 題、在 holdout 是 1 題。<b>只有 1 題，不可能達到統計顯著</b>，所以採用與否要看決策點 4。</p>
+
+<p>代價（用 v7f holdout 的實際紀錄估算）：一次回答平均輸入 3,662 tokens、花 US$0.00065。前後各延伸 40 字，10 段大約多 800 字（約 1,050 tokens），每次回答多約 US$0.0001，仍在 US$0.02 的單題上限內。多一次 SQL 查詢鄰段，只需要幾毫秒。</p>
+
+<h2>3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：怎麼修</h3>
+<table>
+<tr><th></th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 檢索後延伸</b></td><td>檢索、重新排序都不變，最後的前 10 段各接上前後段的 N 個字</td><td>不用重建；US$0；約 150 行</td><td>延伸出來的字可能是別的話題，模型可能會拿來多做詮釋</td></tr>
+<tr><td>B. 改用依句子切段</td><td>v4 的 <code>sentence</code> 切法，加上上下文說明</td><td>重建語料、重算 embedding，上下文說明要重跑（v7d 花了 US$0.718）</td><td>v4 已經試過，沒有顯著改善；所有排名都會重算，需要重新驗證 v7b 到 v7f 的每一步</td></tr>
+<tr><td>C. 加大重疊（100-30）</td><td>重疊 15 字改成 30 字</td><td>和 B 相同</td><td>段數多約 18%，延遲變高；15 到 30 字的句子仍然會被切開</td></tr>
+</table>
+<div class="rec">建議 <b>A</b>。這是唯一不動檢索的做法，所以 Recall、MRR 和 v7f 完全一樣，「一次只改一處」最乾淨。B 和 C 的花費是 A 的 10 倍以上，又會牽動整條已經調好的檢索流程。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：延伸多少字</h3>
+<div class="cmp">
+<div><b>A. 前後各 40 字</b>救回 2/2 題（g06、vs04）。每段大約變成 180 字。</div>
+<div><b>B. 前後各 20 字</b>只救回 vs04。比較省，但 g06 這種「引文在段落前面」的情況救不回來。</div>
+</div>
+<div class="rec">建議 <b>A（40 字）</b>。85 字（相鄰段整段納入）沒有多救任何一題，只是讓輸入變成三倍。注意：40 是看了這 35 題之後選的，屬於事後挑選，這點寫進技術債 D-043。</div>
+</div>
+
+<div class="decision">
+<h3>決策 3：引用的時間點要不要跟著往前移</h3>
+<p>延伸後，一段文字會從原段開始前約 15 秒的地方開始。資料庫只存每段的開始和結束時間，沒有每個字的時間。</p>
+<div class="cmp">
+<div><b>A. 用鄰段時間做線性內插</b>估算延伸部分第一個字的時間，作為顯示用的「at mm:ss」。誤差大約幾秒，但點下去會落在引文附近。</div>
+<div><b>B. 沿用原段的開始時間</b>最簡單。如果模型引用的是往前延伸的那部分，點下去會落在引文之後 10 到 15 秒。</div>
+</div>
+<div class="rec">建議 <b>A</b>，多大約 10 行。<b>Recall 一律用原段的時間</b>（存在 <code>Hit.chunk</code>，不動），只有顯示給模型、評審和使用者的位置用內插後的時間。</div>
+</div>
+
+<div class="decision">
+<h3>決策 4：怎麼判定採用</h3>
+<table>
+<tr><th></th><th>條件</th><th>花費</th></tr>
+<tr><td><b>A. 只看程式算的指標</b></td><td>兩個題組都沿用 v7f 存下來的改寫（<code>--rewrites-from</code>），所以檢索到的段落逐題相同，唯一的差別是延伸。採用條件：vs04 答得出來，KR5、KR6、驗證擋下數在兩個題組都沒有變差，生成時間 p95 在 12 秒內。</td><td>約 US$0.05</td></tr>
+<tr><td>B. A 再加上引用支持度評審</td><td>另外用 Sonnet 只評 citation_support，確認沒有支持的句子比例沒有上升</td><td>再加約 US$0.55（舊題組 0.41 加 holdout 0.14）</td></tr>
+</table>
+<div class="rec">建議 <b>A</b>。延伸只加原文、不加說明，引文仍然要逐字通過程式驗證。延伸最主要的風險是模型多做詮釋，這會先反映在驗證擋下的數字上。如果擋下數上升，或你想要評審分數，再加跑 B，跑之前會先問你。</div>
+</div>
+
+<div class="decision">
+<h3>決策 5：只修 1 題值不值得做</h3>
+<p>這個邊界問題不是只有 vs04 會遇到。每段 100 字只重疊 15 字，所以任何長度超過 15 字的關鍵句，都有機率被切開。目前的題組裡看到 2 次（g06、vs04，35 題裡 2 題，約 6%）。真實使用者的問題裡應該也有類似比例，只是我們沒有標準答案可以量。</p>
+<div class="rec">建議做。花費很低（約 US$0.05），程式約 150 行，而且是 RAG 常見的做法（small-to-big／鄰段延伸）。如果你覺得 1 題不值得動程式，也可以把它記成已知限制，直接跳到下一項（v5 說話者辨識）。</div>
+</div>
+
+<h2>4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增／修改</th><th>職責</th><th>行數</th></tr>
+<tr><td><code>src/echo/search/expand.py</code></td><td>新增</td><td>用一次 SQL 抓同一段話（turn）裡的前後段，扣掉重疊後接上，並內插時間</td><td>~60</td></tr>
+<tr><td><code>src/echo/search/fts.py</code></td><td>修改</td><td><code>Hit</code> 加 <code>passage</code>（延伸後的文字）和 <code>passage_start_s</code>，加上 <code>shown_text</code></td><td>~10</td></tr>
+<tr><td><code>src/echo/search/retrieve.py</code></td><td>修改</td><td><code>Retrieval.expand_words</code>（預設 0，不延伸）；<code>find()</code> 在重新排序之後呼叫 <code>expand()</code></td><td>~8</td></tr>
+<tr><td><code>src/echo/answer/generate.py</code></td><td>修改</td><td><code>hit_passage()</code> 和 <code>verify()</code> 改讀 <code>shown_text</code></td><td>~5</td></tr>
+<tr><td><code>src/echo/evaluation/run.py</code></td><td>修改</td><td>本機原始紀錄的 <code>text</code> 和 <code>start_s</code> 存延伸後的版本（重新評審時才和生成時一致），另外存 <code>chunk_start_s</code></td><td>~5</td></tr>
+<tr><td><code>config/v7g.yaml</code></td><td>新增</td><td>v7f 加上 <code>expand_words: 40</code></td><td>~20</td></tr>
+<tr><td><code>tests/test_expand.py</code></td><td>新增</td><td>見第 6 節</td><td>~90</td></tr>
+<tr><td><code>DECISIONS.md</code>、<code>DEBT.md</code>、<code>eval/RESULTS.md</code>、<code>README.md</code></td><td>修改</td><td>P1-38（核准）和 P1-39（結果）；D-043、D-044；v7g 段落</td><td>—</td></tr>
+</table>
+
+<h2>5. 介面草稿</h2>
+<pre><code># search/fts.py
+class Hit(BaseModel):
+    chunk: Chunk                         # 不動：Recall 和 MRR 用它的時間
+    ...
+    passage: str | None = None           # 延伸後的文字；None 代表沒有延伸
+    passage_start_s: float | None = None # 內插出來的開始時間，只用來顯示位置
+
+    @property
+    def shown_text(self) -> str:
+        return self.passage or self.chunk.text
+
+# search/expand.py
+def overlap_of(chunker: str) -> int:
+    """'fixed-100-15+ctx' -> 15. 不是 fixed-* 的切法（例如 sentence 的重疊不固定）就丟 ValueError。"""
+
+def expand(conn, hits: list[Hit], words: int) -> list[Hit]:
+    """每個 hit 接上同一個 turn 裡前一段的最後 words 個字和後一段的開頭 words 個字。
+    前後段的重疊字先扣掉。turn 的第一段或最後一段只往有段落的那一邊延伸。PDF 段落不內插時間。
+    hits 的順序和數量都不變，所以 p1..p10 的編號不變。"""
+
+# search/retrieve.py
+class Retrieval(BaseModel):
+    ...
+    expand_words: int = 0  # v7g (P1-38)：0 = 不延伸</code></pre>
+<div class="flow"><span class="box">改寫</span><span class="arrow">→</span><span class="box">hybrid 檢索 ×4</span><span class="arrow">→</span><span class="box">RRF</span><span class="arrow">→</span><span class="box">reranker 選前 10</span><span class="arrow">→</span><span class="box new">前後各延伸 40 字</span><span class="arrow">→</span><span class="box">Haiku 回答</span><span class="arrow">→</span><span class="box">程式驗證引文</span></div>
+<p class="small">相鄰兩段都被找到時（例如 vs04 的 #14 和 #15），延伸後的文字會有重複。這次不合併，讓 p1 到 p10 的編號和檢索結果一一對應。重複大約多 100 個 tokens，可以忽略。</p>
+
+<h2>6. 測試策略</h2>
+<ul>
+<li><b>單元測試（不連資料庫）：</b><code>overlap_of</code> 的解析和錯誤處理；接字邏輯用手造的三段，確認扣掉重疊後一個字都不重複、不遺漏；turn 的第一段和最後一段；PDF 段落；時間內插的邊界。</li>
+<li><b>資料庫測試：</b>沿用既有測試資料庫的 fixture，寫入同一個 turn 的三段，確認 <code>expand()</code> 只抓同一個 turn、同一種切法的段落，而且只用一次查詢。</li>
+<li><b>回歸測試：</b><code>expand_words=0</code> 時，<code>find()</code> 的輸出和現在完全相同；<code>verify()</code> 接受出現在延伸部分的引文。</li>
+<li><b>一致性：</b><code>raw_record</code> 存下的文字，經過 <code>JudgeInput.from_raw</code> 重建後，和生成時模型看到的字串完全相同（D-018 的要求）。</li>
+<li><b>不測：</b>真的呼叫 LLM。評估執行本身就是端到端的驗證。</li>
+</ul>
+<p>評估：兩次回答評估，都加 <code>--rewrites-from</code>（舊題組沿用 <code>v7f-20261208T095326Z</code>，holdout 沿用 <code>v7f-20261208T144231Z</code>），並且依序執行，量生成延遲。</p>
+
+<h2>7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>vs04 不再錯誤回答「找不到」</td><td><span class="tag warn">預期會</span>：離線確認完整引文會出現在第 3 段裡；模型會不會用它，跑了才知道</td></tr>
+<tr><td>KR5、KR6、驗證擋下數沒有變差</td><td><span class="tag ok">會量</span>，兩個題組都量</td></tr>
+<tr><td>Recall、MRR 不受影響</td><td><span class="tag ok">會</span>：用原段時間計算，和 v7f 逐題相同；會在結果裡檢查</td></tr>
+<tr><td>生成時間 p95 在 12 秒內</td><td><span class="tag ok">會量</span></td></tr>
+<tr><td>引用支持度沒有變差</td><td><span class="tag warn">這次不量</span>（決策 4 選 A 的話），列為 D-044</td></tr>
+</table>
+
+<h2>8. 風險與技術債</h2>
+<ul>
+<li><b>D-043：holdout 不再完全沒看過。</b>這次的修法是看了 vs04 才設計的，延伸 40 字也是看了 35 題才選的。holdout 對「切段邊界」這件事已經不算盲測。償還條件：下次要用 holdout 確認一個重要決定之前，先補一批新的題目。</li>
+<li><b>D-044：延伸後的引用支持度沒有量。</b>償還條件：上線前補跑 citation 評審，或驗證擋下數上升時立刻補跑。</li>
+<li><b>時間內插是估計值</b>，誤差約幾秒。等 v5 做說話者辨識、有每個字的時間之後，可以改用精確時間（記在 D-043 底下，不另開一筆）。</li>
+<li><b>只支援 fixed-* 切法</b>。sentence 切法的重疊不固定，遇到時直接報錯，不會默默接錯字。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

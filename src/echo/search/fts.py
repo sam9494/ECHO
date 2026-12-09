@@ -19,6 +19,18 @@ class Hit(BaseModel):
     event_title: str
     event_date: str
     event_url: str
+    # v7g (P1-38): the text and start shown to the generator, judges and users, widened with the neighbouring
+    # chunks' words. None: not widened. chunk keeps the original, which Recall and MRR use.
+    passage: str | None = None
+    passage_start_s: float | None = None
+
+    @property
+    def shown_text(self) -> str:
+        return self.passage if self.passage is not None else self.chunk.text
+
+    @property
+    def shown_start_s(self) -> float | None:
+        return self.passage_start_s if self.passage is not None else self.chunk.start_s
 
 
 # the columns every search returns, in the order to_hits() reads them; {score} is the search's own score
