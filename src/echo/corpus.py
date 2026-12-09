@@ -183,3 +183,53 @@ def version_in_db(conn, chunker: str) -> str:
     for cid, text, context in rows:
         h.update(f"{cid}\t{text}\n".encode() if context is None else f"{cid}\t{text}\t{context}\n".encode())
     return h.hexdigest()[:12]
+
+
+def keynote_turns(data_dir: Path, text: str = "captions") -> dict[str, list[Turn]]:
+    """event id → the turns build() chunks for each keynote, from the same files."""
+    store = RawStore(data_dir)
+    objs = Manifest(data_dir / "manifest.jsonl").read()
+    out = {}
+    for event in v0_events(load_events()):
+        if event.kind == "keynote":
+            out[event.id] = turns_for(event, [o for o in objs if o.event_id == event.id], store, None, text, data_dir)
+    return out
+
+
+def chunk_speakers(turns: dict[str, list[Turn]], chunker: str, labels: dict[str, list[list[str]]]
+                   ) -> dict[str, tuple[str, list[tuple[int, str]]]]:
+    """v5a (P1-40): chunk id → (its text, where its speaker changes), for a fixed-* corpus already in the database.
+    labels: event id → one speaker label per word, per turn (text.speakers.word_speakers). Ids are recomputed the
+    way build() made them, so text and ids stay exactly as they are."""
+    from echo.search.expand import overlap_of
+    from echo.text import speakers as S
+
+    size = int(chunker.split("-")[1])
+    overlap = overlap_of(chunker)
+    out = {}
+    for ev, ts in turns.items():
+        if ev not in labels:
+            continue
+        for t, labs in zip(ts, labels[ev]):
+            if len(labs) != len(t.tokens):
+                raise ValueError(f"{ev} turn {t.index}: {len(labs)} labels for {len(t.tokens)} words")
+            for a, b in fixed.windows(len(t.tokens), size, overlap):
+                cid = fixed.chunk_id(t.source_sha256, chunker, t.index, a)
+                out[cid] = (" ".join(x.text for x in t.tokens[a:b]), S.spans(labs[a:b]))
+    return out
+
+
+def write_speakers(conn, chunker: str, found: dict[str, tuple[str, list[tuple[int, str]]]]) -> tuple[int, int]:
+    """Set chunks.speakers for these chunks; nothing else changes. A chunk whose text differs from the one
+    recomputed raises: the corpus in the database was built from other files. Returns (updated, not in db)."""
+    from psycopg.types.json import Jsonb
+
+    rows = dict(conn.execute("SELECT id, text FROM chunks WHERE chunker = %s AND id = ANY(%s)",
+                             (chunker, list(found))).fetchall())
+    for cid, text in rows.items():
+        if text != found[cid][0]:
+            raise ValueError(f"chunk {cid}: text in the database differs from the rebuilt one")
+    with conn.transaction():
+        for cid in rows:
+            conn.execute("UPDATE chunks SET speakers = %s WHERE id = %s", (Jsonb(found[cid][1]), cid))
+    return len(rows), len(found) - len(rows)

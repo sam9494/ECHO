@@ -1,0 +1,20 @@
+# v5a：v7f 加上說話者分段：段落標頭和換人的地方標出說話者，prompt 換成 answer_v3（只改第 10 條）（DECISIONS.md P1-40）。
+# 標記和 prompt 算同一處改動（P1-40 決策 4）；檢索、改寫、排序、生成模型都和 v7f 相同。
+version: v5a
+chunker: fixed-100-15+ctx
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v3
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）
+reranker: bge-reranker-v2-m3
+rerank_top: 30   # 合併後的前 30 名交給 reranker（v7e：段落多了上下文，減少段落數讓延遲和 v7b 一樣）
+rewrite: rewrite_v1
+rewrite_model: anthropic:claude-haiku-5-5
+rerank_context: true
+speaker_marks: true

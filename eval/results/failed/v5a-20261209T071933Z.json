@@ -1,0 +1,135 @@
+{
+ "run_id": "v5a-20261209T071933Z",
+ "note": "test",
+ "stage": "answer",
+ "git_sha": "b212ebe26d15df14d7aaf70a11b03c695bfa0de8-dirty",
+ "config": {
+  "version": "v5a",
+  "chunker": "fixed-100-15+ctx",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v3",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ],
+  "retriever": "hybrid",
+  "embedder": "bge-m3",
+  "candidates": 50,
+  "rrf_k": 60,
+  "reranker": "bge-reranker-v2-m3",
+  "rerank_top": 30,
+  "rewrite": "rewrite_v1",
+  "rewrite_model": "anthropic:claude-haiku-5-5",
+  "rerank_query": "question",
+  "rerank_context": true,
+  "expand_words": 0,
+  "speaker_marks": true
+ },
+ "config_hash": "3e3b70df7c69",
+ "corpus_version": "82ab0913ca96",
+ "question_set_version": "2f2f632ff74d",
+ "question_file": "eval/questions.yaml",
+ "embedding_version": "e66e2930340d",
+ "reranker_version": "BAAI/bge-reranker-v2-m3@953dc6f6f85a",
+ "judges": [],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 0.00059,
+ "langfuse": false,
+ "rewrites_from": "v7f-20261208T095326Z",
+ "summary": {
+  "recall_at_k": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "mrr": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "kr5_says_not_found": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "kr6_false_not_found": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 1
+  },
+  "blocked": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 1
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 1
+  },
+  "recall_at_k/general": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 1
+  },
+  "recall_at_k/story": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "recall_at_k/hedged": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "rewrite_errors": 0,
+  "generation_latency_p95_ms": 3533,
+  "retrieval_latency_p95_ms": 2902,
+  "latency_p95_ms": 6435,
+  "answer_cost_usd_per_question": 0.0005901
+ },
+ "questions": [
+  {
+   "id": "g01",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6435,
+   "retrieval_ms": 2902,
+   "cost_usd": 0.0005901,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang quantum processor QPU paired with GPU accelerated supercomputer CUDA-Q hybrid",
+    "Huang quantum computers will augment GPUs, supercomputing centers, error correction, NVQLink, qubits",
+    "Quantum and AI supercomputer integration, GPU-accelerated quantum simulation, DGX Quantum, hybrid classical-quantum workloads"
+   ],
+   "rewrite_error": null
+  }
+ ]
+}

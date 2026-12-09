@@ -4,6 +4,7 @@ intervals and judge–human agreement."""
 from __future__ import annotations
 
 import random
+import re
 from collections.abc import Sequence
 
 from echo.answer.verify import words
@@ -85,3 +86,76 @@ def cohen_kappa(x: Sequence[bool], y: Sequence[bool]) -> float | None:
     px, py = sum(x) / n, sum(y) / n
     pe = px * py + (1 - px) * (1 - py)
     return 1.0 if pe == 1 else (po - pe) / (1 - pe)
+
+
+# v5a (DECISIONS.md P1-40): quotes credited to him that diarization says another speaker said
+_NAMES_OTHER = re.compile(r"another speaker|other speaker|someone else|a guest|the host|the narrator|the moderator|"
+                          r"the interviewer|the announcer|the video", re.I)
+
+
+def _located(quote: str, text: str) -> list[list[int]]:
+    """Every place quote (its "..." pieces in order) appears in text: the indexes of text.split() words it covers."""
+    from echo.answer.verify import _ELLIPSIS, find, words
+
+    hay, origin = [], []
+    for idx, tok in enumerate(text.split()):
+        for w in words(tok):
+            hay.append(w)
+            origin.append(idx)
+    pieces = [w for w in (words(p) for p in _ELLIPSIS.split(quote)) if w]
+    if not pieces:
+        return []
+    out = []
+    start = find(pieces[0], hay, 0)
+    while start >= 0:
+        covered, pos, ok = [], start, True
+        for k, w in enumerate(pieces):
+            i = pos if k == 0 else find(w, hay, pos)
+            if i < 0:
+                ok = False
+                break
+            covered += origin[i:i + len(w)]
+            pos = i + len(w)
+        if ok:
+            out.append(sorted(set(covered)))
+        start = find(pieces[0], hay, start + 1)
+    return out
+
+
+def speaker_at(spans: list, i: int) -> str:
+    who = spans[0][1]
+    for start, s in spans:
+        if start <= i:
+            who = s
+    return who
+
+
+def other_speaker_quotes(sentences: list[tuple[str, list[str]]], passages: dict[str, tuple[str, list | None]]
+                         ) -> list[str]:
+    """The quotes credited to him that come from another speaker's words. passages: label → (the chunk's own
+    text, its diarized speakers). A quote counts when, everywhere it appears in the cited passages, most of its
+    words are another speaker's, and its sentence does not say someone else is speaking. Undiarized passages never count."""
+    from echo.answer.verify import quotes
+
+    out = []
+    for text, cited in sentences:
+        if _NAMES_OTHER.search(text):
+            continue
+        for q in quotes(text):
+            whos = []
+            for c in cited:
+                if c not in passages:
+                    continue
+                body, sp = passages[c]
+                for loc in _located(q, body):
+                    n_other = sum(speaker_at(sp, i) == "other" for i in loc) if sp else 0
+                    whos.append("other" if 2 * n_other > len(loc) else "his")
+            if whos and all(w == "other" for w in whos):
+                out.append(q)
+    return out
+
+
+def quotes_of(text: str) -> list[str]:
+    from echo.answer.verify import quotes
+
+    return quotes(text)

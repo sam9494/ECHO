@@ -68,6 +68,9 @@ docker compose up -d --wait   # PostgreSQL 17 + pgvector，只綁 127.0.0.1:5432
 | `echoctl fetch --all --kind audio` | 只下載、登記音訊（v3 的主題演講轉錄用）；重新抓到的字幕不登記，字幕語料不會變 |
 | `echoctl jobs enqueue-transcripts` | 每場主題演講的錄音排一個 WhisperX 轉錄工作；做過或已排的不會重複 |
 | `echoctl worker` | 從 PostgreSQL 佇列拿工作來做，直到佇列清空；可以隨時中斷，下次接著做。WhisperX 跑在獨立環境（`uv run --with whisperx==3.8.6`），設定在 `config/transcribe.yaml` |
+| `echoctl jobs enqueue-diarization` | v5a：每場主題演講的錄音排一個說話者分段工作（pyannote，設定在 `config/diarize.yaml`，需要 `HF_TOKEN`）；用 `echoctl worker --kind diarize` 執行 |
+| `echoctl speakers [--write] [--show-other N]` | v5a：用聲紋找出哪幾群是黃仁勳，列出相似度、標準答案時段的檢查和「其他人」的段落；`--write` 把結果寫進 `chunks.speakers`（文字和 id 不變） |
+| `echoctl eval speaker-quotes RUN...` | v5a：算出回答裡被算成他說的、其實是別人的引文（舊的結果也能算） |
 | `echoctl jobs status` | 各種工作的狀態和錯誤 |
 | `echoctl transcribe-sample <event>` | 轉錄一場的一小段來試跑，不進佇列 |
 | `echoctl build --text whisperx` | 主題演講改用轉錄結果建語料，chunker 名稱是 `fixed-100-15+whisperx`，和字幕版並存 |

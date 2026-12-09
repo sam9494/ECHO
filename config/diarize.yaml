@@ -1,0 +1,5 @@
+# v5a 說話者分段設定（DECISIONS.md P1-40）。改任何一項，流程版本就會變，所有錄音都會重新排進佇列。
+# 和轉錄一樣跑在獨立環境（uv run --isolated --with whisperx==<版本>），用 WhisperX 內附的 pyannote。
+whisperx: "3.8.6"
+model: pyannote/speaker-diarization-community-1   # PoC 用的模型（poc/RESULTS.md 第 5 節）
+device: mps        # PoC 在 MPS 上 10 分鐘花 43 秒；MPS 失敗時腳本會改用 CPU

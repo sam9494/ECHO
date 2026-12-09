@@ -25,6 +25,8 @@ class Chunk(BaseModel):
     page_start: int | None = None
     page_end: int | None = None
     context: str | None = None  # searched, never shown: e.g. the analyst question an answer replies to (P1-22)
+    # v5a (P1-40): [(word index, "jensen-huang" | "other")], the speaker from that word on; None: not diarized
+    speakers: list[tuple[int, str]] | None = None
 
 
 def chunk_id(source_sha256: str, chunker: str, turn_index: int, start_token: int) -> str:

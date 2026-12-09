@@ -58,6 +58,7 @@ class RunConfig(BaseModel):
     rerank_query: str = "question"  # v7c (P1-29): "question+rewrites" scores passages against both
     rerank_context: bool = False  # v7e (P1-33): the reranker reads each chunk's context too
     expand_words: int = 0  # v7g (P1-38): widen each passage with its neighbours' words
+    speaker_marks: bool = False  # v5a (P1-40): passages show the diarized speakers
 
     def retrieval(self) -> Retrieval:
         return Retrieval(method=self.retriever, k=self.k, chunker=self.chunker, embedder=self.embedder,
@@ -168,7 +169,8 @@ class JudgeInput(BaseModel):
                    found=rec["found"], shown=rec["shown"],
                    passages={h["label"]: format_passage(h["label"], event=h["title"], date=h["date"],
                                                         where=where_of(h["page"], h["start_s"]),
-                                                        speaker_status=h["speaker_status"], text=h["text"])
+                                                        speaker_status=h["speaker_status"], text=h["text"],
+                                                        speaker=h.get("speaker"))
                              for h in raw["hits"]},
                    sentences=[(s["text"], s["citations"]) for s in a["sentences"]] if a else [])
 
@@ -238,7 +240,8 @@ async def _question(q: Q.Question, cfg: RunConfig, stage: str, judges: list[str]
     else:
         res = await asyncio.to_thread(answer, conn, llm, q.text, model=cfg.generator, prompt_version=cfg.prompt,
                                       retrieval=cfg.retrieval(), embedder=embedder, effort=cfg.effort, run_id=run_id,
-                                      reranker=reranker, rewrites=stored[q.id] if stored is not None else None)
+                                      reranker=reranker, rewrites=stored[q.id] if stored is not None else None,
+                                      speaker_marks=cfg.speaker_marks)
     rec = {
         "id": q.id, "kind": q.kind,
         "retrieval": M.retrieval(q.gold, [h.chunk for h in res.hits], cfg.k) if q.answerable else None,
@@ -261,7 +264,8 @@ def raw_record(q: Q.Question, res: AnswerResult) -> dict:
             "hits": [{"label": label(i), "id": h.chunk.id, "event_id": h.chunk.event_id, "title": h.event_title,
                       "date": h.event_date, "url": h.event_url, "start_s": h.shown_start_s, "page": h.chunk.page_start,
                       "chunk_start_s": h.chunk.start_s,  # v7g: start_s and text are what the generator saw
-                      "speaker_status": h.chunk.speaker_status, "text": h.shown_text} for i, h in enumerate(res.hits)]}
+                      "speaker_status": h.chunk.speaker_status, "text": h.shown_text,
+                      "speaker": h.passage_speaker} for i, h in enumerate(res.hits)]}
 
 
 def evaluations(rec: dict) -> list[tuple[str, float]]:

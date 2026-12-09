@@ -1,0 +1,183 @@
+{
+ "run_id": "v5a-20261209T074546Z",
+ "note": "probe",
+ "stage": "answer",
+ "git_sha": "b212ebe26d15df14d7aaf70a11b03c695bfa0de8-dirty",
+ "config": {
+  "version": "v5a",
+  "chunker": "fixed-100-15+ctx",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v3",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ],
+  "retriever": "hybrid",
+  "embedder": "bge-m3",
+  "candidates": 50,
+  "rrf_k": 60,
+  "reranker": "bge-reranker-v2-m3",
+  "rerank_top": 30,
+  "rewrite": "rewrite_v1",
+  "rewrite_model": "anthropic:claude-haiku-5-5",
+  "rerank_query": "question",
+  "rerank_context": true,
+  "expand_words": 0,
+  "speaker_marks": true
+ },
+ "config_hash": "3e3b70df7c69",
+ "corpus_version": "82ab0913ca96",
+ "question_set_version": "2f2f632ff74d",
+ "question_file": "eval/questions.yaml",
+ "embedding_version": "e66e2930340d",
+ "reranker_version": "BAAI/bge-reranker-v2-m3@953dc6f6f85a",
+ "judges": [],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 0.001932,
+ "langfuse": false,
+ "rewrites_from": "v7f-20261208T095326Z",
+ "summary": {
+  "recall_at_k": {
+   "mean": 0.8333333333333334,
+   "ci95": [
+    0.5,
+    1.0
+   ],
+   "n": 3
+  },
+  "mrr": {
+   "mean": 0.8333333333333334,
+   "ci95": [
+    0.6666666666666666,
+    1.0
+   ],
+   "n": 3
+  },
+  "kr5_says_not_found": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "kr6_false_not_found": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 3
+  },
+  "blocked": {
+   "mean": 0.6666666666666666,
+   "ci95": [
+    0.0,
+    1.0
+   ],
+   "n": 3
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 3
+  },
+  "recall_at_k/general": {
+   "mean": 0.8333333333333334,
+   "ci95": [
+    0.5,
+    1.0
+   ],
+   "n": 3
+  },
+  "recall_at_k/story": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "recall_at_k/hedged": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "rewrite_errors": 0,
+  "generation_latency_p95_ms": 8197,
+  "retrieval_latency_p95_ms": 2275,
+  "latency_p95_ms": 10472,
+  "answer_cost_usd_per_question": 0.0006443
+ },
+ "questions": [
+  {
+   "id": "g01",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 10472,
+   "retrieval_ms": 2275,
+   "cost_usd": 0.0005581000000000001,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang quantum processor QPU paired with GPU accelerated supercomputer CUDA-Q hybrid",
+    "Huang quantum computers will augment GPUs, supercomputing centers, error correction, NVQLink, qubits",
+    "Quantum and AI supercomputer integration, GPU-accelerated quantum simulation, DGX Quantum, hybrid classical-quantum workloads"
+   ],
+   "rewrite_error": null
+  },
+  {
+   "id": "g02",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": false,
+   "violations": [
+    "no_citation"
+   ],
+   "latency_ms": 5724,
+   "retrieval_ms": 1459,
+   "cost_usd": 0.0007685,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang AI bubble demand for accelerated computing data center capex inflection",
+    "Huang says this is not a bubble, generative AI inference tokens and trillion-dollar data center build-out",
+    "Jensen Huang earnings call hyperscaler capital expenditures sustainable AI infrastructure demand Blackwell Hopper"
+   ],
+   "rewrite_error": null
+  },
+  {
+   "id": "g03",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": false,
+   "violations": [
+    "quote_not_found"
+   ],
+   "latency_ms": 4542,
+   "retrieval_ms": 1426,
+   "cost_usd": 0.0006062999999999999,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang export controls China H20 H100 chips license restrictions market",
+    "Huang export restrictions China AI chips lost billion revenue Nvidia earnings call",
+    "export control rules China Blackwell sales restricted we comply with US government regulations"
+   ],
+   "rewrite_error": null
+  }
+ ]
+}

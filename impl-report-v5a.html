@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v5a 實作報告（說話者分段 + 聲紋，只標記不重切）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-v7g.html">v7g 實作報告</a><b>v5a 實作報告</b></nav>
+<h1>v5a：主題演講的說話者分段與聲紋辨識</h1>
+<div class="meta">2026-12-09 · 建立在 v7f（現行 CONFIG）之上 · 對應 DEBT D-001、D-008、OKR KR3 · 本機運算約 2 小時、API 約 US$0.10</div>
+
+<div class="toc"><ol>
+<li>目標</li><li>現況</li><li>關鍵決策點</li><li>檔案清單</li><li>介面草稿</li><li>測試策略</li><li>驗收對照</li><li>風險與技術債</li>
+</ol></div>
+
+<h2>1. 目標</h2>
+<p>主題演講裡的每一個字，都要知道是不是黃仁勳說的。來賓、主持人、影片旁白說的話，不能再被寫成「他說」。</p>
+<p>原本規劃的 v5 有四件事：說話者分段＋聲紋、人工確認、環節（section）、加入座談和 IBM 問答。這次只做第一件，叫 <b>v5a</b>，其他三件等 v5a 有結果再說（見決策 1）。</p>
+<p>驗收條件：</p>
+<ul>
+<li>13 場主題演講都有說話者分段，每一段標成「黃仁勳（聲紋相符）」或「其他人」</li>
+<li>新的程式指標「引到別人的話」（回答裡的引文落在其他人的段落裡）：在 v7f 和 v5a 上都能算，而且 v5a 比 v7f 少</li>
+<li>s08（把孫正義說的話寫成「他說」）不再發生</li>
+<li>KR5、KR6、驗證擋下數沒有變差，容許每個題組 1 題的隨機差異（P1-39 學到的）</li>
+<li>KR3（說話者歸屬正確率）有一個用程式算的暫定值</li>
+</ul>
+
+<h2>2. 現況</h2>
+<ul>
+<li><b>法說會 PDF：</b>逐字稿已經標好發言者，只有黃仁勳的發言會切成段落（<code>corpus.build</code> 會跳過其他人），所以沒有這個問題。</li>
+<li><b>主題演講（13 場，共 22.2 小時）：</b>每一場整場字幕都是同一個 turn，<code>speaker_status="assumed"</code>。回答模型看到的標頭是「Jensen Huang (assumed from keynote captions, not verified)」，answer_v2 第 10 條請它自己判斷。實際上它常常判斷錯：v7e 的引用診斷裡有 2 句把孫正義的話寫成他說的；v7g 的 s08 又發生一次。</li>
+<li><b>工具：</b>HF token 在 <code>.env</code>。PoC 用 WhisperX 3.8.6 內附的 pyannote <code>speaker-diarization-community-1</code> 跑在 MPS 上，10 分鐘音訊花 43 秒，所以 22.2 小時大約要 <b>1.6 小時</b>，不花 API 錢。但 PoC 只測了前 10 分鐘、只有一位講者的簡單情況。</li>
+<li><b>可以沿用的：</b>WhisperX 已經跑在獨立環境（<code>uv run --isolated</code>），有 PostgreSQL 工作佇列和 <code>echoctl worker</code>。v7g 留下的 <code>Hit.passage</code>（給模型看的文字可以和存下的段落文字不同）也可以直接用。</li>
+<li><b>缺的：</b>說話者分段的工作、辨認哪一群聲音是黃仁勳、把說話者標回現有段落的方法，以及一個不用人工就能衡量歸屬錯誤的指標。</li>
+</ul>
+
+<h2>3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：範圍</h3>
+<div class="cmp">
+<div><b>A. 只做 v5a</b>：13 場現有的主題演講，加上說話者分段和聲紋。不加新語料，不做環節。</div>
+<div><b>B. 完整 v5</b>：連同座談、IBM 分析師問答一起加進語料。語料一變，檢索結果就變，沒辦法和 v7f 做乾淨的比較。</div>
+</div>
+<div class="rec">建議 <b>A</b>。一次只改一處。座談和 IBM 問答等 v5a 證明分段夠準之後，再當作 v5b 加入。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：要不要重新切段</h3>
+<table>
+<tr><th></th><th>做法</th><th>代價</th><th>風險</th></tr>
+<tr><td><b>A. 只標記，不重切</b></td><td>段落的文字、id、向量、上下文都不動。用字幕每個字的時間，算出每段裡每個字是誰說的，存成新欄位 <code>chunks.speakers</code>。交給模型時，在說話者換人的地方插入標記，標頭也跟著改。</td><td>US$0；不重算 embedding，不重寫上下文</td><td>其他人的話還留在索引裡，可能被找到、佔掉前 10 名的位置（但這種情況現在就已經存在）</td></tr>
+<tr><td>B. 在換人的地方切開，丟掉其他人的部分</td><td>和法說會 PDF 的做法一樣：主題演講照說話者切成多個 turn，只留黃仁勳的</td><td>所有段落 id 都變：重算 embedding；主題演講的上下文重寫，約 US$0.5</td><td>檢索也跟著變，結果分不出是說話者標記的效果，還是切法改變的效果。s08 這類對話題，回答也需要看到對方說了什麼</td></tr>
+</table>
+<div class="rec">建議 <b>A</b>。檢索結果和 v7f 逐題相同，只比較「模型知道誰在說話」這一件事。B 等 v5b 加入座談時再一起考慮。</div>
+</div>
+
+<div class="decision">
+<h3>決策 3：怎麼認出黃仁勳</h3>
+<p>pyannote 只會分出 SPEAKER_00、SPEAKER_01 這種匿名的群組，不知道誰是誰。</p>
+<div class="cmp">
+<div><b>A. 聲紋</b>：每場說話時間最長的那群，幾乎可以確定是黃仁勳。把 13 場的這一群平均起來，當作他的聲紋。再拿每場的每一群和這個聲紋比相似度（cosine），超過門檻就算他。門檻看分布決定（預期會分成兩堆），並記錄下來。</div>
+<div><b>B. 只看說話時間</b>：每場說話最久的那群算他，其他都不算。簡單，但如果他在同一場被分成兩群（換麥克風、在影片裡），另一群就會被算成別人。</div>
+</div>
+<div class="rec">建議 <b>A</b>。聲紋多算幾秒鐘，就能處理被分成兩群的情況，這也是原本 v5 規劃裡的做法。萬一某場說話最久的人不是他（例如來賓專場），聲紋比對也會顯示出來。</div>
+</div>
+
+<div class="decision">
+<h3>決策 4：模型看到什麼、prompt 要不要改</h3>
+<p>passage 標頭的 speaker 屬性改成：「Jensen Huang (voice-matched)」、「another speaker, not Jensen Huang」，或者「mixed」。說話者換人的地方插入 <code>[another speaker:]</code>、<code>[Jensen Huang:]</code> 標記。存下的段落文字不變，標記只出現在交給模型、評審和使用者的版本裡（沿用 <code>Hit.passage</code>）。</p>
+<div class="cmp">
+<div><b>A. 同時改 prompt（answer_v3）</b>：只改第 10 條，改成：「標成 another speaker 的話不是他說的，不可以寫成他說的；需要的話寫『另一位講者說』。標記本身不能放進引號裡。」其他 10 條不變。</div>
+<div><b>B. 不改 prompt</b>：只改標頭和標記，看模型能不能自己理解。比較符合「一次改一處」，但第 10 條現在寫的是「assumed」，和新標頭矛盾。</div>
+</div>
+<div class="rec">建議 <b>A</b>。標記和 prompt 是同一件事的兩半：只有標記，沒有說明它的意思，模型可能照舊把話算在他頭上；只改 prompt，沒有標記也沒用。所以把兩者當成「一處改動」。</div>
+</div>
+
+<div class="decision">
+<h3>決策 5：不靠人工，怎麼衡量</h3>
+<p>KR3 原本寫的是「人工抽查 200 則，正確率 ≥ 98%」。但 2026-12-07 已經決定不再做人工標註。</p>
+<table>
+<tr><th>量什麼</th><th>怎麼量</th><th>花費</th></tr>
+<tr><td>分段本身（正向）</td><td>兩個題組裡主題演講題的標準答案時段，本來就是他說的話：算這些時段被標成黃仁勳的比例</td><td>US$0</td></tr>
+<tr><td>分段本身（反向）</td><td>程式列出每段「其他人」的開頭文字。我在對話裡讀過（和 holdout 出題一樣，US$0），從文字線索判斷是不是真的換了人，例如主持人介紹、來賓名字、「Thank you, Jensen」。上限 60 段</td><td>US$0</td></tr>
+<tr><td>回答（主要指標）</td><td><b>引到別人的話</b>：回答引號裡的字如果落在「其他人」的範圍裡，而且那一句把它算成他說的，就算一次。v7f 的舊結果也可以回頭算，作為基準</td><td>US$0</td></tr>
+<tr><td>回答（不能變差）</td><td>KR5、KR6、驗證擋下數；兩個題組都沿用 v7f 的改寫，依序執行</td><td>約 US$0.10</td></tr>
+</table>
+<div class="rec">建議照這張表做。KR3 的結果只寫成「暫定值，沒有經過人工確認」，人工抽查 200 則記成技術債 D-045。採用條件：「引到別人的話」比 v7f 少，s08 不再發生，KR5、KR6、驗證擋下數每個題組最多差 1 題（P1-39 量到單跑一次的隨機差異就是 1 到 2 題）。</div>
+</div>
+
+<h2>4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增／修改</th><th>職責</th><th>行數</th></tr>
+<tr><td><code>src/echo/transcribe/diarize_job.py</code></td><td>新增</td><td>獨立腳本（不 import echo）：pyannote 分段，輸出時段和每群的聲紋向量</td><td>~80</td></tr>
+<tr><td><code>src/echo/transcribe/__init__.py</code></td><td>修改</td><td>diarize 工作的指令、輸出路徑、排入佇列</td><td>~40</td></tr>
+<tr><td><code>src/echo/text/speakers.py</code></td><td>新增</td><td>聲紋比對（哪幾群是他）；把時段對到字幕上的字；算每段的說話者範圍</td><td>~120</td></tr>
+<tr><td><code>src/echo/db/migrations/006_chunk_speakers.sql</code></td><td>新增</td><td><code>chunks.speakers jsonb</code>：[[第幾個字開始, 說話者], …]</td><td>~5</td></tr>
+<tr><td><code>src/echo/chunking/fixed.py</code>、<code>src/echo/search/fts.py</code></td><td>修改</td><td><code>Chunk.speakers</code> 欄位；搜尋時一起讀出來</td><td>~6</td></tr>
+<tr><td><code>src/echo/corpus.py</code></td><td>修改</td><td>新指令 <code>echoctl corpus speakers</code>：重算每段的說話者，UPDATE 現有段落（不動文字和 id）</td><td>~40</td></tr>
+<tr><td><code>src/echo/answer/generate.py</code></td><td>修改</td><td>依 <code>speakers</code> 決定標頭並插入標記（只在 config 打開時）</td><td>~30</td></tr>
+<tr><td><code>src/echo/answer/prompts/answer_v3.md</code></td><td>新增</td><td>answer_v2 只改第 10 條</td><td>~30</td></tr>
+<tr><td><code>src/echo/evaluation/metrics.py</code>、<code>run.py</code></td><td>修改</td><td>新指標 <code>other_speaker_quotes</code>；<code>eval recompute</code> 可以回頭算舊結果</td><td>~60</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td><code>worker --kind diarize</code>、<code>corpus speakers</code>、列出「其他人」開頭給我讀</td><td>~40</td></tr>
+<tr><td><code>config/v5a.yaml</code></td><td>新增</td><td>v7f 加上 <code>speaker_marks: true</code>、<code>prompt: answer_v3</code></td><td>~25</td></tr>
+<tr><td><code>tests/test_speakers.py</code></td><td>新增</td><td>見第 6 節</td><td>~150</td></tr>
+<tr><td><code>DECISIONS.md</code>、<code>DEBT.md</code>、<code>eval/RESULTS.md</code>、<code>README.md</code></td><td>修改</td><td>P1-40、P1-41；D-001、D-008 更新；D-045、D-046</td><td>—</td></tr>
+</table>
+
+<h2>5. 介面草稿</h2>
+<pre><code># transcribe/diarize_job.py 的輸出（存在 data/derived/diarization/&lt;sha&gt;.&lt;pipeline&gt;.json，不進 git）
+{"params": {...}, "audio_s": 5820.4,
+ "turns": [{"start": 0.0, "end": 4.1, "speaker": "SPEAKER_00"}, ...],
+ "embeddings": {"SPEAKER_00": [0.01, ...], "SPEAKER_01": [...]}}
+
+# text/speakers.py
+class Voice(BaseModel):
+    event_id: str
+    cluster: str          # SPEAKER_01
+    talk_s: float
+    similarity: float     # 和黃仁勳聲紋的 cosine
+    is_jensen: bool
+
+def voiceprint(docs: dict[str, dict]) -> list[float]:
+    """每場說話最久那群的平均向量。"""
+
+def classify(docs, threshold: float) -> list[Voice]: ...
+
+def word_speakers(tokens: list[Token], turns: list[dict], jensen: set[str]) -> list[str]:
+    """每個字是 'jensen-huang' 還是 'other'：看字的中點落在哪一段；落在空隙就跟前一個字。"""
+
+def spans(labels: list[str]) -> list[tuple[int, str]]:
+    """[(0, 'jensen-huang'), (57, 'other')]：從第幾個字開始換人。"""
+
+# chunking/fixed.py：Chunk 多一個欄位（search/fts.py 的 COLUMNS 一起讀出來）
+speakers: list[tuple[int, str]] | None = None   # None：還沒分段（法說會 PDF 本來就有標）
+
+# answer/generate.py
+def marked(h: Hit) -> Hit:
+    """speakers 有兩種以上時插入 [another speaker:] / [Jensen Huang:]；標頭的 speaker 跟著改。"""
+
+# evaluation/metrics.py
+def other_speaker_quotes(answer, hits) -> int:
+    """引號裡的字，在被引用的段落裡落在 'other' 範圍內的次數。"""</code></pre>
+<div class="flow"><span class="box new">pyannote 分段（本機，約 1.6 小時）</span><span class="arrow">→</span><span class="box new">聲紋比對：哪幾群是他</span><span class="arrow">→</span><span class="box new">對到字幕的字，UPDATE chunks.speakers</span><span class="arrow">→</span><span class="box">檢索（不變）</span><span class="arrow">→</span><span class="box new">插入說話者標記</span><span class="arrow">→</span><span class="box new">answer_v3</span><span class="arrow">→</span><span class="box">程式驗證</span></div>
+
+<h2>6. 測試策略</h2>
+<ul>
+<li><b>單元測試：</b><code>word_speakers</code> 的邊界（字落在兩段的空隙、時段重疊、沒有時間的字）；<code>spans</code>；<code>classify</code> 用手造的向量（他被分成兩群、某場最久的不是他）；插入標記之後，引文驗證照常；跨過標記的引文會被擋下。</li>
+<li><b>資料庫測試：</b>migration 006 可以重複執行；<code>corpus speakers</code> 只改 <code>speakers</code>，段落的文字、id、向量都不變。</li>
+<li><b>指標：</b><code>other_speaker_quotes</code> 用手造的回答和段落，分別測有引到、沒引到、引文剛好跨過換人的地方。</li>
+<li><b>回歸：</b>config 沒打開 <code>speaker_marks</code> 時，交給模型的字串和現在完全相同。v7f 的 config hash 不變。</li>
+<li><b>不測：</b>pyannote 本身。先拿 AI Summit Japan（有孫正義的那場）跑一場試跑，用第 5 節的正向和反向檢查確認之後，才跑全部 13 場。</li>
+</ul>
+
+<h2>7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>13 場都有分段，每段標成他或其他人</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>「引到別人的話」在 v7f 和 v5a 上都能算，而且 v5a 比較少</td><td><span class="tag warn">會量</span>，結果要跑了才知道</td></tr>
+<tr><td>s08 不再發生</td><td><span class="tag warn">會量</span></td></tr>
+<tr><td>KR5、KR6、擋下數每個題組最多差 1 題</td><td><span class="tag ok">會量</span></td></tr>
+<tr><td>KR3 有暫定值</td><td><span class="tag warn">部分</span>：只有程式算的暫定值，人工 200 則留給 D-045</td></tr>
+<tr><td>原 v5 的環節、座談、IBM 問答</td><td><span class="tag bad">不做</span>，留給 v5b</td></tr>
+</table>
+
+<h2>8. 風險與技術債</h2>
+<ul>
+<li><b>D-045：KR3 沒有人工確認。</b>暫定值來自標準答案時段（正向）和我讀文字判斷（反向），都不是聽聲音確認的。償還條件：對外宣稱說話者歸屬正確率之前，或 v5b 加入座談之前。</li>
+<li><b>D-046：其他人的話還留在索引裡（決策 2 選 A）。</b>可能佔掉前 10 名的位置。償還條件：v5b 加入座談時，一起決定要不要照說話者重新切段。</li>
+<li><b>pyannote 在多人對談的效果不確定。</b>PoC 只測過一位講者的 10 分鐘。所以先試跑 AI Summit Japan 一場；如果反向檢查看到明顯錯誤（例如孫正義和黃仁勳被分在同一群），就停下來回報，不跑全部。</li>
+<li><b>聲紋門檻是看了分布才定的。</b>會把分布和門檻寫進 RESULTS，讓之後加入的新場次可以檢查。</li>
+<li><b>D-001、D-008 部分償還：</b>主題演講的說話者從「假設」變成「聲紋相符」，但還不是人工確認。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

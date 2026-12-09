@@ -186,6 +186,68 @@ def _link(url: str, start_s: float | None, page: int | None) -> str:
 
 
 @app.command()
+def speakers(chunker: str = typer.Option("fixed-100-15+ctx", help="The corpus whose chunks get speakers."),
+             threshold: float = typer.Option(0.6, help="Cosine with his voiceprint at or above which a speaker is him."),
+             write: bool = typer.Option(False, "--write", help="Store chunks.speakers (nothing else changes)."),
+             show_other: int = typer.Option(0, help="Print the first N stretches labelled 'other', with their text."),
+             only: list[str] = typer.Option(None, help="Event ids; default: every diarized keynote.")) -> None:
+    """v5a (P1-40): who speaks where in the keynotes, from diarization files and his voiceprint. Prints each
+    speaker's similarity, the share of gold-answer words labelled his, and optionally the 'other' stretches."""
+    from echo import corpus, db
+    from echo.evaluation import questions as Q
+    from echo.text import speakers as S
+    from echo.transcribe import diarize
+
+    docs = diarize.load(data_dir())
+    if not docs:
+        raise typer.BadParameter("no diarization files: echoctl jobs enqueue-diarization, then echoctl worker --kind diarize")
+    vp = S.voiceprint(docs)  # from every diarized keynote, even when --only narrows what is shown
+    docs = {k: v for k, v in docs.items() if not only or k in only}
+    voices = S.classify(docs, threshold, vp)
+    typer.echo("event | speaker | talk s | similarity | his")
+    for v in voices:
+        typer.echo(f"{v.event_id} | {v.cluster} | {v.talk_s:.0f} | {v.similarity:+.3f} | {'yes' if v.is_jensen else ''}")
+    text = "whisperx" if "+whisperx" in chunker else "captions"
+    turns = {ev: ts for ev, ts in corpus.keynote_turns(data_dir(), text).items() if ev in docs}
+    labels = {ev: [S.word_speakers(t.tokens, docs[ev]["turns"], {v.cluster for v in voices if v.event_id == ev and v.is_jensen})
+                   for t in ts] for ev, ts in turns.items()}
+    for ev, ts in turns.items():
+        n = sum(len(t.tokens) for t in ts)
+        his = sum(lab == S.JENSEN for labs in labels[ev] for lab in labs)
+        typer.echo(f"{ev}: {his}/{n} words his ({his / max(n, 1):.1%})")
+    shares = []
+    for path in (Q.QUESTIONS_FILE, Q.HOLDOUT_FILE):
+        for q in Q.load(path):
+            for g in q.gold:
+                if g.event_id in turns and g.start_s is not None:
+                    sh = [S.share_in(t.tokens, labs, g.start_s, g.end_s) for t, labs in zip(turns[g.event_id], labels[g.event_id])]
+                    sh = [x for x in sh if x is not None]
+                    if sh:
+                        shares.append((q.id, g.event_id, g.start_s, sh[0]))
+    if shares:
+        typer.echo(f"gold spans: {len(shares)}, mean share of words labelled his {sum(s for *_, s in shares) / len(shares):.3f}")
+        for qid, ev, st, x in shares:
+            if x < 1.0:
+                typer.echo(f"  {qid} {ev} @{st:.0f}s: {x:.2f} his")
+    shown = 0
+    for ev, ts in turns.items():
+        for t, labs in zip(ts, labels[ev]):
+            for a, b in S.runs(t.tokens, labs):
+                if shown >= show_other:
+                    break
+                shown += 1
+                before = " ".join(x.text for x in t.tokens[max(0, a - 12):a])
+                said = " ".join(x.text for x in t.tokens[a:min(b, a + 30)])
+                typer.echo(f"\n[{shown}] {ev} @{t.tokens[a].t_s or 0:.0f}s, {b - a} words\n  ...{before} || {said}{' ...' if b - a > 30 else ''}")
+    if write:
+        found = corpus.chunk_speakers(turns, chunker, labels)
+        with db.connect() as conn:
+            db.migrate(conn)
+            updated, missing = corpus.write_speakers(conn, chunker, found)
+        typer.echo(f"chunks.speakers set on {updated} chunks of {chunker} ({missing} recomputed ids not in the db)")
+
+
+@app.command()
 def build(size: int = 100, overlap: int = 15,
           text: str = typer.Option("captions", help="Keynote text: captions (v0) or whisperx (v3 transcripts)."),
           chunker: str = typer.Option("fixed", help="fixed: windows of SIZE words overlapping by OVERLAP (v0); "
@@ -272,7 +334,8 @@ def ask(question: str, show_passages: bool = typer.Option(False, "--passages", h
         reranker = rerank.get(cfg.reranker)
     with db.connect() as conn, db.connect() as log:
         res = answer(conn, LLM(DbSink(log)), question, model=cfg.generator, prompt_version=cfg.prompt,
-                     retrieval=cfg.retrieval(), embedder=embedder, effort=cfg.effort, reranker=reranker)
+                     retrieval=cfg.retrieval(), embedder=embedder, effort=cfg.effort, reranker=reranker,
+                     speaker_marks=cfg.speaker_marks)
     if res.error:
         typer.echo(f"error: {res.error}", err=True)
         raise typer.Exit(1)
@@ -316,6 +379,19 @@ def jobs_enqueue_transcripts() -> None:
     typer.echo(f"{added} queued ({total} keynote recordings in L0), pipeline {transcribe.pipeline(cfg)}")
 
 
+@jobs_app.command("enqueue-diarization")
+def jobs_enqueue_diarization(only: list[str] = typer.Option(None, help="Event ids to queue; default: every keynote.")) -> None:
+    """Queue one speaker-diarization job per keynote recording (v5a). Work already queued or done is not queued again."""
+    from echo import db
+    from echo.transcribe import diarize
+
+    cfg = diarize.load_config()
+    with db.connect() as conn:
+        db.migrate(conn)
+        added, total = diarize.enqueue_keynotes(conn, data_dir(), cfg, only)
+    typer.echo(f"{added} queued ({total} keynote recordings), pipeline {diarize.pipeline(cfg)}")
+
+
 @jobs_app.command("status")
 def jobs_status() -> None:
     """Jobs by kind and status, and the last error of jobs that have one."""
@@ -346,10 +422,13 @@ def worker(kind: str = "transcribe", max_jobs: int = typer.Option(0, help="Stop 
     from datetime import timedelta
 
     from echo import db, jobs, transcribe
+    from echo.transcribe import diarize
 
-    if kind != transcribe.KIND:
+    kinds = {transcribe.KIND: transcribe, diarize.KIND: diarize}  # v5a: diarize jobs share the queue
+    if kind not in kinds:
         raise typer.BadParameter(f"unknown job kind {kind!r}")
-    cfg, name = transcribe.load_config(), f"{socket.gethostname()}:{os.getpid()}"
+    mod = kinds[kind]
+    cfg, name = mod.load_config(), f"{socket.gethostname()}:{os.getpid()}"
     done = 0
     with db.connect() as conn:
         n = jobs.requeue_stale(conn, timedelta(hours=stale_hours))
@@ -362,7 +441,7 @@ def worker(kind: str = "transcribe", max_jobs: int = typer.Option(0, help="Stop 
             t0 = time.monotonic()
             typer.echo(f"[{time.strftime('%H:%M:%S')}] job {job.id} {job.payload['event_id']} (try {job.attempts})")
             try:
-                out = transcribe.do_job(job, data_dir(), cfg)
+                out = mod.do_job(job, data_dir(), cfg)
             except Exception as e:  # recorded on the job; the worker moves on
                 typer.echo(f"  failed → {jobs.fail(conn, job, f'{type(e).__name__}: {e}')}: {str(e).splitlines()[-1][:200]}", err=True)
             else:
@@ -493,6 +572,36 @@ def eval_rejudge(
     errors = [f"{r['id']} {e}" for r in res["questions"] for s in r["judges"].values() for e in s.get("_errors", [])]
     for e in errors:
         typer.echo(f"  error: {e}", err=True)
+
+
+@eval_app.command("speaker-quotes")
+def eval_speaker_quotes(run_id: list[str]) -> None:
+    """v5a (P1-40): quotes credited to him that diarization says another speaker said, in stored answers. Reads
+    chunks.speakers and each chunk's own text from the database, so runs made before v5a are measured the same way."""
+    import json as _json
+
+    from echo import db
+    from echo.evaluation import metrics as M
+
+    with db.connect() as conn:
+        for rid in run_id:
+            raws = [_json.loads(x) for x in (PROJECT_DIR / "eval" / "results" / "raw" / f"{rid}.jsonl").read_text().splitlines() if x]
+            ids = list({h["id"] for r in raws for h in r["hits"]})
+            chunks = {i: (t, sp) for i, t, sp in conn.execute("SELECT id, text, speakers FROM chunks WHERE id = ANY(%s)", (ids,))}
+            hits_n = quotes_n = 0
+            bad = []
+            for r in raws:
+                if not r["answer"] or not r["answer"]["found"]:
+                    continue
+                passages = {h["label"]: chunks[h["id"]] for h in r["hits"] if h["id"] in chunks}
+                sents = [(x["text"], x["citations"]) for x in r["answer"]["sentences"]]
+                quotes_n += sum(len(M.quotes_of(t)) for t, _ in sents)
+                found = M.other_speaker_quotes(sents, passages)
+                hits_n += len(found)
+                bad += [(r["id"], q) for q in found]
+            typer.echo(f"{rid}: {hits_n} of {quotes_n} quotes are another speaker's words credited to him")
+            for qid, q in bad:
+                typer.echo(f"  {qid}: \"{q[:120]}\"")
 
 
 @eval_app.command("compare")
