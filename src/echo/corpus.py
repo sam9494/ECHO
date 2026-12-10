@@ -1,7 +1,8 @@
 """Build the v0 corpus (P1-05): L0 raw files → Turns → chunks.
 
 v0 takes keynotes (captions) and earnings calls (PDF) where Jensen Huang is a confirmed speaker, and
-keeps only his turns. Panels, conferences and analyst Q&As come later (v5).
+keeps only his turns. v5b (P1-48) adds panels and conferences (captions), each only once diarized; analyst
+Q&As come later (v5d).
 """
 
 from __future__ import annotations
@@ -24,10 +25,20 @@ from echo.text.models import Turn
 
 SPEAKER = "jensen-huang"
 V0_KINDS = {"keynote", "earnings_call"}
+DIARIZED_KINDS = {"panel", "conference"}  # v5b: kept only where diarization found him (P1-48)
+KINDS = {"v0": V0_KINDS, "v5b": V0_KINDS | DIARIZED_KINDS}
+KIND_LABELS = {"v0": "", "v5b": "+v5b"}  # appended last to the chunker name: fixed-100-15+ctx+v5b
+CAPTIONED = {"keynote"} | DIARIZED_KINDS  # events whose text comes from YouTube captions
 
 
 def v0_events(events: list[Event]) -> list[Event]:
-    return [e for e in events if e.kind in V0_KINDS and SPEAKER in e.speakers]
+    return events_of(events, "v0")
+
+
+def events_of(events: list[Event], kinds: str = "v0") -> list[Event]:
+    if kinds not in KINDS:
+        raise ValueError(f"kinds must be one of {sorted(KINDS)}")
+    return [e for e in events if e.kind in KINDS[kinds] and SPEAKER in e.speakers]
 
 
 def event_url(event: Event, objs: list[RawObject]) -> str:
@@ -68,7 +79,7 @@ def turns_for(event: Event, objs: list[RawObject], store: RawStore, speaker_of, 
               data_dir: Path | None = None) -> list[Turn]:
     if event.kind == "keynote" and text == "whisperx":
         return keynote_transcript_turns(event, objs, data_dir)
-    if event.kind == "keynote":
+    if event.kind in CAPTIONED:
         docs = {
             o.sha256: json.loads(store.path_for(o.sha256).read_text(encoding="utf-8"))
             for o in objs
@@ -85,7 +96,8 @@ def turns_for(event: Event, objs: list[RawObject], store: RawStore, speaker_of, 
 
 
 def build(data_dir: Path, size: int = 100, overlap: int = 15, text: str = "captions", chunker: str = "fixed",
-          qa_question: bool = False, chunk_context: str | None = None,
+          qa_question: bool = False, chunk_context: str | None = None, kinds: str = "v0",
+          diarized: set[str] | None = None,
           ) -> tuple[list[tuple[Event, str]], list[Turn], list[Chunk]]:
     """Returns (events with their URL, all turns, Jensen chunks).
     text: where keynote text comes from: YouTube captions (v0) or WhisperX transcripts (v3). Earnings calls
@@ -94,21 +106,32 @@ def build(data_dir: Path, size: int = 100, overlap: int = 15, text: str = "capti
     qa_question: earnings-call answers carry the analyst question they reply to, searched but not shown (v4).
     chunk_context: a context prompt version (v7d): every chunk carries the context `echoctl context` wrote for the
     same chunk of the corpus built without it; a missing one raises MissingContexts, never half a corpus.
-    The chunker name carries all of this (fixed-100-15, sent-100+whisperx+q), so corpora live side by side."""
+    kinds: which events: v0 (keynotes, earnings calls) or v5b (also panels and conferences, P1-48).
+    diarized: the panels and conferences to keep (diarized, him found, nothing unsure); the others are left out,
+    never assumed to be him. Required with kinds="v5b".
+    The chunker name carries all of this (fixed-100-15, sent-100+whisperx+q, fixed-100-15+ctx+v5b), so corpora
+    live side by side."""
+    if kinds not in KINDS:
+        raise ValueError(f"kinds must be one of {sorted(KINDS)}")
+    if KINDS[kinds] & DIARIZED_KINDS and diarized is None:
+        raise ValueError("panels and conferences need the set of diarized events to keep")
     if qa_question and chunk_context:
         raise ValueError("qa_question and chunk_context both set the context: choose one")
     if text not in TEXT_LABELS:
         raise ValueError(f"text must be one of {sorted(TEXT_LABELS)}")
     if chunker not in CHUNKERS:
         raise ValueError(f"chunker must be one of {CHUNKERS}")
-    label = TEXT_LABELS[text] + (QUESTION_LABEL if qa_question else "") + (CONTEXT_LABEL if chunk_context else "")
+    label = (TEXT_LABELS[text] + (QUESTION_LABEL if qa_question else "") + (CONTEXT_LABEL if chunk_context else "")
+             + KIND_LABELS[kinds])
     store = RawStore(data_dir)
     objs = Manifest(data_dir / "manifest.jsonl").read()
     names = {a.name.casefold(): a.speaker_id for a in load_aliases()}
     speaker_of = lambda name: names.get(name.casefold(), pdf_turns.slug(name))  # noqa: E731
 
     events, turns, chunks = [], [], []
-    for event in v0_events(load_events()):
+    for event in events_of(load_events(), kinds):
+        if event.kind in DIARIZED_KINDS and event.id not in diarized:
+            continue
         mine = [o for o in objs if o.event_id == event.id]
         events.append((event, event_url(event, mine)))
         ts = turns_for(event, mine, store, speaker_of, text, data_dir)
@@ -132,7 +155,7 @@ def with_contexts(data_dir: Path, chunks: list[Chunk], prompt_version: str) -> l
 
     out, missing, cache = [], [], {}
     for c in chunks:
-        base = c.chunker.removesuffix(CONTEXT_LABEL)
+        base = ctx.context_base(c.chunker)
         if (c.source_sha256, base) not in cache:
             cache[(c.source_sha256, base)] = ctx.load(data_dir, c.source_sha256, base, prompt_version)
         got = cache[(c.source_sha256, base)].get(ctx.key(c))
@@ -187,11 +210,17 @@ def version_in_db(conn, chunker: str) -> str:
 
 def keynote_turns(data_dir: Path, text: str = "captions") -> dict[str, list[Turn]]:
     """event id → the turns build() chunks for each keynote, from the same files."""
+    return caption_turns(data_dir, text, "v0")
+
+
+def caption_turns(data_dir: Path, text: str = "captions", kinds: str = "v0") -> dict[str, list[Turn]]:
+    """event id → the turns build() chunks for each captioned event (keynotes; with v5b also panels and
+    conferences), from the same files."""
     store = RawStore(data_dir)
     objs = Manifest(data_dir / "manifest.jsonl").read()
     out = {}
-    for event in v0_events(load_events()):
-        if event.kind == "keynote":
+    for event in events_of(load_events(), kinds):
+        if event.kind in CAPTIONED and (text == "captions" or event.kind == "keynote"):
             out[event.id] = turns_for(event, [o for o in objs if o.event_id == event.id], store, None, text, data_dir)
     return out
 

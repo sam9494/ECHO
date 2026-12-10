@@ -72,12 +72,18 @@ def run(cfg: TranscribeConfig, audio: Path, out: Path, start: float = 0.0, durat
 
 def keynote_audio(data_dir: Path) -> list[tuple[str, str]]:
     """(event id, audio sha256) for every v0 keynote that has audio in L0."""
-    from echo.corpus import v0_events
+    return captioned_audio(data_dir, "v0")
+
+
+def captioned_audio(data_dir: Path, kinds: str = "v0") -> list[tuple[str, str]]:
+    """(event id, audio sha256) for every captioned event of these kinds (keynotes; v5b: also panels and
+    conferences) that has audio in L0."""
+    from echo.corpus import CAPTIONED, events_of
     from echo.registry import load_events
 
-    keynotes = {e.id for e in v0_events(load_events()) if e.kind == "keynote"}
+    ids = {e.id for e in events_of(load_events(), kinds) if e.kind in CAPTIONED}
     objs = Manifest(data_dir / "manifest.jsonl").read()
-    return sorted((o.event_id, o.sha256) for o in objs if o.kind == SourceKind.AUDIO and o.event_id in keynotes)
+    return sorted((o.event_id, o.sha256) for o in objs if o.kind == SourceKind.AUDIO and o.event_id in ids)
 
 
 def enqueue_keynotes(conn, data_dir: Path, cfg: TranscribeConfig) -> tuple[int, int]:

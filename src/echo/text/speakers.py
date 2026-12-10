@@ -24,6 +24,7 @@ class Voice(BaseModel):
     talk_s: float
     similarity: float  # cosine with his voiceprint
     is_jensen: bool
+    unsure: bool = False  # v5b (P1-48): close to the threshold; the event is left out and reported
 
 
 def _unit(v: list[float]) -> list[float]:
@@ -55,9 +56,15 @@ def voiceprint(docs: dict[str, dict]) -> list[float]:
     return _unit([sum(xs) / len(picks) for xs in zip(*picks)])
 
 
-def classify(docs: dict[str, dict], threshold: float, print_: list[float] | None = None) -> list[Voice]:
+UNSURE = (0.4, 0.6)  # v5b (P1-48): keynotes had nothing between 0.53 (a synthetic voice of him) and 0.83
+
+
+def classify(docs: dict[str, dict], threshold: float, print_: list[float] | None = None,
+             unsure: tuple[float, float] = UNSURE) -> list[Voice]:
     """Every speaker of every recording, with its similarity to his voiceprint. Speakers without an embedding
-    (pyannote gives none to very short ones) are not him."""
+    (pyannote gives none to very short ones) are not him. unsure: a similarity in [low, high) is flagged.
+    print_: his voiceprint; v5b passes the keynotes' one, because in a conversation the longest speaker may
+    be the other person."""
     vp = print_ or voiceprint(docs)
     out = []
     for ev, doc in sorted(docs.items()):
@@ -65,7 +72,7 @@ def classify(docs: dict[str, dict], threshold: float, print_: list[float] | None
             emb = doc["embeddings"].get(spk)
             sim = cosine(emb, vp) if emb else -1.0
             out.append(Voice(event_id=ev, cluster=spk, talk_s=round(secs, 1), similarity=round(sim, 4),
-                             is_jensen=sim >= threshold))
+                             is_jensen=sim >= threshold, unsure=unsure[0] <= sim < unsure[1]))
     return out
 
 
@@ -129,3 +136,20 @@ def share_in(tokens: list[Token], labels: list[str], start_s: float, end_s: floa
     """The share of words between start_s and end_s labelled `who`; None if no word falls there."""
     inside = [lab for t, lab in zip(tokens, labels) if t.t_s is not None and start_s <= t.t_s <= end_s]
     return sum(lab == who for lab in inside) / len(inside) if inside else None
+
+
+def usable(voices: list[Voice], events: set[str]) -> tuple[set[str], dict[str, str]]:
+    """v5b (P1-48): of these events, the ones to keep (him found, no speaker unsure), and why each other one is
+    left out."""
+    keep, why = set(), {}
+    for ev in sorted(events):
+        vs = [v for v in voices if v.event_id == ev]
+        if not vs:
+            why[ev] = "not diarized"
+        elif any(v.unsure for v in vs):
+            why[ev] = "unsure: " + ", ".join(f"{v.cluster} {v.similarity:.2f}" for v in vs if v.unsure)
+        elif not any(v.is_jensen for v in vs):
+            why[ev] = "no speaker matches his voiceprint"
+        else:
+            keep.add(ev)
+    return keep, why

@@ -16,7 +16,7 @@ import yaml
 from pydantic import BaseModel
 
 from echo import jobs
-from echo.transcribe import ROOT, keynote_audio
+from echo.transcribe import ROOT, captioned_audio
 
 CONFIG = ROOT / "config" / "diarize.yaml"
 SCRIPT = Path(__file__).parent / "diarize_job.py"
@@ -64,10 +64,12 @@ def run(cfg: DiarizeConfig, audio: Path, out: Path, start: float = 0.0, duration
     return out
 
 
-def enqueue_keynotes(conn, data_dir: Path, cfg: DiarizeConfig, only: list[str] | None = None) -> tuple[int, int]:
-    """Queue one job per keynote recording (only: these event ids). Returns (newly queued, recordings found)."""
+def enqueue_keynotes(conn, data_dir: Path, cfg: DiarizeConfig, only: list[str] | None = None,
+                     kinds: str = "v0") -> tuple[int, int]:
+    """Queue one job per recording: keynotes (v0), or with kinds="v5b" also panels and conferences (only: these
+    event ids). Returns (newly queued, recordings found)."""
     pipe = pipeline(cfg)
-    found = [(ev, sha) for ev, sha in keynote_audio(data_dir) if not only or ev in only]
+    found = [(ev, sha) for ev, sha in captioned_audio(data_dir, kinds) if not only or ev in only]
     added = sum(jobs.enqueue(conn, KIND, f"{sha}@{pipe}", {"event_id": ev, "audio_sha256": sha, "pipeline": pipe})
                 for ev, sha in found)
     return added, len(found)
@@ -85,11 +87,12 @@ def do_job(job: jobs.Job, data_dir: Path, cfg: DiarizeConfig, runner: Callable =
     return run(cfg, RawStore(data_dir).path_for(job.payload["audio_sha256"]), out, runner=runner)
 
 
-def load(data_dir: Path, cfg: DiarizeConfig | None = None) -> dict[str, dict]:
-    """event id → its diarization doc, for every keynote that has one on disk for the current pipeline."""
+def load(data_dir: Path, cfg: DiarizeConfig | None = None, kinds: str = "v0") -> dict[str, dict]:
+    """event id → its diarization doc, for every keynote (v5b: also panel and conference) that has one on disk
+    for the current pipeline."""
     pipe = pipeline(cfg or load_config())
     out = {}
-    for ev, sha in keynote_audio(data_dir):
+    for ev, sha in captioned_audio(data_dir, kinds):
         p = output_path(data_dir, sha, pipe)
         if p.exists():
             out[ev] = json.loads(p.read_text(encoding="utf-8"))

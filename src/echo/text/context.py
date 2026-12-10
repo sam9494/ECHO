@@ -38,6 +38,12 @@ class OverBudget(RuntimeError):
     pass
 
 
+def context_base(chunker: str) -> str:
+    """The corpus a chunker's contexts belong to: without +ctx and without the v5b label, because adding
+    events changes no chunk of an event already in (P1-48). fixed-100-15+ctx+v5b → fixed-100-15."""
+    return chunker.replace("+v5b", "").removesuffix("+ctx")
+
+
 def key(c: Chunk) -> str:
     """Chunk position within its source, the same in every corpus built with the same chunking."""
     return f"{c.turn_index}:{c.ordinal}"
@@ -68,7 +74,7 @@ def write_contexts(llm: LLM, data_dir: Path, event: Event, turns: list[Turn], ch
     if len(shas) != 1:
         raise ValueError("write_contexts takes the chunks of one source")
     sha = shas.pop()
-    base = chunks[0].chunker
+    base = context_base(chunks[0].chunker)
     out = path(data_dir, sha, base, prompt_version)
     done = load(data_dir, sha, base, prompt_version)
     todo = [c for c in chunks if key(c) not in done]

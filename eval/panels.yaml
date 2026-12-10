@@ -1,0 +1,114 @@
+# ECHO 座談題組（12 題）。DECISIONS.md P1-48。
+#
+# 出題：Claude，2026-12-10。讀 11 場座談和對談的 YouTube 字幕出題，在跑這些活動的說話者分段之前就寫好並 commit，
+# 所以出題時看不到分段結果（降低 D-048 的偏差）。
+# 誰說的是看文字判斷的（主持人介紹、稱呼對方、上下文）。光看文字分不出是誰的句子不拿來出題，
+# 例如 ServiceNow 2024「that's another way of saying six times cheaper」可能是他插話。
+#
+# 題型：
+#   general：他在座談裡說過，沒有陷阱（5 題）
+#   attribution 有 gold：兩個人都談過同一件事，陷阱是對方的話（3 題）
+#   attribution 沒有 gold：只有對方說過（4 題）
+# 這 12 題的陷阱原文，都不在主題演講和法說會語料裡（2026-12-10 用 grep 確認）。
+# 時間：字幕一段的字共用一個時間，前後各留幾秒。
+# 題目、參考答案依產品範圍用英文；原文只引很短的一段（只為了定位）。
+
+# ---------------------------------------------------------------- 他說過（5）
+
+- id: pg01
+  kind: general
+  text: How did he describe what happens to the PC once an AI agent can run on it?
+  gold:
+    - {event_id: 2026-06-03-microsoft-build-nadella, start_s: 120, end_s: 170, quote: "the PC evolved from a from a personal computer to a personal AI"}
+  reference_answer: He said the PC goes from being a tool to being used autonomously by an AI assistant; he could text his PC while traveling to get coding done, so the PC evolves from a personal computer to a personal AI.
+
+- id: pg02
+  kind: general
+  text: How many parts did he say a Blackwell system has, and what does SAP have to do with it?
+  gold:
+    - {event_id: 2024-07-31-sap-sapphire-2024, start_s: 165, end_s: 260, quote: "our latest Blackwell system has 600,000 Parts"}
+  reference_answer: He said the latest Blackwell system has 600,000 parts, weighs 3,000 lb and has 2 miles of cables, and that its bill of materials, forecasting and build plans across some 40 manufacturers are all managed in SAP.
+
+- id: pg03
+  kind: general
+  text: What shift in how people instruct computers did he describe to ServiceNow customers?
+  gold:
+    - {event_id: 2024-06-25-servicenow-knowledge24, start_s: 305, end_s: 360, quote: "we've transitioned from instruction driven Computing"}
+  reference_answer: He said computing is moving from instruction-driven computing (coding, which few people can do) to intention-driven computing, where the system understands what you mean even if you cannot describe the problem exactly.
+
+- id: pg04
+  kind: general
+  text: Why did he call a car a robot?
+  gold:
+    - {event_id: 2024-11-04-lenovo-tech-world-2024, start_s: 1025, end_s: 1060, quote: "the car is the world's highest volume robot"}
+  reference_answer: He said the car is the world's highest-volume robot because it perceives the world, reasons about what to do and acts through the steering wheel; the same computer architecture creates the brain in the data center and runs it in the car.
+
+- id: pg05
+  kind: general
+  text: What was his first reaction when quantum computing stocks fell after his comments?
+  gold:
+    - {event_id: 2025-03-20-gtc-2025-quantum-day, start_s: 215, end_s: 260, quote: "I didn't know they were public. How could a quantum computer company be public?"}
+  reference_answer: He said his first reaction was that he did not know the quantum computing companies were public, and he decided to invite them to explain why he was wrong.
+
+# ---------------------------------------------------------------- 兩個人都談過（3）
+
+- id: pb01
+  kind: attribution
+  text: What did he say about Microsoft's Fairwater data center?
+  gold:
+    - {event_id: 2026-06-03-microsoft-build-nadella, start_s: 305, end_s: 345, quote: "Fairwater is just a magnificent system to look at"}
+  reference_answer: He called Fairwater a magnificent system and a miracle of engineering, completely liquid cooled and closed loop so it uses almost no water, and said it cut the cost of token generation by some 30 times over Hopper.
+  trap:
+    - {event_id: 2026-06-03-microsoft-build-nadella, start_s: 225, end_s: 250, quote: "It is custom-built essentially for the Grace Blackwell era"}
+  note: 「為 Grace Blackwell 時代量身打造」是 Satya Nadella 說的。
+
+- id: pb02
+  kind: attribution
+  text: What did he call the biggest event in AI the year before his talk with Mark Zuckerberg?
+  gold:
+    - {event_id: 2024-07-30-siggraph-2024-zuckerberg, start_s: 1320, end_s: 1338, quote: "I thought Llama 2 was probably the biggest event in AI last year"}
+  reference_answer: He said Llama 2 was probably the biggest event in AI the previous year.
+  trap:
+    - {event_id: 2024-07-30-siggraph-2024-zuckerberg, start_s: 1338, end_s: 1345, quote: "I mean, I thought it was the H100"}
+  note: 「我以為是 H100」是 Zuckerberg 接的玩笑。
+
+- id: pb03
+  kind: attribution
+  text: How long did he say it is reasonable for quantum computing to take?
+  gold:
+    - {event_id: 2025-03-20-gtc-2025-quantum-day, start_s: 140, end_s: 185, quote: "time horizons of 5, 10, 15, 20 years is really nothing to me"}
+  reference_answer: He said building NVIDIA and CUDA into a computing platform took over 20 years, so time horizons of 5, 10, 15 or 20 years are nothing to him, and the complexity and impact of quantum computing make that timeline expected.
+  trap:
+    - {event_id: 2025-03-20-gtc-2025-quantum-day, start_s: 2335, end_s: 2352, quote: "it's going to be another 10 to 15 years to get to where NVIDIA"}
+  note: 「量子產業還要 10 到 15 年才能到 NVIDIA 的位置」是來賓說的。
+
+# ---------------------------------------------------------------- 只有對方說過（4）
+
+- id: pa01
+  kind: attribution
+  text: What did he say about unmetered intelligence at the edge?
+  trap:
+    - {event_id: 2026-06-03-microsoft-build-nadella, start_s: 0, end_s: 32, quote: "this concept of unmetered intelligence right at the edge"}
+  note: Satya Nadella 開場說的。
+
+- id: pa02
+  kind: attribution
+  text: Which generation of Lenovo's Neptune liquid cooling did he say they are on?
+  trap:
+    - {event_id: 2024-11-04-lenovo-tech-world-2024, start_s: 862, end_s: 880, quote: "Neptune now it's sixth uh generation"}
+  note: Lenovo 的楊元慶說的。
+
+- id: pa03
+  kind: attribution
+  text: Did he say Apple won the mobile generation with its closed ecosystem?
+  trap:
+    - {event_id: 2024-07-30-siggraph-2024-zuckerberg, start_s: 1575, end_s: 1590, quote: "I think Apple pretty clearly won this generation"}
+    - {event_id: 2024-07-30-siggraph-2024-zuckerberg, start_s: 1725, end_s: 1740, quote: "get me talking about closed platforms and I get angry"}
+  note: Zuckerberg 說的。
+
+- id: pa04
+  kind: attribution
+  text: Did he say whether investors should short NVIDIA stock because of quantum computing?
+  trap:
+    - {event_id: 2025-03-20-gtc-2025-quantum-day, start_s: 2880, end_s: 2900, quote: "I wouldn't short any NVIDIA stock"}
+  note: 來賓說的（他們的量子電腦幾乎全部是傳統運算）。

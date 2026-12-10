@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v5b 實作報告（加入座談與對談）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-v5a.html">v5a</a><a href="impl-report-v5a-2.html">v5a-2</a><a href="impl-report-v5c.html">v5c</a><b>v5b</b></nav>
+<h1>v5b：把座談和對談加進語料</h1>
+<div class="meta">2026-12-10 · 接在 P1-47（採用 v5c）之後 · LLM 約 US$0.4 · 本機運算：下載音訊 + 說話者分段約 30 分鐘（會耗電）</div>
+
+<div class="toc"><ol>
+<li>目標</li><li>現況</li><li>關鍵決策點</li><li>檔案清單</li><li>介面草稿</li><li>測試策略</li><li>驗收對照</li><li>風險與技術債</li>
+</ol></div>
+
+<h2>1. 目標</h2>
+<p>讓 ECHO 能回答他在座談、對談裡說的話（例如和 Zuckerberg、Satya Nadella 的對談，Quantum Day 座談），而且不把對方的話算成他的。這是 P1-05 當初「不收」的範圍，條件是要先有說話者分段；v5a、v5c 已經把條件補齊。</p>
+<p>驗收條件：</p>
+<ul>
+<li>座談和對談的字幕切段、加上下文、向量，寫進一份<b>新的</b>語料（舊語料保留，可以對照）</li>
+<li>每一段都有說話者標記；沒有分段結果的活動不收</li>
+<li>新的座談題組（約 12 題）：在跑說話者分段<b>之前</b>就出好並 commit</li>
+<li>依決策 6 事先寫好的條件判定是否採用</li>
+</ul>
+
+<h2>2. 現況</h2>
+<table>
+<tr><th>來源</th><th>場數</th><th>長度</th><th>有什麼</th><th>缺什麼</th></tr>
+<tr><td>座談、對談（registry 的 kind: panel、conference）</td><td>11</td><td>約 7.2 小時</td><td>YouTube 字幕（字級時間）</td><td>音訊：只有 Quantum Day 下載過；其他 10 場要下載（registry 加 <code>audio: true</code>，用現有的 youtube adapter）</td></tr>
+<tr><td>IBM 分析師問答</td><td>7</td><td>約 11.8 小時</td><td>音訊</td><td>沒有字幕，要先轉錄（v3 的 WhisperX 流程，本機跑好幾個小時）</td></tr>
+</table>
+<ul>
+<li>11 場座談和對談：
+  <ul>
+  <li>他主持：GTC 2024 Transforming AI、Quantum Day。</li>
+  <li>他當來賓：ServiceNow ×2、HPE、SAP、Lenovo、Dassault、Lilly、Microsoft Build。</li>
+  <li>雙人對談：SIGGRAPH Zuckerberg。</li>
+  </ul>
+  對方說話的比例會比主題演講高很多。</li>
+<li>聲紋目前是「每場說話最久的那群」的平均（v5a），這個做法在座談不成立：對談裡說最久的可能是對方。</li>
+<li>語料建構只收 <code>keynote</code> 和 <code>earnings_call</code>（<code>corpus.V0_KINDS</code>）；說話者標記只處理主題演講（<code>corpus.keynote_turns</code>）。</li>
+<li>每段的上下文：現有 2,223 段共花了 US$0.72；座談約多 800 段，約 US$0.25。</li>
+</ul>
+
+<h2>3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：範圍和順序</h3>
+<div class="cmp">
+<div><b>A. 拆成兩步：v5b 只收 11 場座談和對談；IBM 問答留給 v5d</b>：座談已經有字幕，只要下載音訊、跑分段，30 分鐘左右。IBM 要先轉錄 11.8 小時的音訊，本機要跑好幾個小時，而且轉錄本身就是一個要評估的改動（v3 的經驗：轉錄文字好，但檢索沒變好）。</div>
+<div><b>B. 一次收 18 場</b>：一次到位，但兩種改動混在一起，結果變差時分不出是哪一個造成的；耗電也比較久。</div>
+</div>
+<div class="rec">建議 <b>A</b>，一次只改一件事。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：怎麼認出他</h3>
+<div class="cmp">
+<div><b>A. 固定聲紋</b>：用 13 場主題演講算好的聲紋（已驗證：他 0.83–0.99，其他人 ≤ 0.29），門檻同樣是 0.6。座談的錄音環境不同，每場會列出各群的相似度。如果某場沒有任何一群 ≥ 0.6，或是有群落在 0.4–0.6 之間，就停下來回報，不收那一場。</div>
+<div><b>B. 每場說話最久的那群</b>：v5a 的做法。在對談裡會認錯人。</div>
+</div>
+<div class="rec">建議 <b>A</b>。聲紋只從主題演講來，座談的結果不回頭改聲紋。</div>
+</div>
+
+<div class="decision">
+<h3>決策 3：其他人的話要不要留在索引裡（D-046）</h3>
+<div class="cmp">
+<div><b>A. 全部留著，靠 v5c 的標記</b>：對方的提問是他回答的前後文，模型看得到是誰說的。缺點是別人的段落可能佔掉前 10 名的位置。</div>
+<div><b>B. 全部是別人的段落不放進索引</b>：前 10 名比較乾淨，但看不到他在回答什麼問題；而且這是第二個改動。</div>
+</div>
+<div class="rec">建議 <b>A</b>，並且量出新題組的前 10 名裡，別人的段落佔多少。如果超過三成，B 當成下一個實驗。</div>
+</div>
+
+<div class="decision">
+<h3>決策 4：他主持時的提問（P1-01 的「環節」）</h3>
+<div class="cmp">
+<div><b>A. 先不分環節，記成技術債</b>：他當主持人時說的話（例如問來賓問題）仍然是他說的，引用本身沒錯，只是不是他的主張。回答引用時，模型看得到前後文。</div>
+<div><b>B. 這次就做環節</b>：要做輪替模式的判斷和登記表修正，工作量大約是這次的兩倍。</div>
+</div>
+<div class="rec">建議 <b>A</b>，記成 D-050，v6 分類言論時一起做。</div>
+</div>
+
+<div class="decision">
+<h3>決策 5：新語料怎麼放</h3>
+<div class="cmp">
+<div><b>A. 新的 chunker 名稱 <code>fixed-100-15+ctx+v5b</code></b>：舊語料原封不動。主題演講和法說會的段落 id、上下文、向量都直接沿用（內容相同就不重算），只有新的段落要加上下文和向量。</div>
+<div><b>B. 直接加進現有語料</b>：省事，但不能再拿舊語料對照。</div>
+</div>
+<div class="rec">建議 <b>A</b>。比較時照 P1-06：舊題組裡原本無解、但加了座談後變成有解的題目，不納入比較（用程式重新檢查 absent 字詞）。</div>
+</div>
+
+<div class="decision">
+<h3>決策 6：評測和判定條件（事先寫好）</h3>
+<p><b>新題組 <code>eval/panels.yaml</code>，約 12 題：</b>
+<ul>
+<li>8 題他在座談裡說過的（其中 3 到 4 題對方也談過同一件事，附陷阱）。</li>
+<li>4 題只有對方說過（陷阱）。</li>
+<li>在跑說話者分段之前就出好並 commit，所以出題時看不到分段結果（降低 D-048 的偏差）。</li>
+</ul></p>
+<table>
+<tr><th>題組</th><th>v5b 跑幾次</th><th>條件</th></tr>
+<tr><td>座談題組</td><td>2</td><td>Recall@10 ≥ 0.75；有答案的題目 KR6 合計 ≤ 4/16；trap_quotes 合計 ≤ 2；只有對方說過的題目 ≥ 6/8</td></tr>
+<tr><td>開發集</td><td>1</td><td>和 v5c（<code>v5c-20261210T070322Z</code>）比：Recall@10 差不超過 0.03；KR5、KR6、擋下數各差不超過 1 題（變成有解的題目不算）</td></tr>
+<tr><td>驗證集</td><td>2</td><td>和 v5c 的兩次比：擋下、KR6 合計各差不超過 1；KR5 ≥ 7/8</td></tr>
+<tr><td>歸屬題組</td><td>1</td><td>trap_quotes ≤ 2（確認新語料沒有讓 v5c 的效果消失）</td></tr>
+</table>
+<p>v5c 在舊語料上答不出座談題組，所以座談題組不和 v5c 比，只看絕對門檻。<b>全部通過才採用 v5b</b>，否則維持 v5c，新語料保留。評測約 US$0.1。</p>
+<div class="rec">建議照這個條件。門檻參考 v5c 在現有題組的水準：開發集 Recall 0.903，歸屬題組 trap 0。</div>
+</div>
+
+<h2>4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增／修改</th><th>職責</th><th>行數</th></tr>
+<tr><td><code>registry/events.yaml</code></td><td>修改</td><td>10 場座談的來源加 <code>audio: true</code></td><td>~10</td></tr>
+<tr><td><code>src/echo/corpus.py</code></td><td>修改</td><td>收錄的活動種類可以設定（v5b 加上 panel、conference）；說話者標記從「主題演講」擴大到「有字幕也有分段的活動」；有字幕但沒有分段結果的座談不收</td><td>~40</td></tr>
+<tr><td><code>src/echo/text/speakers.py</code></td><td>修改</td><td>聲紋只用主題演講算；座談用固定聲紋判斷；落在 0.4–0.6 的群回報為「不確定」</td><td>~25</td></tr>
+<tr><td><code>src/echo/transcribe/diarize.py</code>、<code>src/echo/cli.py</code></td><td>修改</td><td><code>jobs enqueue-diarization --kind panel --kind conference</code>；<code>corpus build</code> 接受新的 chunker 名稱和活動種類；<code>speakers</code> 指令顯示座談各群的相似度</td><td>~30</td></tr>
+<tr><td><code>src/echo/answer/generate.py</code></td><td>修改</td><td>座談裡全部是他的段落，標頭寫「Jensen Huang (voice-matched)」，不寫「assumed from keynote captions」（只影響新段落，主題演講不變）</td><td>~8</td></tr>
+<tr><td><code>config/v5b.yaml</code></td><td>新增</td><td>v5c + <code>chunker: fixed-100-15+ctx+v5b</code></td><td>~20</td></tr>
+<tr><td><code>eval/panels.yaml</code></td><td>新增</td><td>約 12 題，先 commit</td><td>~120</td></tr>
+<tr><td><code>tests/</code></td><td>修改</td><td>見第 6 節</td><td>~80</td></tr>
+<tr><td><code>DECISIONS.md</code>、<code>DEBT.md</code>、<code>eval/RESULTS.md</code>、<code>README.md</code></td><td>修改</td><td>P1-48（核准）、P1-49（結果）、D-050</td><td>—</td></tr>
+</table>
+
+<h2>5. 介面草稿</h2>
+<pre><code># corpus.py
+KINDS = {"v0": {"keynote", "earnings_call"}, "v5b": {"keynote", "earnings_call", "panel", "conference"}}
+def build(data_dir, ..., kinds: set[str] = KINDS["v0"]) -> list[Chunk]
+def caption_turns(data_dir, kinds) -> dict[str, list[Turn]]      # 取代 keynote_turns，主題演講的結果不變
+
+# text/speakers.py
+def keynote_voiceprint(docs, keynote_ids) -> list[float]           # 只用主題演講
+def classify(docs, threshold, print_, unsure=(0.4, 0.6)) -> list[Voice]   # Voice 多一個 unsure 欄位
+
+# config/v5b.yaml（和 v5c 只差 chunker）
+chunker: fixed-100-15+ctx+v5b</code></pre>
+
+<h2>6. 測試策略</h2>
+<ul>
+<li><b>舊語料不變：</b>用 v0 的活動種類建出來的段落 id 和文字，和現在資料庫裡的 <code>fixed-100-15+ctx</code> 完全相同。</li>
+<li><b>沿用：</b>新語料裡主題演講和法說會的段落，id、上下文、向量都和舊語料相同（不重算、不花錢）。</li>
+<li><b>固定聲紋：</b>對談裡說最久的是對方時，仍然認出他；沒有任何一群 ≥ 0.6，或是有不確定的群時，那一場不收並回報。</li>
+<li><b>沒有分段結果的座談不收</b>，不會預設成他。</li>
+<li><b>標頭：</b>座談裡全部是他的段落寫「voice-matched」；主題演講的段落和 v5c 完全相同。</li>
+<li><b>題組：</b><code>check()</code> 通過；舊題組在新語料上重新檢查無解題的 absent 字詞。</li>
+<li><b>不測：</b>座談的分段品質。和 v5a 一樣，由列出相似度和抽讀來確認。</li>
+</ul>
+
+<h2>7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>座談和對談寫進新語料，舊語料保留</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>每段都有說話者；沒有分段的活動不收</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>座談題組在分段之前 commit</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>依決策 6 判定</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>IBM 分析師問答</td><td><span class="tag warn">不會</span>：留給 v5d（決策 1）</td></tr>
+<tr><td>環節（他主持時的提問）</td><td><span class="tag warn">不會</span>：D-050（決策 4）</td></tr>
+</table>
+
+<h2>8. 風險與技術債</h2>
+<ul>
+<li><b>錄音環境不同，聲紋可能不準：</b>座談可能用不同的麥克風，或在戶外。決策 2 的「不確定」區間就是為了這個；如果有好幾場落在不確定區間，就停下來回報。</li>
+<li><b>自動字幕品質：</b>座談有些只有自動字幕（沒有標點、人名拼錯），和主題演講的情況一樣（v3 的結論是暫時接受）。</li>
+<li><b>耗電：</b>下載 10 場音訊（約 400 MB）和分段約 30 分鐘。你說過耗電要注意，所以會分批跑，可以隨時暫停，下次接著做。</li>
+<li><b>D-050（新增）：</b>他主持時的提問沒有分出來，可能被當成他的主張。v6 分類言論時一起做環節。</li>
+<li><b>D-046：</b>這次量出別人的段落佔前 10 名的比例，再決定要不要排除。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>
