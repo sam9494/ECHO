@@ -1,0 +1,20 @@
+# v5c：v7f 加上說話者標記，但只在混合段落和全部是別人的段落；全部是他的段落、提示詞（answer_v2）都和 v7f 相同（DECISIONS.md P1-46）。
+# 沒有混合或其他人段落的題目，交給模型的內容和 v7f 逐字相同。
+version: v5c
+chunker: fixed-100-15+ctx
+k: 10
+generator: anthropic:claude-haiku-5-5
+prompt: answer_v2
+effort: low
+judge: anthropic:claude-sonnet-5-5
+other_judges: [openai:gpt-6.2-sol]
+retriever: hybrid
+embedder: bge-m3
+candidates: 50   # 各取前 50 名再合併
+rrf_k: 60        # RRF 原始論文的建議值，不調（DEBT D-025）
+reranker: bge-reranker-v2-m3
+rerank_top: 30   # 合併後的前 30 名交給 reranker（v7e：段落多了上下文，減少段落數讓延遲和 v7b 一樣）
+rewrite: rewrite_v1
+rewrite_model: anthropic:claude-haiku-5-5
+rerank_context: true
+speaker_marks: others

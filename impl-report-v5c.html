@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v5c 實作報告（只標出別人說的段落）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-v5a.html">v5a 實作報告</a><a href="impl-report-v5a-2.html">v5a-2 補充報告</a><b>v5c 實作報告</b></nav>
+<h1>v5c：只在有別人說話的段落加標記</h1>
+<div class="meta">2026-12-10 · 接在 P1-45 之後 · 評測約 US$0.08</div>
+
+<div class="toc"><ol>
+<li>目標</li><li>現況</li><li>關鍵決策點</li><li>檔案清單</li><li>介面草稿</li><li>測試策略</li><li>驗收對照</li><li>風險與技術債</li>
+</ol></div>
+
+<h2>1. 目標</h2>
+<p>同時保住兩邊的好處：
+<ul>
+<li>v5a 的好處：不把別人的話寫成他說的（歸屬題組 25 → 0，P1-43）。</li>
+<li>v7f 的好處：在只有他說話的題目上，被擋下的次數比較少（P1-45）。</li>
+</ul>
+做法是只在<b>混合段落和全部是別人的段落</b>加標頭和標記；全部是他說話的段落，交給模型的內容和 v7f 一字不差。</p>
+<p>驗收條件：</p>
+<ul>
+<li>檢索到的段落裡沒有混合或其他人段落的題目，交給模型的提示詞和段落與 v7f <b>完全相同</b>（用測試證明）</li>
+<li>依決策 3 事先寫好的條件判定，通過就採用 v5c</li>
+</ul>
+
+<h2>2. 現況</h2>
+<ul>
+<li>v5a 對<b>每一段</b>主題演講都換了標頭（全部是他的段落寫「Jensen Huang (voice-matched)」），提示詞也換成 answer_v3。所以每一題交給模型的內容都和 v7f 不同。</li>
+<li>v5a 在驗證集被擋下的 4 次，都發生在全部是他說話的段落或法說會 PDF（P1-45）。這些段落在 v5c 會恢復成 v7f 的樣子。</li>
+<li>檢索到混合或其他人段落的題目（用 v7f 的檢索結果算）：
+  <table>
+  <tr><th>題組</th><th>有混合或其他人段落的題數</th><th>段落數</th></tr>
+  <tr><td>開發集</td><td>13/50（g11、g17、g20、g24、s03、s04、s06、s08、s09、h03、u01、u03、u06）</td><td>35/500</td></tr>
+  <tr><td>驗證集</td><td>6/20（vg05、vg07、vs03、vs04、vh04、vu01）</td><td>15/200</td></tr>
+  <tr><td>歸屬題組</td><td>13/13</td><td>61/130</td></tr>
+  </table>
+  也就是說，驗證集有 14 題、開發集有 37 題，在 v5c 和 v7f 交給模型的內容會完全相同（決策 1 選 A 的情況下）。</li>
+</ul>
+
+<h2>3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：提示詞</h3>
+<div class="cmp">
+<div><b>A. 沿用 answer_v2（v7f 的提示詞）</b>：只有他說話的題目，輸入和 v7f 一字不差。混合和其他人的段落，靠標頭本身說明（例如「another speaker, not Jensen Huang」）。answer_v2 第 10 條原本就寫了「字幕的說話者是假設的，不確定是他的話就不要算成他的」，和標頭的意思一致。</div>
+<div><b>B. answer_v4 = answer_v2 + 一句說明標記</b>：模型比較清楚 [another speaker:] 是什麼意思。但所有題目的提示詞都會變，只有他說話的題目也不再和 v7f 相同，無法排除 P1-45 懷疑的「提示詞讓模型更常拼接引文」。</div>
+</div>
+<div class="rec">建議 <b>A</b>。這次的重點就是讓不相關的題目完全不受影響。如果 A 在歸屬題組的效果明顯比 v5a 差（決策 3 的第一條沒過），下一步再試 B。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：混合和其他人段落的標頭怎麼寫</h3>
+<div class="cmp">
+<div><b>A. 把意思寫進標頭</b>：
+<ul>
+<li>其他人：「another speaker, not Jensen Huang」（和 v5a 相同）</li>
+<li>混合：「Jensen Huang and another speaker: words after [another speaker:] are not his, words after [Jensen Huang:] are his」</li>
+</ul>
+因為提示詞不再解釋標記，標頭要自己說清楚。</div>
+<div><b>B. 和 v5a 完全相同</b>：混合段落的標頭寫「Jensen Huang and another speaker (each part is marked)」，標記的意思讓模型自己猜。</div>
+</div>
+<div class="rec">建議 <b>A</b>。決策 1 選 A 之後，標頭是唯一能說明標記意思的地方。</div>
+</div>
+
+<div class="decision">
+<h3>決策 3：評測和判定條件（事先寫好）</h3>
+<p>對照組沿用 v7f 已經跑過的結果，因為改寫相同，檢索到的段落也相同：歸屬題組 `v7f-20261210T030706Z`、`…030904Z`；驗證集 `v7f-20261210T031905Z`、`…032250Z`；開發集 `v7f-20261208T095326Z`。</p>
+<table>
+<tr><th>題組</th><th>v5c 跑幾次</th><th>條件</th></tr>
+<tr><td>歸屬題組</td><td>2</td><td>trap_quotes 合計 ≤ 5（v7f 25、v5a 0）；只有別人說過的題目 ≥ 10/12</td></tr>
+<tr><td>驗證集</td><td>2</td><td>擋下合計 ≤ 2（v7f 1）；KR6 合計 ≤ 4（v7f 3）；KR5 ≥ 7/8</td></tr>
+<tr><td>開發集</td><td>1</td><td>KR5、KR6、擋下數各和 v7f 差不超過 1 題（同 P1-40）</td></tr>
+</table>
+<p>三個條件<b>都通過才採用 v5c</b>（現行設定改成 v5c），否則維持 v7f。約 US$0.08。</p>
+<div class="rec">建議照這個條件。驗證集的門檻和 P1-44 相同（v7f 加 1 題）。歸屬題組的門檻是「保住 v5a 八成以上的效果」。</div>
+</div>
+
+<h2>4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增／修改</th><th>職責</th><th>行數</th></tr>
+<tr><td><code>src/echo/answer/generate.py</code></td><td>修改</td><td><code>speaker_marks</code> 多一個值 <code>"others"</code>：全部是他的段落原樣返回；混合段落的標頭改成決策 2 的寫法（只在 "others" 模式，v5a 維持原樣）</td><td>~15</td></tr>
+<tr><td><code>src/echo/evaluation/run.py</code></td><td>修改</td><td><code>RunConfig.speaker_marks</code> 接受 false／true（= "all"，v5a）／"others"</td><td>~5</td></tr>
+<tr><td><code>src/echo/cli.py</code></td><td>修改</td><td><code>ask</code> 傳入同一個值</td><td>~2</td></tr>
+<tr><td><code>config/v5c.yaml</code></td><td>新增</td><td>v7f + <code>speaker_marks: others</code>，提示詞維持 answer_v2</td><td>~20</td></tr>
+<tr><td><code>tests/test_speakers.py</code></td><td>修改</td><td>見第 6 節</td><td>~40</td></tr>
+<tr><td><code>DECISIONS.md</code>、<code>eval/RESULTS.md</code></td><td>修改</td><td>P1-46（核准）、P1-47（結果）</td><td>—</td></tr>
+</table>
+
+<h2>5. 介面草稿</h2>
+<pre><code># evaluation/run.py
+class RunConfig(BaseModel):
+    speaker_marks: Literal[False, True, "others"] = False   # True = v5a（每一段）；"others" = v5c
+
+# answer/generate.py
+SPEAKER_HEADER_OTHERS = {
+    "other": "another speaker, not Jensen Huang",
+    "mixed": "Jensen Huang and another speaker: words after [another speaker:] are not his, "
+             "words after [Jensen Huang:] are his",
+}
+
+def with_speakers(h: Hit, only_others: bool = False) -> Hit:
+    """only_others（v5c）：全部是他的段落原樣返回，和 v7f 一樣顯示 "assumed from keynote captions"。"""</code></pre>
+
+<h2>6. 測試策略</h2>
+<ul>
+<li><b>和 v7f 完全相同（最重要）：</b>給一組全部是他的段落加一份法說會段落，v5c 產生的提示詞要和 v7f 逐字相同。直接比對送給模型的字串。</li>
+<li><b>混合段落：</b>有標記，標頭是決策 2 的寫法；全部是別人的段落：標頭是「another speaker, not Jensen Huang」。</li>
+<li><b>v5a 不變：</b><code>speaker_marks: true</code> 的輸出和現在相同，config/v5a.yaml 還能重跑。</li>
+<li><b>設定檔：</b><code>speaker_marks</code> 只接受 false、true、"others"。</li>
+<li><b>不測：</b>模型會不會讀懂標頭，這由評測來看。</li>
+</ul>
+
+<h2>7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>沒有混合或其他人段落的題目，輸入和 v7f 相同</td><td><span class="tag ok">會</span>：用測試證明</td></tr>
+<tr><td>依決策 3 判定</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>通過就把現行設定改成 v5c</td><td><span class="tag ok">會</span>：README 的現行設定一起改</td></tr>
+</table>
+
+<h2>8. 風險與技術債</h2>
+<ul>
+<li><b>沒有規則說明標記，模型可能把 [another speaker:] 抄進引文裡：</b>驗證是對照有標記的文字，所以這種引文不會被擋下。跑完會用程式數有多少句引文含有標記；只要有 1 句，就在 RESULTS 說明，並記成技術債。</li>
+<li><b>對照組是之前跑的：</b>改寫和段落相同，但不是同一時間交替跑的。P1-44 的 v7f 兩次結果（擋下 0 和 1）就是用來估計這個變動。</li>
+<li><b>歸屬題組的偏差（D-048）仍然存在。</b></li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

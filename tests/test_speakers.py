@@ -194,3 +194,45 @@ def test_trap_quotes_count_quotes_from_a_trap_unless_the_sentence_says_who_else_
     assert M.trap_quotes([('He said "data center here in Japan, which ... the students".', [])], traps) == [
         "data center here in Japan, which ... the students"]
     assert M.names_other("Masayoshi Son said it") and not M.names_other("He said Masa was the largest shareholder")
+
+
+# ---------- v5c: marks only where someone else speaks (DECISIONS P1-46) ----------
+
+def test_v5c_marks_only_passages_where_someone_else_speaks():
+    his = mkhit("we did it", [(0, S.JENSEN)])
+    assert with_speakers(his, only_others=True) is his
+    mixed = with_speakers(mkhit("we did it thank you", [(0, S.JENSEN), (3, S.OTHER)]), only_others=True)
+    assert mixed.shown_text == "[Jensen Huang:] we did it [another speaker:] thank you"
+    assert ('speaker="Jensen Huang and another speaker: words after [another speaker:] are not his, '
+            'words after [Jensen Huang:] are his"') in hit_passage(0, mixed)
+    other = with_speakers(mkhit("thank you", [(0, S.OTHER)]), only_others=True)
+    assert 'speaker="another speaker, not Jensen Huang"' in hit_passage(0, other)
+
+
+def test_v5c_sends_the_model_exactly_what_v7f_sends_when_no_one_else_speaks(monkeypatch):
+    from echo.answer import generate as G
+    from echo.search.retrieve import Found
+
+    hits = [mkhit("we did it", [(0, S.JENSEN)]), mkhit("revenue grew", None)]
+    monkeypatch.setattr(G, "find", lambda *a, **k: Found(hits=hits, rewrites=[], error=None, cost_usd=0.0))
+    sent = []
+
+    class LLM:
+        def call(self, **kw):
+            sent.append((kw["system"], kw["messages"]))
+            raise RuntimeError("stop here")
+
+    for marks in (False, "others"):
+        G.answer(None, LLM(), "q?", model="m", prompt_version="answer_v2", speaker_marks=marks)
+    assert sent[0] == sent[1]
+    G.answer(None, LLM(), "q?", model="m", prompt_version="answer_v2", speaker_marks=True)  # v5a: not the same
+    assert sent[2] != sent[0]
+
+
+def test_v5c_differs_from_v7f_only_in_speaker_marks():
+    v7f = R.load_config(R.ROOT / "config" / "v7f.yaml")
+    v5c = R.load_config(R.ROOT / "config" / "v5c.yaml")
+    assert v5c.speaker_marks == "others" and R.load_config(R.ROOT / "config" / "v5a.yaml").speaker_marks is True
+    assert {k for k, v in v5c.model_dump().items() if v7f.model_dump()[k] != v} == {"version", "speaker_marks"}
+    with pytest.raises(ValueError):
+        R.RunConfig(**{**v7f.model_dump(), "speaker_marks": "everyone"})

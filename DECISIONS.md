@@ -622,3 +622,18 @@
   - (1) 修「把兩段拼成一句引文」。這會影響所有設定，不只是 v5a，可以先看 v7f 的擋下紀錄裡有沒有同樣的情況。
   - (2) 縮小 v5a 的改動：只在混合段落、或全部是別人的段落加標頭，只有他說話的段落維持原樣。這樣只有他說話的題目，模型看到的內容就和 v7f 完全相同。
   - 這兩項都要另外寫實作報告。
+
+## P1-46 v5c：只在有別人說話的段落加標記
+
+2026-12-10 approve 了 `impl-report-v5c.html`，三個決策都照建議。
+
+1. **提示詞沿用 answer_v2。** 全部是他說話的段落維持 v7f 的標頭（assumed from keynote captions, not verified）。沒有混合或其他人段落的題目，交給模型的內容和 v7f 逐字相同。
+2. **標頭寫出意思：**
+   - 其他人的段落：「another speaker, not Jensen Huang」
+   - 混合段落：「Jensen Huang and another speaker: words after [another speaker:] are not his, words after [Jensen Huang:] are his」
+3. **判定（三項都通過才採用 v5c，否則維持 v7f）：**
+   - 歸屬題組 2 次：trap_quotes 合計 ≤ 5；只有別人說過的題目 ≥ 10/12。
+   - 驗證集 2 次：擋下合計 ≤ 2；KR6 合計 ≤ 4；KR5 ≥ 7/8。
+   - 開發集 1 次：KR5、KR6、擋下數各和 `v7f-20261208T095326Z` 差不超過 1 題。
+   - 對照組沿用 v7f 已經跑過的結果，改寫相同。
+   - 跑完數一數有沒有引文含有標記。

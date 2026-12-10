@@ -7,6 +7,8 @@ With Langfuse set up, each run is also a Langfuse experiment (DECISIONS.md P1-13
 
 from __future__ import annotations
 
+from typing import Literal
+
 import asyncio
 import hashlib
 import json
@@ -58,7 +60,9 @@ class RunConfig(BaseModel):
     rerank_query: str = "question"  # v7c (P1-29): "question+rewrites" scores passages against both
     rerank_context: bool = False  # v7e (P1-33): the reranker reads each chunk's context too
     expand_words: int = 0  # v7g (P1-38): widen each passage with its neighbours' words
-    speaker_marks: bool = False  # v5a (P1-40): passages show the diarized speakers
+    # passages show the diarized speakers: true in every keynote passage (v5a, P1-40); "others" only where
+    # someone else speaks (v5c, P1-46)
+    speaker_marks: bool | Literal["others"] = False
 
     def retrieval(self) -> Retrieval:
         return Retrieval(method=self.retriever, k=self.k, chunker=self.chunker, embedder=self.embedder,

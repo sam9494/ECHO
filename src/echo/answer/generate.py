@@ -82,17 +82,23 @@ def hit_passage(i: int, h: Hit) -> str:
 SPEAKER_HEADER = {"jensen": "Jensen Huang (voice-matched)", "other": "another speaker, not Jensen Huang",
                   "mixed": "Jensen Huang and another speaker (each part is marked)"}
 SPEAKER_MARK = {"jensen-huang": "[Jensen Huang:]", "other": "[another speaker:]"}
+# v5c (P1-46): only passages where someone else speaks change; the prompt stays answer_v2, so the header says
+# what the marks mean
+SPEAKER_HEADER_OTHERS = {"other": "another speaker, not Jensen Huang",
+                         "mixed": "Jensen Huang and another speaker: words after [another speaker:] are not his, "
+                                  "words after [Jensen Huang:] are his"}
 
 
-def with_speakers(h: Hit) -> Hit:
+def with_speakers(h: Hit, only_others: bool = False) -> Hit:
     """The hit with its diarized speakers shown: the header names them; a passage with both gets a mark where
-    each part starts. Chunks without speakers (PDFs, or not diarized) are returned as they are."""
+    each part starts. Chunks without speakers (PDFs, or not diarized) are returned as they are.
+    only_others (v5c): passages that are all his are returned as they are too, so they read as in v7f."""
     from echo.text.speakers import status
 
     st = status(h.chunk.speakers)
-    if st is None:
+    if st is None or (only_others and st == "jensen"):
         return h
-    update: dict = {"passage_speaker": SPEAKER_HEADER[st]}
+    update: dict = {"passage_speaker": (SPEAKER_HEADER_OTHERS if only_others else SPEAKER_HEADER)[st]}
     if st == "mixed":
         if h.passage is not None:
             raise ValueError("speaker marks need the chunk's own words: not with widened passages (expand_words)")
@@ -111,15 +117,16 @@ def passages(hits: list[Hit]) -> str:
 def answer(conn, llm: LLM, question: str, *, model: str, prompt_version: str = "answer_v1",
            retrieval: Retrieval | None = None, embedder: Embedder | None = None, effort: str | None = "low",
            run_id: str | None = None, reranker: Reranker | None = None,
-           rewrites: list[str] | None = None, speaker_marks: bool = False) -> AnswerResult:
+           rewrites: list[str] | None = None, speaker_marks: bool | str = False) -> AnswerResult:
     """retrieval: how passages are found (default: v0 full-text, top 10). embedder, reranker: the models it names.
     rewrites: stored rewrites to search with instead of rewriting again (evals, P1-35).
-    speaker_marks: show diarized speakers in the passages (v5a, P1-40)."""
+    speaker_marks: show diarized speakers in the passages: True in every keynote passage (v5a, P1-40);
+    "others" only where someone else speaks (v5c, P1-46)."""
     t0 = time.monotonic()
     found = find(conn, question, retrieval or Retrieval(), embedder, reranker, llm=llm, run_id=run_id, rewrites=rewrites)
     hits, rewrites, rw_error = found.hits, found.rewrites, found.error
     if speaker_marks:
-        hits = [with_speakers(h) for h in hits]
+        hits = [with_speakers(h, only_others=speaker_marks == "others") for h in hits]
     retrieval_ms = int((time.monotonic() - t0) * 1000)
     if not hits:  # nothing to answer from: no model call
         empty = Answer(found=False, sentences=[AnswerSentence(text="No passage matched the question.", citations=[])])
