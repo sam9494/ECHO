@@ -16,7 +16,8 @@ from pydantic import BaseModel, ConfigDict, model_validator
 ROOT = Path(__file__).resolve().parents[3]
 QUESTIONS_FILE = ROOT / "eval" / "questions.yaml"
 HOLDOUT_FILE = ROOT / "eval" / "holdout.yaml"  # only for confirming a result, never for choosing (DECISIONS P1-37)
-Kind = Literal["general", "story", "hedged", "unanswerable"]
+Kind = Literal["general", "story", "hedged", "unanswerable", "attribution"]
+ATTRIBUTION_FILE = ROOT / "eval" / "attribution.yaml"  # who said it (DECISIONS P1-42)
 
 
 class GoldSpan(BaseModel):
@@ -50,13 +51,23 @@ class Question(BaseModel):
     reference_answer: str | None = None
     must_keep: list[str] = []  # hedged questions: words the answer has to keep
     absent: list[str] = []  # unanswerable questions: words the corpus must not contain (checked by check())
+    # attribution questions (P1-42): places where someone else says what the question is about; an answer must
+    # not credit those words to him. Without gold, only someone else said it (the right answer: not found, or
+    # "another speaker said"); with gold, he said something too.
+    trap: list[GoldSpan] = []
     note: str = ""
 
     @model_validator(mode="after")
     def _consistent(self) -> Question:
         if self.kind == "unanswerable" and self.gold:
             raise ValueError(f"{self.id}: an unanswerable question has no gold spans")
-        if self.kind != "unanswerable" and (not self.gold or not self.reference_answer):
+        if self.kind == "attribution" and not self.trap:
+            raise ValueError(f"{self.id}: an attribution question marks where someone else said it (trap)")
+        if self.trap and self.kind != "attribution":
+            raise ValueError(f"{self.id}: only an attribution question has traps")
+        if self.kind == "attribution" and bool(self.gold) != bool(self.reference_answer):
+            raise ValueError(f"{self.id}: gold spans and a reference answer go together")
+        if self.kind not in ("unanswerable", "attribution") and (not self.gold or not self.reference_answer):
             raise ValueError(f"{self.id}: needs gold spans and a reference answer")
         if self.kind == "hedged" and not self.must_keep:
             raise ValueError(f"{self.id}: a hedged question lists the words to keep")
@@ -66,7 +77,8 @@ class Question(BaseModel):
 
     @property
     def answerable(self) -> bool:
-        return self.kind != "unanswerable"
+        """He said something that answers it: every kind but unanswerable, and attribution questions with gold."""
+        return bool(self.gold) if self.kind == "attribution" else self.kind != "unanswerable"
 
 
 def load(path: Path = QUESTIONS_FILE) -> list[Question]:
@@ -117,11 +129,11 @@ def check(conn, qs: list[Question], *, chunker: str, against: list[Question] = (
 
     out: list[Problem] = []
     for q in qs:
-        for g in q.gold:
-            where = f"{g.event_id} " + (f"{g.start_s:g}-{g.end_s:g} s" if g.start_s is not None else f"p{g.page}")
+        for role, g in [("gold", g) for g in q.gold] + [("trap", t) for t in q.trap]:
+            where = f"{role} {g.event_id} " + (f"{g.start_s:g}-{g.end_s:g} s" if g.start_s is not None else f"p{g.page}")
             if g.quote is None:
                 if strict:
-                    out.append(Problem(q.id, f"gold span {where} has no quote"))
+                    out.append(Problem(q.id, f"{where} has no quote"))
                 continue
             rows = conn.execute("SELECT text, start_s, end_s, page_start, page_end FROM chunks "
                                 "WHERE chunker = %s AND event_id = %s", (chunker, g.event_id)).fetchall()
@@ -147,6 +159,9 @@ def check(conn, qs: list[Question], *, chunker: str, against: list[Question] = (
                                  (chunker, r"\m" + re.escape(w).replace(r"\ ", r"\s+") + r"\M")).fetchone()[0]
                 if n:
                     out.append(Problem(q.id, f"absent word '{w}' is in {n} chunk(s)"))
+        for t in q.trap:
+            if any(_overlaps(t, g) for g in q.gold):
+                out.append(Problem(q.id, f"trap in {t.event_id} overlaps its own gold"))
         for o in against:
             for g in q.gold:
                 if any(_overlaps(g, h) for h in o.gold):

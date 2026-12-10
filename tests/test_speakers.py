@@ -181,3 +181,16 @@ def test_diarize_run_reports_the_scripts_error(tmp_path):
     cfg = diarize.DiarizeConfig(whisperx="3.8.6", model="m")
     with pytest.raises(RuntimeError, match="HF_TOKEN"):
         diarize.run(cfg, tmp_path / "a", tmp_path / "o.json", runner=lambda *a, **k: P())
+
+
+def test_trap_quotes_count_quotes_from_a_trap_unless_the_sentence_says_who_else_said_it():
+    traps = ["we are creating the largest AI data center here in Japan"]
+    s = [('He said "we are creating the largest AI data center" in Japan.', ["p1"]),
+         ('Masa said "we are creating the largest AI data center here."', ["p1"]),
+         ('A narrator in the video says "creating the largest AI data center".', ["p2"]),
+         ('He said "the largest AI data" and "AI data center here" again.', ["p3"]),  # 4 and 4 words
+         ('He said "build Japan\'s largest AI factory" with SoftBank.', ["p4"])]
+    assert M.trap_quotes(s, traps) == ["we are creating the largest AI data center"]
+    assert M.trap_quotes([('He said "data center here in Japan, which ... the students".', [])], traps) == [
+        "data center here in Japan, which ... the students"]
+    assert M.names_other("Masayoshi Son said it") and not M.names_other("He said Masa was the largest shareholder")

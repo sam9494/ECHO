@@ -99,7 +99,12 @@ def git_sha() -> str:
 
 def score_of(rec: dict, metric: str, judge: str | None = None) -> float | None:
     """One question's score for a metric, or None when the metric does not apply to it."""
-    answerable = rec["kind"] != "unanswerable"
+    answerable = rec.get("answerable", rec["kind"] != "unanswerable")
+    if metric == "trap_quotes":
+        return float(rec["trap_quotes"]) if "trap_quotes" in rec and not rec["error"] else None
+    if metric == "kr5_says_not_found" and rec["kind"] == "attribution" and not answerable:
+        # only someone else said it: right when the answer says not found, or says who else said it (P1-42)
+        return None if rec["error"] else float(not rec["found"] or rec.get("names_other", False))
     if metric == "recall_at_k":
         return rec["retrieval"]["recall"] if answerable else None
     if metric == "mrr":
@@ -127,7 +132,11 @@ def summarise(records: list[dict], judges: list[str], stage: str = "judge") -> d
         return {"mean": M.mean(xs), "ci95": M.bootstrap_ci(xs), "n": len(xs)}
 
     names = ["recall_at_k", "mrr"] + ([] if stage == "retrieval" else ["kr5_says_not_found", "kr6_false_not_found", "blocked", "error"])
+    if stage != "retrieval" and any("trap_quotes" in r for r in records):
+        names.append("trap_quotes")  # P1-42: per attribution question
     out = {m: entry(score_of(r, m) for r in records) for m in names}
+    if "trap_quotes" in names:
+        out["trap_quotes_total"] = sum(r.get("trap_quotes", 0) for r in records if not r["error"])
     for kind in ["general", "story", "hedged"]:
         out[f"recall_at_k/{kind}"] = entry(score_of(r, "recall_at_k") for r in records if r["kind"] == kind)
     out["rewrite_errors"] = sum(1 for r in records if r.get("rewrite_error"))  # v7b: questions searched alone
@@ -249,7 +258,12 @@ async def _question(q: Q.Question, cfg: RunConfig, stage: str, judges: list[str]
         "violations": [v.kind for v in res.violations], "latency_ms": res.latency_ms, "retrieval_ms": res.retrieval_ms,
         "cost_usd": res.cost_usd, "error": res.error if stage != "retrieval" else None, "judges": {},
         "rewrites": res.rewrites, "rewrite_error": res.rewrite_error,
+        "answerable": q.answerable,
     }
+    if q.trap:  # P1-42: credited someone else's words to him? Or said someone else said them?
+        sents = [(x.text, x.citations) for x in res.answer.sentences] if res.answer else []
+        rec["trap_quotes"] = len(M.trap_quotes(sents, [t.quote for t in q.trap if t.quote]))
+        rec["names_other"] = any(M.names_other(t) for t, _ in sents)
     inp = JudgeInput.from_result(q, res)
     scores = await asyncio.gather(*(_judge_one(inp, llm, j, run_id, sem) for j in judges))
     rec["judges"] = dict(zip(judges, scores))

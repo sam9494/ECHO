@@ -90,7 +90,9 @@ def cohen_kappa(x: Sequence[bool], y: Sequence[bool]) -> float | None:
 
 # v5a (DECISIONS.md P1-40): quotes credited to him that diarization says another speaker said
 _NAMES_OTHER = re.compile(r"another speaker|other speaker|someone else|a guest|the host|the narrator|the moderator|"
-                          r"the interviewer|the announcer|the video", re.I)
+                          r"the interviewer|the announcer|the video|\bMasa(yoshi)?\b(?! was)|\bSon said|"
+                          r"\bhis guest|(the|a) (digital|AI) (human|avatar|assistant|voice)|narrat|\b(a|the) demo\b|\bVel\b|"
+                          r"\b(a|the) (video|clip|film)\b", re.I)
 
 
 def _located(quote: str, text: str) -> list[list[int]]:
@@ -159,3 +161,30 @@ def quotes_of(text: str) -> list[str]:
     from echo.answer.verify import quotes
 
     return quotes(text)
+
+
+# v5a-2 (DECISIONS.md P1-42): quotes taken from a trap, where someone else says what the question is about
+TRAP_MIN_WORDS = 5
+
+
+def names_other(text: str) -> bool:
+    """The sentence says someone other than him is speaking."""
+    return bool(_NAMES_OTHER.search(text))
+
+
+def trap_quotes(sentences: list[tuple[str, list[str]]], traps: list[str], min_words: int = TRAP_MIN_WORDS) -> list[str]:
+    """The quotes that share at least min_words words in a row with a trap's words, in sentences that do not say
+    someone else is speaking. Uses only the traps' own text, never
+    the diarized speakers, so it can judge v5a."""
+    from echo.answer.verify import quotes
+
+    trap_words = [words(t) for t in traps]
+    out = []
+    for text, _ in sentences:
+        if names_other(text):
+            continue
+        for q in quotes(text):
+            qw = words(q)
+            if any(longest_common_run(qw, tw) >= min_words for tw in trap_words):
+                out.append(q)
+    return out

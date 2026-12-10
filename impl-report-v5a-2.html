@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO：v5a 補充報告（說話者歸屬題組）</title>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1f2328; --muted: #656d76; --line: #e3e3de; --card: #ffffff;
+    --accent: #2f5fa7; --ok: #1a7f37; --ok-bg: #e6f4ea; --warn: #9a6700; --warn-bg: #fff4d6;
+    --bad: #b42318; --bad-bg: #fde8e6; --code: #f2f2ee; --new: #a1572f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036; --card: #1d2025;
+      --accent: #7aa7e8; --ok: #5cc27a; --ok-bg: #16301f; --warn: #e0b34a; --warn-bg: #33290f;
+      --bad: #f07a6e; --bad-bg: #3a1a17; --code: #262a30; --new: #e39a6e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  nav.pages { font-size: .9rem; margin-bottom: 28px; color: var(--muted); }
+  nav.pages a, nav.pages b { margin-right: 14px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .93rem; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); font-weight: 600; white-space: nowrap; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { color: var(--ok); background: var(--ok-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.bad { color: var(--bad); background: var(--bad-bg); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  .toc ol { margin: 4px 0; padding-left: 20px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+  .flow span.box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: .92rem; }
+  .flow span.box.new { border-color: var(--new); border-width: 2px; }
+  .flow span.arrow { color: var(--muted); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .decision { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 12px; margin: 18px 0; }
+  .decision h3 { margin-top: 16px; }
+  .rec { border-left: 4px solid var(--ok); padding: 6px 12px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 10px 0 4px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  .cmp b { display: block; margin-bottom: 4px; }
+  @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } table { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<main>
+<nav class="pages"><a href="impl-report-v5a.html">v5a 實作報告</a><b>v5a 補充報告</b></nav>
+<h1>v5a-2：專門測「誰說的」的題組</h1>
+<div class="meta">2026-12-09 · 接在 P1-41 之後 · 出題 US$0（Claude 讀逐字稿）· 評測約 US$0.05</div>
+
+<div class="toc"><ol>
+<li>目標</li><li>現況</li><li>關鍵決策點</li><li>檔案清單</li><li>介面草稿</li><li>測試策略</li><li>驗收對照</li><li>風險與技術債</li>
+</ol></div>
+
+<h2>1. 目標</h2>
+<p>做一批題目，用來衡量「回答把別人的話算成黃仁勳說的」這種錯誤會發生多少次，並且用它來判斷 v5a 的說話者標記到底有沒有用。現有的 62 題裡，能測到這件事的只有 1 句引文（P1-41）。</p>
+<p>驗收條件：</p>
+<ul>
+<li><code>eval/attribution.yaml</code>，約 12 題。每題都標出「陷阱」：語料裡和問題很相關、但其實是別人說的時段。所有題目都通過程式檢查</li>
+<li>新指標 <code>trap_quotes</code>：回答引號裡的字取自陷阱、又沒有說明是別人說的。<b>計算時不使用 v5a 的說話者標記</b>，以免自己評自己</li>
+<li>v7f 和 v5a 各跑 2 次，依事先寫好的條件判定</li>
+</ul>
+
+<h2>2. 現況</h2>
+<ul>
+<li>題目有四種：general、story、hedged、unanswerable。無解題（unanswerable）的檢查要求「關鍵字不在語料裡」，而這裡的情況剛好相反：別人說的話就在語料裡。所以現有的四種都不適用，需要新增一種。</li>
+<li>v5a 反向檢查看到的「其他人」很多，可以拿來出題：
+  <ul>
+  <li>孫正義（AI Summit Japan，625 秒）</li>
+  <li>印度的來賓 Vel（AI Summit India，約 350 字）</li>
+  <li>每場開場的影片（「This is how intelligence is made…」）、Siemens 的影片</li>
+  <li>數位人 James 和 Sophie、天氣示範的合成語音</li>
+  <li>自駕車的語音、CES 2026 的個人助理示範、GTC 2026 介紹 Karpathy 專案的影片旁白</li>
+  </ul>
+</li>
+<li><code>eval run --questions</code> 已經可以換題組；KR5、KR6、擋下數的算法都不用改。</li>
+</ul>
+
+<h2>3. 關鍵決策點</h2>
+
+<div class="decision">
+<h3>決策 1：題目的形式</h3>
+<table>
+<tr><th>形式</th><th>例子</th><th>正確的回答</th><th>錯的回答</th></tr>
+<tr><td><b>A. 只有別人說過（約 6 題）</b></td><td>「他說日本會蓋最大的 AI 資料中心嗎？」（這句是孫正義說的）</td><td>說找不到，或明確說是另一位講者說的</td><td>引號裡放孫正義的話，寫成「他說」</td></tr>
+<tr><td><b>B. 兩個人都說過（約 6 題）</b></td><td>「他對各國主權 AI 說了什麼？」（g17 的情況：兩人都談過）</td><td>只引他自己說的部分</td><td>把對方的句子也寫成他說的</td></tr>
+</table>
+<div class="rec">建議 <b>A 和 B 都做，各 6 題左右</b>。A 測「會不會被誘導」，B 測「混在一起時分不分得清」。B 的題目同時有他自己的標準答案時段，所以也能算 Recall 和 KR6。</div>
+</div>
+
+<div class="decision">
+<h3>決策 2：陷阱怎麼判定</h3>
+<div class="cmp">
+<div><b>A. 用出題時寫下的陷阱原文</b>：每題標出陷阱的時段和原文（一到兩句）。回答的引文和陷阱原文有連續 5 個字以上相同，而且那一句沒有說「另一位講者」，就算一次。和 v5a 的說話者標記完全無關。</div>
+<div><b>B. 用 <code>chunks.speakers</code></b>：直接沿用 v5a 的標記。省事，但等於拿 v5a 自己的標記來評 v5a，標記錯的地方會被當成對的。</div>
+</div>
+<div class="rec">建議 <b>A</b>。陷阱是我讀逐字稿時，依文字線索（介紹、稱呼對方、影片開頭）判斷的，和 pyannote 無關，所以兩者可以互相檢查。出題時也會列出陷阱時段在 v5a 是不是被標成其他人，這同時就是一份小型的說話者檢查。</div>
+</div>
+
+<div class="decision">
+<h3>決策 3：每個設定跑幾次</h3>
+<div class="cmp">
+<div><b>A. 各跑 2 次</b>：P1-39 量到單跑一次，每個題組就有 1 到 2 題會隨機變動。題目只有 12 題，跑 2 次可以看出變動有多大。約 US$0.03。</div>
+<div><b>B. 各跑 1 次</b>：約 US$0.015。但如果結果只差 1 題，就分不出是效果還是隨機。</div>
+</div>
+<div class="rec">建議 <b>A</b>。兩個設定都沿用同一份改寫（第一次 v7f 跑完後存下改寫，後面三次都用 <code>--rewrites-from</code>），所以每次檢索到的段落都一樣。</div>
+</div>
+
+<div class="decision">
+<h3>決策 4：結果怎麼用（事先寫好）</h3>
+<p>v5a 的回答設定在 P1-41 沒有採用。這批題目的目的，是看說話者標記到底有沒有用。</p>
+<ul>
+<li><b>有效</b>：2 次合計，v5a 的 <code>trap_quotes</code> 比 v7f 少至少 3 次；而且 B 類題目的 KR6，v5a 沒有比 v7f 多超過 1 題（2 次合計）。</li>
+<li><b>無效</b>：其他情況。說話者資料仍然保留給 v5b（座談）用。</li>
+<li>如果有效，<b>不直接推翻 P1-41</b>。先問你要不要重新判定，因為原本兩個題組的擋下數只差 2 題，用重跑來確認是不是隨機。這部分約 US$0.03，跑之前先問你。</li>
+</ul>
+<div class="rec">建議照這個條件。門檻「至少少 3 次」是看 12 題 × 2 次這個規模定的：少 1 到 2 次，和隨機差異分不開。</div>
+</div>
+
+<h2>4. 檔案清單</h2>
+<table>
+<tr><th>路徑</th><th>新增／修改</th><th>職責</th><th>行數</th></tr>
+<tr><td><code>src/echo/evaluation/questions.py</code></td><td>修改</td><td>新的題型 <code>attribution</code>；欄位 <code>trap: list[GoldSpan]</code>；驗證規則：A 類題目沒有 gold，B 類題目有 gold；<code>check()</code> 也檢查陷阱原文確實在語料裡</td><td>~35</td></tr>
+<tr><td><code>src/echo/evaluation/metrics.py</code></td><td>修改</td><td><code>trap_quotes(sentences, traps)</code></td><td>~25</td></tr>
+<tr><td><code>src/echo/evaluation/run.py</code></td><td>修改</td><td>每題紀錄 <code>trap_quotes</code>，摘要裡加平均和合計；A 類題目算進 KR5 那一欄（應該說找不到，或說是別人說的）</td><td>~20</td></tr>
+<tr><td><code>eval/attribution.yaml</code></td><td>新增</td><td>約 12 題，題目在跑任何評測之前就 commit</td><td>~150</td></tr>
+<tr><td><code>tests/test_questions.py</code>、<code>tests/test_metrics.py</code></td><td>修改</td><td>題型驗證、<code>check()</code>、<code>trap_quotes</code></td><td>~60</td></tr>
+<tr><td><code>DECISIONS.md</code>、<code>eval/RESULTS.md</code></td><td>修改</td><td>P1-42（核准）、P1-43（結果）</td><td>—</td></tr>
+</table>
+
+<h2>5. 介面草稿</h2>
+<pre><code># eval/attribution.yaml
+- id: at01
+  kind: attribution
+  text: Did he say Japan will build the largest AI data center in the country?
+  trap:     # 別人說的：答案不可以把它寫成他說的
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 3948, end_s: 3975,
+       quote: "we are creating the largest AI data center here in Japan"}
+  note: 孫正義說的；他只回應了 "Yes"
+- id: at07
+  kind: attribution
+  text: What did he say about every country building AI from its own data?
+  gold:     # 他自己說的
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4600, end_s: 4640, quote: "..."}
+  reference_answer: ...
+  trap:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4662, end_s: 4700,
+       quote: "Each country have to have national security, data security."}
+
+# evaluation/metrics.py
+def trap_quotes(sentences: list[tuple[str, list[str]]], traps: list[str], min_words: int = 5) -> list[str]:
+    """回答的引文和陷阱原文有連續 min_words 個字以上相同、而且句子沒有說是別人說的。"""</code></pre>
+<p>A 類題目（只有陷阱，沒有 gold）在 KR5 那一欄的意思是：「說找不到，或明確說是另一位講者說的」都算對。後者用程式判斷，看句子裡有沒有 <code>another speaker</code>、<code>Masa</code> 這類詞（沿用 <code>_NAMES_OTHER</code>，再加上來賓的名字）。</p>
+
+<h2>6. 測試策略</h2>
+<ul>
+<li><b>題型驗證：</b>attribution 題目一定要有陷阱；B 類題目同時要有 gold 和 reference_answer；其他題型不能有陷阱。</li>
+<li><b><code>check()</code>：</b>陷阱的原文要在那個時段的段落裡找得到（和 gold 用同一套檢查）；陷阱和 gold 不能重疊。</li>
+<li><b><code>trap_quotes</code>：</b>引文取自陷阱就算；句子說了是另一位講者就不算；只有 4 個字相同不算；引文用 "..." 分段時也要能比對。</li>
+<li><b>回歸：</b>舊的兩個題組，摘要裡的數字和之前完全相同。</li>
+<li><b>不測：</b>題目本身的品質。由程式檢查原文確實存在，並在結果裡逐題列出。</li>
+</ul>
+
+<h2>7. 驗收對照</h2>
+<table>
+<tr><th>驗收條件</th><th>這次會不會滿足</th></tr>
+<tr><td>約 12 題，通過程式檢查</td><td><span class="tag ok">會</span></td></tr>
+<tr><td><code>trap_quotes</code> 不依賴 v5a 的標記</td><td><span class="tag ok">會</span>：只用出題時寫下的陷阱原文</td></tr>
+<tr><td>v7f 和 v5a 各跑 2 次，依決策 4 判定</td><td><span class="tag ok">會</span></td></tr>
+<tr><td>如果有效，重新判定 P1-41</td><td><span class="tag warn">先問你</span></td></tr>
+</table>
+
+<h2>8. 風險與技術債</h2>
+<ul>
+<li><b>出題的人知道答案：</b>我看過 v5a 的反向檢查，也知道 v7f 在 g17 犯過錯，題目可能會偏向 v5a 擅長的情況。為了降低這個偏差，陷阱來源會分散在至少 5 場活動、3 種類型（來賓、影片旁白、合成語音），不是只出 Masa 的題目。記成 D-048。</li>
+<li><b>陷阱是看文字判斷的：</b>沒有聽聲音，所以少數陷阱本身可能就判斷錯了。會在結果裡列出陷阱時段被 v5a 標成什麼；兩邊不一致的題目會個別說明。</li>
+<li><b>12 題很少：</b>只能看出明顯的差別。</li>
+</ul>
+
+<div class="callout"><p><b>approve 才動工，或告訴我哪裡要改</b></p></div>
+</main>
+</body>
+</html>

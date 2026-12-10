@@ -88,3 +88,63 @@ def test_rejudge_reads_the_question_set_of_its_source_run(tmp_path, monkeypatch)
     src.write_text(json.dumps({"run_id": "x", "question_set_version": "stale"}))  # before P1-37: the default set
     with pytest.raises(RuntimeError, match="questions.yaml"):
         R.rejudge(str(src))
+
+
+# ---------- attribution questions (DECISIONS P1-42) ----------
+
+def trap(**g):
+    return Q.GoldSpan(event_id=E, **g)
+
+
+def test_attribution_questions_need_traps_and_gold_comes_with_a_reference_answer():
+    only_other = Q.Question(id="a1", text="?", kind="attribution", trap=[trap(start_s=1, end_s=2, quote="x")])
+    assert not only_other.answerable
+    both = Q.Question(id="a2", text="?", kind="attribution", trap=[trap(start_s=1, end_s=2, quote="x")],
+                      gold=[trap(start_s=5, end_s=6, quote="y")], reference_answer="r")
+    assert both.answerable
+    with pytest.raises(ValueError, match="trap"):
+        Q.Question(id="a3", text="?", kind="attribution")
+    with pytest.raises(ValueError, match="go together"):
+        Q.Question(id="a4", text="?", kind="attribution", trap=[trap(start_s=1, end_s=2, quote="x")],
+                   gold=[trap(start_s=5, end_s=6, quote="y")])
+    with pytest.raises(ValueError, match="only an attribution"):
+        Q.Question(id="a5", text="?", kind="general", gold=[trap(start_s=5, end_s=6, quote="y")],
+                   reference_answer="r", trap=[trap(start_s=1, end_s=2, quote="x")])
+
+
+def test_check_finds_traps_that_are_not_there_or_overlap_the_gold(conn):  # noqa: F811
+    corpus_for_checks(conn)
+    good = Q.Question(id="a1", text="?", kind="attribution", trap=[trap(start_s=128, end_s=150,
+                      quote="Robots learn in simulation before they work in factories")],
+                      gold=[trap(start_s=100, end_s=125, quote=SAY)], reference_answer="r")
+    assert Q.check(conn, [good], chunker="fixed-100-15") == []
+    missing = Q.Question(id="a2", text="?", kind="attribution", trap=[trap(start_s=128, end_s=150,
+                         quote="nobody said these words anywhere at all in it")])
+    overlap = Q.Question(id="a3", text="?", kind="attribution", trap=[trap(start_s=100, end_s=125, quote=SAY)],
+                         gold=[trap(start_s=110, end_s=120, quote=SAY)], reference_answer="r")
+    got = [(p.question_id, p.what) for p in Q.check(conn, [missing, overlap], chunker="fixed-100-15")]
+    assert got[0][0] == "a2" and "quote not found" in got[0][1] and got[0][1].startswith("quote not found")
+    assert ("a3", f"trap in {E} overlaps its own gold") in got
+
+
+def test_the_attribution_set_loads():
+    qs = Q.load(Q.ATTRIBUTION_FILE)
+    assert len(qs) == 13 and all(q.kind == "attribution" and q.trap for q in qs)
+    assert sum(q.answerable for q in qs) == 7
+
+
+def test_attribution_scores_count_traps_and_take_who_else_said_it_as_not_found():
+    base = {"id": "a1", "kind": "attribution", "error": None, "retrieval": None, "found": True, "shown": True,
+            "latency_ms": 10, "retrieval_ms": 5, "cost_usd": 0.0, "judges": {}}
+    rec = {**base, "answerable": False, "trap_quotes": 1, "names_other": False}
+    assert R.score_of(rec, "kr5_says_not_found") == 0.0 and R.score_of(rec, "trap_quotes") == 1.0
+    assert R.score_of({**rec, "names_other": True}, "kr5_says_not_found") == 1.0
+    assert R.score_of({**rec, "found": False}, "kr5_says_not_found") == 1.0
+    assert R.score_of(rec, "kr6_false_not_found") is None
+    both = {**base, "answerable": True, "trap_quotes": 0, "names_other": False, "found": False,
+            "retrieval": {"recall": 1.0, "rr": 0.5}}
+    assert R.score_of(both, "kr6_false_not_found") == 1.0 and R.score_of(both, "kr5_says_not_found") is None
+    out = R.summarise([rec, both], [], stage="answer")
+    assert out["trap_quotes_total"] == 1 and out["trap_quotes"]["n"] == 2
+    old = {**base, "kind": "general", "retrieval": {"recall": 1.0, "rr": 1.0}}  # records written before P1-42
+    assert R.score_of(old, "kr6_false_not_found") == 0.0 and "trap_quotes" not in R.summarise([old], [], stage="answer")

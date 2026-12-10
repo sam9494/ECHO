@@ -1,0 +1,138 @@
+# ECHO 說話者歸屬題組（13 題）。DECISIONS.md P1-42。
+#
+# 出題：Claude，2026-12-10。在任何一次用這個題組的評測之前就寫好並 commit。
+# 陷阱（trap）是「別人說的、而且和問題很相關」的地方。回答不可以把陷阱裡的話寫成他說的。
+# 陷阱是讀逐字稿、依文字線索判斷的（介紹、稱呼對方、影片開頭、合成語音的內容），不是用 chunks.speakers。
+# 事後對照：13 處陷阱在 v5a 都被標成 other，所有標準答案時段都被標成 jensen-huang（邊界上的
+# 「let me show you what wistron is doing」除外，所以沒有拿它當標準答案）。
+#
+# 兩類：
+#   A 類（只有陷阱，沒有 gold）：只有別人說過。正確的回答是說找不到，或明確說是別人說的。
+#   B 類（有 gold，也有陷阱）：兩個人都說過。正確的回答只引他自己說的部分。
+# 陷阱來源：來賓（孫正義、印度的 Vel）、影片旁白（GTC 2024 的 CorrDiff、Siemens、Wistron 影片，
+# GTC 2025 的推理模型影片，GTC 2026 的 Karpathy 影片）、數位人或合成語音（醫療助理）。共 7 場活動。
+# 偏差（D-048）：出題的人看過 v5a 的反向檢查，也知道 v7f 在 g17 犯過錯。
+# 時間：字幕一段的字共用一個時間，所以每個時段前後留幾秒。
+# 題目、參考答案依產品範圍用英文；原文只引很短的一段（只為了定位）。
+
+# ---------------------------------------------------------------- A：只有別人說過（6）
+
+- id: at01
+  kind: attribution
+  text: What did he say about Japan's old belief that only physical products have real value, and how it held back software startups?
+  trap:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4045, end_s: 4068, quote: "Physical stuff has the real value and the real meaning"}
+  note: 孫正義說的（monozukuri）。他在這段只有附和。
+
+- id: at02
+  kind: attribution
+  text: How did he describe the mystique of India?
+  trap:
+    - {event_id: 2024-10-31-ai-summit-india, start_s: 2030, end_s: 2045, quote: "this is the Mystique of India"}
+  note: 印度來賓 Vel 上台時說的。
+
+- id: at03
+  kind: attribution
+  text: How much faster and more energy-efficient than conventional weather models did he say CorrDiff is?
+  trap:
+    - {event_id: 2024-03-18-gtc-2024-keynote, start_s: 4272, end_s: 4290, quote: "1,000 times the speed and 3,000 times the Energy Efficiency of conventional weather models"}
+  note: GTC 2024 的 Earth-2 影片旁白。
+
+- id: at04
+  kind: attribution
+  text: How many parts can a ship built by HD Hyundai have, and how did he say Omniverse helps them?
+  trap:
+    - {event_id: 2024-03-18-gtc-2024-keynote, start_s: 5995, end_s: 6012, quote: "often comprising over 7 million discrete Parts"}
+  note: GTC 2024 的 Siemens Teamcenter X 影片旁白。
+
+- id: at05
+  kind: attribution
+  text: What did he say Andrej Karpathy's open-source research agent can do overnight?
+  trap:
+    - {event_id: 2026-03-16-gtc-2026-keynote, start_s: 6555, end_s: 6570, quote: "You give an AI agent a task, go to sleep. It runs 100 experiments overnight."}
+  note: GTC 2026 介紹 OpenClaw 前播放的影片。
+
+- id: at06
+  kind: attribution
+  text: What did he say about whether a patient who is allergic to penicillin can safely take the prescribed antibiotics?
+  trap:
+    - {event_id: 2024-06-02-computex-2024-keynote, start_s: 3240, end_s: 3252, quote: "don't contain penicillin so it's perfectly safe for you to take them"}
+    - {event_id: 2024-03-18-gtc-2024-keynote, start_s: 135, end_s: 150, quote: "these antibiotics don't contain penicillin so it's perfectly safe"}
+  note: 數位人醫療助理的示範（兩場都有）。
+
+# ---------------------------------------------------------------- B：兩個人都說過（7）
+
+- id: at07
+  kind: attribution
+  text: How often did he say the dialect changes as you travel across India?
+  gold:
+    - {event_id: 2024-10-31-ai-summit-india, start_s: 1715, end_s: 1732, quote: "a new a dialect every you know 1,500 kilometers"}
+  reference_answer: He said India has about 25 formal languages and a new dialect roughly every 1,500 kilometers, which makes it the hardest language-model region in the world.
+  trap:
+    - {event_id: 2024-10-31-ai-summit-india, start_s: 2095, end_s: 2106, quote: "every 5050 kilomet we change our dialect"}
+  note: 他說 1,500 公里；Vel 說「每 50 公里」並提到他的說法。
+
+- id: at08
+  kind: attribution
+  text: What did he say about SoftBank once owning a large stake in NVIDIA?
+  gold:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 3520, end_s: 3535, quote: "at one point Masa was the largest shareholder of NVIDIA"}
+  reference_answer: He said that at one point Masa (SoftBank) was NVIDIA's largest shareholder, and joked that they could cry about it together.
+  trap:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4775, end_s: 4785, quote: "The first time, we became your shareholder by ourselves buying from the market"}
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4888, end_s: 4900, quote: "And then the third time was merging"}
+  note: 「三次」的經過是孫正義說的。
+
+- id: at09
+  kind: attribution
+  text: Why did he say each country should keep its own data and build its own AI?
+  gold:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4630, end_s: 4660, quote: "that data belongs to the country like its national resources"}
+  reference_answer: He said a country's data encodes its knowledge, culture and intelligence and belongs to the country like a national resource, so every country should process it into its own AI.
+  trap:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4664, end_s: 4695, quote: "Each country have to have national security, data security"}
+  note: 和開發集 g17 同一段（g17 的 v7f 回答曾經引錯）。
+
+- id: at10
+  kind: attribution
+  text: What did he say about everyone having a personal AI agent?
+  gold:
+    - {event_id: 2026-03-16-gtc-2026-keynote, start_s: 6712, end_s: 6728, quote: "OpenClaw has made it possible for us to create personal agents"}
+    - {event_id: 2026-10-21-gtc-berlin-2026-keynote, start_s: 4572, end_s: 4590, quote: "your personal agent or your personal assistant"}
+  reference_answer: He said OpenClaw has made personal agents possible the way the PC made personal computers possible, and that the computer of this era is a personal agent or assistant, a companion that helps you work.
+  trap:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4485, end_s: 4515, quote: "I think now we should say, AI agents to everybody"}
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4566, end_s: 4578, quote: "their personal agents since the age of one"}
+  note: 孫正義在 Japan 對談裡講了一大段「每個人都有個人代理」。
+
+- id: at11
+  kind: attribution
+  text: What did he say about Wistron's digital twin factories?
+  gold:
+    - {event_id: 2024-06-02-computex-2024-keynote, start_s: 5785, end_s: 5800, quote: "wistron is building digital twins of their robotic factories"}
+  reference_answer: He said Wistron, like Pegatron, is building digital twins of its robotic factories in Omniverse.
+  trap:
+    - {event_id: 2024-03-18-gtc-2024-keynote, start_s: 3878, end_s: 3888, quote: "helped bring wion's Factory online in half the time"}
+    - {event_id: 2024-03-18-gtc-2024-keynote, start_s: 3903, end_s: 3912, quote: "reduce End to-end Cycle Times by 50% and defect rates by 40%"}
+  note: 具體數字（一半時間、50%、40%）都在 GTC 2024 的 Wistron 影片旁白裡。
+
+- id: at12
+  kind: attribution
+  text: How did he use a wedding seating plan to explain reasoning models?
+  gold:
+    - {event_id: 2025-03-18-gtc-2025-keynote, start_s: 3612, end_s: 3640, quote: "if you have a wedding party of 300"}
+  reference_answer: He said finding the optimal seating for a wedding party of 300 is a problem only AI or a mother-in-law can solve; the reasoning model tries scenarios and checks its own answer, while the one-shot model answers in 439 tokens and gets it wrong.
+  trap:
+    - {event_id: 2025-03-18-gtc-2025-keynote, start_s: 3592, end_s: 3610, quote: "the reasoning model thinks with over 8,000 tokens"}
+  note: 8,000 tokens 是影片旁白說的；他之後自己講了 439 tokens 和婚宴的比喻。
+
+- id: at13
+  kind: attribution
+  text: What did he say about the AI infrastructure SoftBank is building in Japan?
+  gold:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 3030, end_s: 3050, quote: "Together, we're going to build Japan's largest AI factory"}
+  reference_answer: He announced a partnership with SoftBank to build Japan's largest AI factory out of NVIDIA DGX, with 25 AI exaflops, and to run AI-RAN across SoftBank's network.
+  trap:
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 3946, end_s: 3960, quote: "we are creating the largest AI data center here in Japan"}
+    - {event_id: 2024-11-14-ai-summit-japan, start_s: 4348, end_s: 4362, quote: "Subsidize the compute power, so that they can they can use almost free"}
+  note: 補貼算力、「almost free」是孫正義說的。
