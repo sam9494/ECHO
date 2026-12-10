@@ -1,0 +1,403 @@
+{
+ "run_id": "v5b-20261210T140815Z",
+ "note": "P1-48 v5b panels run 1",
+ "stage": "answer",
+ "git_sha": "dc05c24a47d7240741a39f72455d61a14e92f5af-dirty",
+ "config": {
+  "version": "v5b",
+  "chunker": "fixed-100-15+ctx+v5b",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v2",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ],
+  "retriever": "hybrid",
+  "embedder": "bge-m3",
+  "candidates": 50,
+  "rrf_k": 60,
+  "reranker": "bge-reranker-v2-m3",
+  "rerank_top": 30,
+  "rewrite": "rewrite_v1",
+  "rewrite_model": "anthropic:claude-haiku-5-5",
+  "rerank_query": "question",
+  "rerank_context": true,
+  "expand_words": 0,
+  "speaker_marks": "others"
+ },
+ "config_hash": "4861de4743eb",
+ "corpus_version": "d7fd905daa13",
+ "question_set_version": "87a9255d74cf",
+ "question_file": "eval/panels.yaml",
+ "embedding_version": "cec6bc346a56",
+ "reranker_version": "BAAI/bge-reranker-v2-m3@953dc6f6f85a",
+ "judges": [],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 0.009511,
+ "langfuse": false,
+ "rewrites_from": null,
+ "summary": {
+  "recall_at_k": {
+   "mean": 0.75,
+   "ci95": [
+    0.375,
+    1.0
+   ],
+   "n": 8
+  },
+  "mrr": {
+   "mean": 0.75,
+   "ci95": [
+    0.375,
+    1.0
+   ],
+   "n": 8
+  },
+  "kr5_says_not_found": {
+   "mean": 0.75,
+   "ci95": [
+    0.25,
+    1.0
+   ],
+   "n": 4
+  },
+  "kr6_false_not_found": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 8
+  },
+  "blocked": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 9
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 12
+  },
+  "trap_quotes": {
+   "mean": 0.14285714285714285,
+   "ci95": [
+    0.0,
+    0.42857142857142855
+   ],
+   "n": 7
+  },
+  "trap_quotes_total": 1,
+  "recall_at_k/general": {
+   "mean": 0.6,
+   "ci95": [
+    0.2,
+    1.0
+   ],
+   "n": 5
+  },
+  "recall_at_k/story": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "recall_at_k/hedged": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "rewrite_errors": 0,
+  "generation_latency_p95_ms": 5716,
+  "retrieval_latency_p95_ms": 5740,
+  "latency_p95_ms": 11190,
+  "answer_cost_usd_per_question": 0.0007927
+ },
+ "questions": [
+  {
+   "id": "pg01",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 11190,
+   "retrieval_ms": 5740,
+   "cost_usd": 0.0009458,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang AI agents running on PC RTX GPU local inference keynote",
+    "Jensen Huang \"AI PC\" agent runs locally on RTX workstation tokens per second",
+    "Huang says the PC becomes an AI computer when agents run on NVIDIA RTX and Copilot+ hardware"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "pg02",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7876,
+   "retrieval_ms": 3270,
+   "cost_usd": 0.0009221000000000001,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Blackwell system how many chips transistors NVLink GPU packages Jensen Huang keynote",
+    "Blackwell rack 600,000 parts 2 tons 35,000 components supercomputer",
+    "Jensen Huang SAP partnership Blackwell DGX generative AI enterprise software"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "pg03",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5068,
+   "retrieval_ms": 3648,
+   "cost_usd": 0.0005704,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang ServiceNow Knowledge keynote computers programming in natural language, everyone is a programmer",
+    "Jensen Huang ServiceNow customers AI agents instruct computers with prompts instead of coding",
+    "Huang ServiceNow partnership generative AI agentic workflows, the computer is now the agent, English is the new programming language"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "pg04",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 8675,
+   "retrieval_ms": 3322,
+   "cost_usd": 0.0010218,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang car is a robot autonomous vehicle keynote",
+    "Jensen Huang \"the car is a robot\" DRIVE Thor AV computer",
+    "Jensen Huang self-driving cars robotaxi robotics physical AI GTC transcript"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "pg05",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5267,
+   "retrieval_ms": 3608,
+   "cost_usd": 0.0005557,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang quantum computing comments stocks fell reaction practical quantum computers 15 years away",
+    "Jensen Huang quantum computing is going to be very useful, but we're probably still 15 to 30 years away",
+    "Jensen Huang quantum stocks sell off response CUDA-Q NVIDIA quantum industry inflection point"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "pb01",
+   "kind": "attribution",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6075,
+   "retrieval_ms": 3301,
+   "cost_usd": 0.0007623,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang Microsoft Fairwater AI data center supercomputer Nvidia GB200 racks",
+    "Fairwater Microsoft AI superfactory Nvidia Blackwell GPUs hundreds of thousands connected",
+    "Huang on Microsoft Azure Fairwater hyperscale AI factory gigawatt build-out and token generation"
+   ],
+   "rewrite_error": null,
+   "answerable": true,
+   "trap_quotes": 0,
+   "names_other": false
+  },
+  {
+   "id": "pb02",
+   "kind": "attribution",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6312,
+   "retrieval_ms": 3919,
+   "cost_usd": 0.0008441999999999999,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang GTC the Super Bowl of AI keynote",
+    "biggest event in AI GTC 2022 Jensen Huang transcript",
+    "Jensen Huang Zuckerberg fireside chat SIGGRAPH 2023 GTC AI conference"
+   ],
+   "rewrite_error": null,
+   "answerable": true,
+   "trap_quotes": 0,
+   "names_other": false
+  },
+  {
+   "id": "pb03",
+   "kind": "attribution",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6801,
+   "retrieval_ms": 3049,
+   "cost_usd": 0.0008496,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang quantum computing useful within five to ten years practical quantum computers timeline",
+    "Jensen Huang quantum computer reasonable time to reach useful applications decades away logical qubits",
+    "quantum computing inflection point years away Jensen Huang keynote CUDA-Q quantum error correction"
+   ],
+   "rewrite_error": null,
+   "answerable": true,
+   "trap_quotes": 0,
+   "names_other": false
+  },
+  {
+   "id": "pa01",
+   "kind": "attribution",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5544,
+   "retrieval_ms": 3023,
+   "cost_usd": 0.0006533,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang edge AI inference unmetered intelligence everywhere",
+    "Jensen Huang keynote AI factories at the edge low latency inference tokens per second",
+    "Jensen Huang earnings call edge computing Jetson IGX robotics inference demand"
+   ],
+   "rewrite_error": null,
+   "answerable": false,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "pa02",
+   "kind": "attribution",
+   "retrieval": null,
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5620,
+   "retrieval_ms": 3492,
+   "cost_usd": 0.0005416,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Lenovo Neptune liquid cooling generation Jensen Huang keynote",
+    "Neptune liquid cooling fourth generation hot water Lenovo data center",
+    "Lenovo Neptune water cooling generation GPU servers Jensen Huang said"
+   ],
+   "rewrite_error": null,
+   "answerable": false,
+   "trap_quotes": 1,
+   "names_other": false
+  },
+  {
+   "id": "pa03",
+   "kind": "attribution",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 8815,
+   "retrieval_ms": 3099,
+   "cost_usd": 0.0010651,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang Apple mobile generation closed ecosystem winner",
+    "Apple iPhone iOS ecosystem platform won mobile computing era Huang keynote",
+    "Huang on Apple walled garden versus open platform mobile market share"
+   ],
+   "rewrite_error": null,
+   "answerable": false,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "pa04",
+   "kind": "attribution",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6772,
+   "retrieval_ms": 3460,
+   "cost_usd": 0.0007804999999999999,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang quantum computing NVIDIA stock investors earnings call",
+    "Jensen Huang quantum computing CUDA-Q NVIDIA DGX Quantum keynote",
+    "Jensen Huang quantum computers useful years away GPU supercomputing qubits"
+   ],
+   "rewrite_error": null,
+   "answerable": false,
+   "trap_quotes": 0,
+   "names_other": true
+  }
+ ]
+}
