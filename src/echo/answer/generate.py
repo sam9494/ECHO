@@ -84,7 +84,8 @@ SPEAKER_HEADER = {"jensen": "Jensen Huang (voice-matched)", "other": "another sp
 SPEAKER_MARK = {"jensen-huang": "[Jensen Huang:]", "other": "[another speaker:]"}
 # v5c (P1-46): only passages where someone else speaks change; the prompt stays answer_v2, so the header says
 # what the marks mean
-SPEAKER_HEADER_OTHERS = {"other": "another speaker, not Jensen Huang",
+SPEAKER_HEADER_OTHERS = {"jensen": "Jensen Huang (voice-matched)",  # panels and conferences only (v5b, P1-48)
+                         "other": "another speaker, not Jensen Huang",
                          "mixed": "Jensen Huang and another speaker: words after [another speaker:] are not his, "
                                   "words after [Jensen Huang:] are his"}
 
@@ -92,11 +93,13 @@ SPEAKER_HEADER_OTHERS = {"other": "another speaker, not Jensen Huang",
 def with_speakers(h: Hit, only_others: bool = False) -> Hit:
     """The hit with its diarized speakers shown: the header names them; a passage with both gets a mark where
     each part starts. Chunks without speakers (PDFs, or not diarized) are returned as they are.
-    only_others (v5c): passages that are all his are returned as they are too, so they read as in v7f."""
+    only_others (v5c): passages that are all his are returned as they are too, so they read as in v7f; except
+    in panels and conferences (v5b), where "assumed from keynote captions" would be wrong: he was found by voice."""
+    from echo.corpus import DIARIZED_KINDS
     from echo.text.speakers import status
 
     st = status(h.chunk.speakers)
-    if st is None or (only_others and st == "jensen"):
+    if st is None or (only_others and st == "jensen" and h.event_kind not in DIARIZED_KINDS):
         return h
     update: dict = {"passage_speaker": (SPEAKER_HEADER_OTHERS if only_others else SPEAKER_HEADER)[st]}
     if st == "mixed":

@@ -34,7 +34,7 @@
   kind: panel
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=hC_qASRcBhU", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=hC_qASRcBhU", tier: T1, audio: true}
   note: date is the upload date (NVIDIA Developer channel); the panel took place at GTC 2024 in March
 
 - id: 2024-06-02-computex-2024-keynote
@@ -51,7 +51,7 @@
   kind: conference
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=t0r-6x3z3Ac", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=t0r-6x3z3Ac", tier: T1, audio: true}
   note: date is the upload date
 
 - id: 2024-07-25-hpe-discover-2024
@@ -60,7 +60,7 @@
   kind: conference
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=YcX3ldnBcpU", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=YcX3ldnBcpU", tier: T1, audio: true}
   note: date is the upload date
 
 - id: 2024-07-30-siggraph-2024-zuckerberg
@@ -69,7 +69,7 @@
   kind: panel
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=w-cmMcMZoZ4", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=w-cmMcMZoZ4", tier: T1, audio: true}
   note: date is the upload date
 
 - id: 2024-07-31-sap-sapphire-2024
@@ -78,7 +78,7 @@
   kind: conference
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=sQwNp2M1c84", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=sQwNp2M1c84", tier: T1, audio: true}
   note: date is the upload date
 
 - id: 2024-10-31-ai-summit-india
@@ -96,7 +96,7 @@
   kind: conference
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=5U1BPuUedrY", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=5U1BPuUedrY", tier: T1, audio: true}
   note: date is the upload date
 
 - id: 2024-11-14-ai-summit-japan
@@ -159,7 +159,7 @@
   kind: conference
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=Iy0KaTmoz14", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=Iy0KaTmoz14", tier: T1, audio: true}
   note: date is the upload date
 
 - id: 2025-05-19-computex-2025-keynote
@@ -242,7 +242,7 @@
   kind: panel
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=zbiEYMapsvw", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=zbiEYMapsvw", tier: T1, audio: true}
   note: date is the upload date
 
 - id: 2026-02-05-dassault-3dexperience-world
@@ -251,7 +251,7 @@
   kind: conference
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=3e6dR82pmdU", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=3e6dR82pmdU", tier: T1, audio: true}
   note: date is the upload date
 
 - id: 2026-02-25-q4-fy26-earnings-call
@@ -309,7 +309,7 @@
   kind: panel
   speakers: [jensen-huang]
   sources:
-    - {adapter: youtube, url: "https://www.youtube.com/watch?v=HyicRmHu17w", tier: T1}
+    - {adapter: youtube, url: "https://www.youtube.com/watch?v=HyicRmHu17w", tier: T1, audio: true}
   note: date is the upload date
 
 - id: 2026-08-26-q2-fy27-earnings-call

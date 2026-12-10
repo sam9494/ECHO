@@ -100,3 +100,19 @@ def version_in_db(conn, embedder: str, chunker: str) -> str:
     ).fetchall()
     lines = (cid if ctx is None else f"{cid}\t{ctx}" for cid, ctx in rows)
     return hashlib.sha256((embedder + "\n" + "\n".join(lines)).encode()).hexdigest()[:12]
+
+
+def copy_vectors(conn, embedder: str, from_chunker: str, to_chunker: str) -> int:
+    """v5b (P1-48): give chunks of to_chunker the vectors of from_chunker's chunks at the same place of the same
+    source with the same text and context (what the vector is computed from), so adding events re-embeds only
+    the new chunks. Returns how many were copied."""
+    cur = conn.execute(
+        "INSERT INTO chunk_embeddings (chunk_id, embedder, embedding) "
+        "SELECT n.id, v.embedder, v.embedding FROM chunks n "
+        "JOIN chunks o ON o.chunker = %(from)s AND o.source_sha256 = n.source_sha256 AND o.turn_index = n.turn_index "
+        "  AND o.ordinal = n.ordinal AND o.text = n.text AND o.context IS NOT DISTINCT FROM n.context "
+        "JOIN chunk_embeddings v ON v.chunk_id = o.id AND v.embedder = %(emb)s "
+        "WHERE n.chunker = %(to)s ON CONFLICT DO NOTHING",
+        {"from": from_chunker, "to": to_chunker, "emb": embedder})
+    conn.commit()
+    return cur.rowcount

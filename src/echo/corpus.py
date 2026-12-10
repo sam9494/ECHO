@@ -262,3 +262,21 @@ def write_speakers(conn, chunker: str, found: dict[str, tuple[str, list[tuple[in
         for cid in rows:
             conn.execute("UPDATE chunks SET speakers = %s WHERE id = %s", (Jsonb(found[cid][1]), cid))
     return len(rows), len(found) - len(rows)
+
+
+def diarized_events(data_dir: Path, kinds: str = "v5b", threshold: float = 0.6):
+    """v5b (P1-48): (voices, docs, keep, why) for the captioned events of these kinds. His voiceprint comes
+    from the keynotes only; a panel or conference is kept when diarized, him found and no speaker unsure,
+    and `why` says why each other one is left out. Keynotes are always kept (v5a)."""
+    from echo.text import speakers as S
+    from echo.transcribe import diarize
+
+    docs = diarize.load(data_dir, kinds=kinds)
+    kind_of = {e.id: e.kind for e in load_events()}
+    keynote_docs = {k: v for k, v in docs.items() if kind_of.get(k) == "keynote"}
+    if not keynote_docs:
+        raise ValueError("no diarized keynote: his voiceprint comes from the keynotes (echoctl worker --kind diarize)")
+    voices = S.classify(docs, threshold, S.voiceprint(keynote_docs))
+    wanted = {e.id for e in events_of(load_events(), kinds) if e.kind in DIARIZED_KINDS}
+    keep, why = S.usable(voices, wanted)
+    return voices, docs, keep, why

@@ -190,25 +190,31 @@ def speakers(chunker: str = typer.Option("fixed-100-15+ctx", help="The corpus wh
              threshold: float = typer.Option(0.6, help="Cosine with his voiceprint at or above which a speaker is him."),
              write: bool = typer.Option(False, "--write", help="Store chunks.speakers (nothing else changes)."),
              show_other: int = typer.Option(0, help="Print the first N stretches labelled 'other', with their text."),
-             only: list[str] = typer.Option(None, help="Event ids; default: every diarized keynote.")) -> None:
+             only: list[str] = typer.Option(None, help="Event ids; default: every diarized keynote."),
+             kinds: str = typer.Option("v0", help="v0: keynotes (v5a); v5b: also panels and conferences, found with "
+                                                  "the keynotes' voiceprint (P1-48).")) -> None:
     """v5a (P1-40): who speaks where in the keynotes, from diarization files and his voiceprint. Prints each
-    speaker's similarity, the share of gold-answer words labelled his, and optionally the 'other' stretches."""
+    speaker's similarity, the share of gold-answer words labelled his, and optionally the 'other' stretches.
+    v5b: panels and conferences too; one left out of the corpus (not diarized, him not found, a speaker unsure)
+    gets no speakers."""
     from echo import corpus, db
     from echo.evaluation import questions as Q
     from echo.text import speakers as S
-    from echo.transcribe import diarize
 
-    docs = diarize.load(data_dir())
-    if not docs:
-        raise typer.BadParameter("no diarization files: echoctl jobs enqueue-diarization, then echoctl worker --kind diarize")
-    vp = S.voiceprint(docs)  # from every diarized keynote, even when --only narrows what is shown
-    docs = {k: v for k, v in docs.items() if not only or k in only}
-    voices = S.classify(docs, threshold, vp)
+    try:
+        voices, docs, keep, why = corpus.diarized_events(data_dir(), kinds, threshold)
+    except ValueError as e:
+        raise typer.BadParameter(f"{e}: echoctl jobs enqueue-diarization, then echoctl worker --kind diarize") from e
+    voices = [v for v in voices if not only or v.event_id in only]
+    docs = {k: v for k, v in docs.items() if (not only or k in only) and k not in why}
     typer.echo("event | speaker | talk s | similarity | his")
     for v in voices:
-        typer.echo(f"{v.event_id} | {v.cluster} | {v.talk_s:.0f} | {v.similarity:+.3f} | {'yes' if v.is_jensen else ''}")
+        flag = "yes" if v.is_jensen else ("UNSURE" if v.unsure else "")
+        typer.echo(f"{v.event_id} | {v.cluster} | {v.talk_s:.0f} | {v.similarity:+.3f} | {flag}")
+    for ev, reason in why.items():
+        typer.echo(f"left out {ev}: {reason}")
     text = "whisperx" if "+whisperx" in chunker else "captions"
-    turns = {ev: ts for ev, ts in corpus.keynote_turns(data_dir(), text).items() if ev in docs}
+    turns = {ev: ts for ev, ts in corpus.caption_turns(data_dir(), text, kinds).items() if ev in docs}
     labels = {ev: [S.word_speakers(t.tokens, docs[ev]["turns"], {v.cluster for v in voices if v.event_id == ev and v.is_jensen})
                    for t in ts] for ev, ts in turns.items()}
     for ev, ts in turns.items():
@@ -255,13 +261,17 @@ def build(size: int = 100, overlap: int = 15,
           qa_question: bool = typer.Option(False, "--qa-question", help="Earnings-call answers carry the analyst "
                                                                         "question, searched but not shown (v4)."),
           chunk_context: str = typer.Option(None, help="Every chunk carries the context `echoctl context` wrote with "
-                                                       "this prompt version, searched but not shown (v7d).")) -> None:
+                                                       "this prompt version, searched but not shown (v7d)."),
+          kinds: str = typer.Option("v0", help="v0: keynotes + earnings calls; v5b: also the diarized panels and "
+                                               "conferences (P1-48), named +v5b.")) -> None:
     """Turn L0 raw files into chunks and load them into PostgreSQL (keynotes + earnings calls, Jensen only).
     Each variant gets its own chunker name (fixed-100-15, sent-100+whisperx+q), so all corpora stay."""
     from echo import corpus, db
 
     try:
-        events, turns, chunks = corpus.build(data_dir(), size, overlap, text, chunker, qa_question, chunk_context)
+        diarized = _usable(kinds)
+        events, turns, chunks = corpus.build(data_dir(), size, overlap, text, chunker, qa_question, chunk_context,
+                                             kinds, diarized)
     except (corpus.MissingTranscripts, corpus.MissingContexts, ValueError) as e:
         raise typer.BadParameter(str(e)) from e
     with db.connect() as conn:
@@ -274,12 +284,25 @@ def build(size: int = 100, overlap: int = 15,
                f"chunker {chunks[0].chunker if chunks else '-'}, corpus {corpus.corpus_version(chunks)}")
 
 
+def _usable(kinds: str) -> set[str] | None:
+    """The panels and conferences a v5b corpus keeps (P1-48); says why each other one is left out."""
+    from echo import corpus
+
+    if kinds == "v0":
+        return None
+    *_, keep, why = corpus.diarized_events(data_dir(), kinds)
+    for ev, reason in why.items():
+        typer.echo(f"left out {ev}: {reason}", err=True)
+    return keep
+
+
 @app.command()
 def context(prompt: str = typer.Option("context_v1", help="Prompt version (src/echo/answer/prompts)."),
             model: str = "anthropic:claude-haiku-5-5",
             only: list[str] = typer.Option(None, help="Source sha256 prefixes to do; default: all."),
             concurrency: int = 4,
-            budget: float = typer.Option(1.0, help="Stop once this many US$ are spent.")) -> None:
+            budget: float = typer.Option(1.0, help="Stop once this many US$ are spent."),
+            kinds: str = typer.Option("v0", help="v5b: also the diarized panels and conferences (P1-48).")) -> None:
     """Write a search-only context for every chunk of the v0 corpus (fixed-100-15), one transcript at a time with
     prompt caching (DECISIONS.md P1-31). Saved under data/derived/contexts/; a rerun writes only missing ones."""
     from collections import defaultdict
@@ -288,7 +311,7 @@ def context(prompt: str = typer.Option("context_v1", help="Prompt version (src/e
     from echo.llm import LLM, DbSink
     from echo.text import context as ctx
 
-    events, turns, chunks = corpus.build(data_dir())
+    events, turns, chunks = corpus.build(data_dir(), kinds=kinds, diarized=_usable(kinds))
     by_event = {e.id: e for e, _ in events}
     turns_of, chunks_of = defaultdict(list), defaultdict(list)
     for t in turns:
@@ -380,16 +403,19 @@ def jobs_enqueue_transcripts() -> None:
 
 
 @jobs_app.command("enqueue-diarization")
-def jobs_enqueue_diarization(only: list[str] = typer.Option(None, help="Event ids to queue; default: every keynote.")) -> None:
-    """Queue one speaker-diarization job per keynote recording (v5a). Work already queued or done is not queued again."""
+def jobs_enqueue_diarization(only: list[str] = typer.Option(None, help="Event ids to queue; default: every keynote."),
+                             kinds: str = typer.Option("v0", help="v0: keynotes (v5a); v5b: also panels and conferences.")
+                             ) -> None:
+    """Queue one speaker-diarization job per recording (v5a keynotes; v5b panels and conferences too). Work already
+    queued or done is not queued again."""
     from echo import db
     from echo.transcribe import diarize
 
     cfg = diarize.load_config()
     with db.connect() as conn:
         db.migrate(conn)
-        added, total = diarize.enqueue_keynotes(conn, data_dir(), cfg, only)
-    typer.echo(f"{added} queued ({total} keynote recordings), pipeline {diarize.pipeline(cfg)}")
+        added, total = diarize.enqueue_keynotes(conn, data_dir(), cfg, only, kinds)
+    typer.echo(f"{added} queued ({total} recordings), pipeline {diarize.pipeline(cfg)}")
 
 
 @jobs_app.command("status")
@@ -477,13 +503,17 @@ app.add_typer(index_app, name="index")
 
 
 @index_app.command("embed")
-def index_embed(embedder: str = "bge-m3", chunker: str = "fixed-100-15") -> None:
+def index_embed(embedder: str = "bge-m3", chunker: str = "fixed-100-15",
+                copy_from: str = typer.Option(None, help="First copy the vectors of this corpus's identical chunks "
+                                                         "(v5b: fixed-100-15+ctx into fixed-100-15+ctx+v5b).")) -> None:
     """Compute vectors for chunks that have none yet (needs `uv sync --extra embed`). Safe to run again."""
     from echo import db
     from echo.search import embed
 
     with db.connect() as conn:
         db.migrate(conn)
+        if copy_from:
+            typer.echo(f"copied {embed.copy_vectors(conn, embedder, copy_from, chunker)} vectors from {copy_from}")
         have, total = embed.coverage(conn, embedder, chunker)
         if have == total:
             typer.echo(f"all {total} {chunker} chunks already have {embedder} vectors")

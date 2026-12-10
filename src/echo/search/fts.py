@@ -24,6 +24,7 @@ class Hit(BaseModel):
     passage: str | None = None
     passage_start_s: float | None = None
     passage_speaker: str | None = None  # v5a (P1-40): the header's speaker, from diarization; None: from the chunk
+    event_kind: str | None = None  # keynote, panel, ... (v5b, P1-48: a panel's passages say how he was found)
 
     @property
     def shown_text(self) -> str:
@@ -37,7 +38,7 @@ class Hit(BaseModel):
 # the columns every search returns, in the order to_hits() reads them; {score} is the search's own score
 COLUMNS = """c.id, c.chunker, c.source_sha256, c.event_id, c.turn_index, c.ordinal, c.speaker_id, c.speaker_status,
        c.section, c.text, c.start_s, c.end_s, c.page_start, c.page_end, c.context,
-       {score} AS score, e.title, e.date::text, e.url, c.speakers"""  # context: read by the reranker only (v7e, P1-33)
+       {score} AS score, e.title, e.date::text, e.url, c.speakers, e.kind"""  # context: read by the reranker only (v7e, P1-33)
 
 _SQL = """
 WITH q AS (
@@ -58,7 +59,7 @@ _FIELDS = ["id", "chunker", "source_sha256", "event_id", "turn_index", "ordinal"
 def to_hits(rows) -> list[Hit]:
     return [
         Hit(chunk=Chunk(**dict(zip(_FIELDS, r[:15])), speakers=r[19]), rank=i + 1, score=r[15], event_title=r[16],
-            event_date=r[17], event_url=r[18])
+            event_date=r[17], event_url=r[18], event_kind=r[20])
         for i, r in enumerate(rows)
     ]
 
