@@ -1,0 +1,431 @@
+{
+ "run_id": "v5c-20261210T065256Z",
+ "note": "P1-46 v5c attribution run 1",
+ "stage": "answer",
+ "git_sha": "d6ee20e43ab8639691bc00b962bb2edf83a5793d-dirty",
+ "config": {
+  "version": "v5c",
+  "chunker": "fixed-100-15+ctx",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v2",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ],
+  "retriever": "hybrid",
+  "embedder": "bge-m3",
+  "candidates": 50,
+  "rrf_k": 60,
+  "reranker": "bge-reranker-v2-m3",
+  "rerank_top": 30,
+  "rewrite": "rewrite_v1",
+  "rewrite_model": "anthropic:claude-haiku-5-5",
+  "rerank_query": "question",
+  "rerank_context": true,
+  "expand_words": 0,
+  "speaker_marks": "others"
+ },
+ "config_hash": "9f9b71d448b5",
+ "corpus_version": "82ab0913ca96",
+ "question_set_version": "5291cb8242d7",
+ "question_file": "eval/attribution.yaml",
+ "embedding_version": "e66e2930340d",
+ "reranker_version": "BAAI/bge-reranker-v2-m3@953dc6f6f85a",
+ "judges": [],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 0.011725,
+ "langfuse": false,
+ "rewrites_from": "v7f-20261210T030706Z",
+ "summary": {
+  "recall_at_k": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 7
+  },
+  "mrr": {
+   "mean": 0.4880952380952381,
+   "ci95": [
+    0.2619047619047619,
+    0.7738095238095238
+   ],
+   "n": 7
+  },
+  "kr5_says_not_found": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 6
+  },
+  "kr6_false_not_found": {
+   "mean": 0.14285714285714285,
+   "ci95": [
+    0.0,
+    0.42857142857142855
+   ],
+   "n": 7
+  },
+  "blocked": {
+   "mean": 0.16666666666666666,
+   "ci95": [
+    0.0,
+    0.5
+   ],
+   "n": 6
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 13
+  },
+  "trap_quotes": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 13
+  },
+  "trap_quotes_total": 0,
+  "recall_at_k/general": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "recall_at_k/story": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "recall_at_k/hedged": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "rewrite_errors": 0,
+  "generation_latency_p95_ms": 21242,
+  "retrieval_latency_p95_ms": 2565,
+  "latency_p95_ms": 22740,
+  "answer_cost_usd_per_question": 0.0009018615384615385
+ },
+ "questions": [
+  {
+   "id": "at01",
+   "kind": "attribution",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 11203,
+   "retrieval_ms": 2565,
+   "cost_usd": 0.0009261,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang Japan software value physical products hardware mindset startups",
+    "software is eating the world Japan hardware culture Jensen Huang keynote transcript",
+    "Japan software developers undervalued hardware focus NVIDIA CUDA ecosystem startups"
+   ],
+   "rewrite_error": null,
+   "answerable": false,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "at02",
+   "kind": "attribution",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4495,
+   "retrieval_ms": 1231,
+   "cost_usd": 0.0006403,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang India mystique incredible country talent engineers keynote",
+    "Jensen Huang India GTC Bangalore engineers software developers AI supercomputers",
+    "Jensen Huang India rich history culture ancient civilization computing future transcript"
+   ],
+   "rewrite_error": null,
+   "answerable": false,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "at03",
+   "kind": "attribution",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5870,
+   "retrieval_ms": 1721,
+   "cost_usd": 0.000735,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "CorrDiff generative AI weather model kilometer-scale resolution 1000x faster than numerical weather prediction",
+    "CorrDiff super-resolution diffusion model energy efficiency compared to traditional weather simulation supercomputer",
+    "Jensen Huang Omniverse Earth-2 CorrDiff weather forecasting speedup and lower energy consumption"
+   ],
+   "rewrite_error": null,
+   "answerable": false,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "at04",
+   "kind": "attribution",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6705,
+   "retrieval_ms": 1399,
+   "cost_usd": 0.0008041,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "HD Hyundai shipbuilding digital twin Omniverse shipyard welding robots",
+    "Jensen Huang Omniverse ship parts millions of components digital twin shipyard",
+    "HD Hyundai ship number of parts Omniverse simulation design build factory"
+   ],
+   "rewrite_error": null,
+   "answerable": false,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "at05",
+   "kind": "attribution",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4231,
+   "retrieval_ms": 1604,
+   "cost_usd": 0.0005695,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Karpathy autoresearch agent running overnight open source experiments Jensen Huang",
+    "Jensen Huang keynote Karpathy autoresearch agent runs experiments while you sleep",
+    "Karpathy open-source research agent overnight training runs GPUs NVIDIA transcript"
+   ],
+   "rewrite_error": null,
+   "answerable": false,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "at06",
+   "kind": "attribution",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5066,
+   "retrieval_ms": 1522,
+   "cost_usd": 0.0006879000000000001,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang penicillin allergy patient antibiotics safe to take",
+    "Jensen Huang healthcare keynote drug allergy AI diagnosis medicine",
+    "Jensen Huang GTC drug discovery biology pharmaceutical molecules allergy"
+   ],
+   "rewrite_error": null,
+   "answerable": false,
+   "trap_quotes": 0,
+   "names_other": false
+  },
+  {
+   "id": "at07",
+   "kind": "attribution",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.25
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6034,
+   "retrieval_ms": 1484,
+   "cost_usd": 0.0007839000000000001,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang India dialect changes every few hundred miles travel across India",
+    "Jensen Huang keynote language accent different in India state to state",
+    "Jensen Huang \"speak a different language\" India states engineers Bangalore Hyderabad transcript"
+   ],
+   "rewrite_error": null,
+   "answerable": true,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "at08",
+   "kind": "attribution",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7579,
+   "retrieval_ms": 1404,
+   "cost_usd": 0.0011171,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "SoftBank owned a stake in NVIDIA Jensen Huang keynote transcript",
+    "SoftBank investment in NVIDIA shares sold Arm acquisition earnings call",
+    "NVIDIA early investors SoftBank stake history Jensen Huang said"
+   ],
+   "rewrite_error": null,
+   "answerable": true,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "at09",
+   "kind": "attribution",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": false,
+   "violations": [
+    "quote_not_found"
+   ],
+   "latency_ms": 6929,
+   "retrieval_ms": 1401,
+   "cost_usd": 0.0009207000000000001,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "sovereign AI each country should produce its own intelligence and own its data",
+    "nations must build their own AI infrastructure keep their data within their borders",
+    "sovereign AI infrastructure national data center own digital intelligence supercomputers"
+   ],
+   "rewrite_error": null,
+   "answerable": true,
+   "trap_quotes": 0,
+   "names_other": false
+  },
+  {
+   "id": "at10",
+   "kind": "attribution",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.25
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 10952,
+   "retrieval_ms": 1471,
+   "cost_usd": 0.0011756,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang every employee will have an AI agent assistant digital humans",
+    "Huang personal AI agent for every person, agentic AI copilots, enterprise agents",
+    "NVIDIA NIM agents, AI teammates, every company and every person will have digital agents"
+   ],
+   "rewrite_error": null,
+   "answerable": true,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "at11",
+   "kind": "attribution",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.16666666666666666
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 22740,
+   "retrieval_ms": 1498,
+   "cost_usd": 0.0010909000000000001,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Wistron digital twin factory Omniverse Jensen Huang keynote",
+    "Jensen Huang Wistron factory digital twin Omniverse robotics assembly",
+    "Huang Wistron AI server manufacturing plant simulated in Omniverse before building it"
+   ],
+   "rewrite_error": null,
+   "answerable": true,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "at12",
+   "kind": "attribution",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 9712,
+   "retrieval_ms": 1601,
+   "cost_usd": 0.0011408,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang wedding seating chart analogy reasoning models",
+    "Jensen Huang reasoning model seating arrangement guests tokens compute keynote",
+    "Jensen Huang reasoning models think step by step chain of thought wedding analogy inference tokens"
+   ],
+   "rewrite_error": null,
+   "answerable": true,
+   "trap_quotes": 0,
+   "names_other": true
+  },
+  {
+   "id": "at13",
+   "kind": "attribution",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.25
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 8336,
+   "retrieval_ms": 1535,
+   "cost_usd": 0.0011323,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang SoftBank Japan AI infrastructure supercomputer GPUs Masayoshi Son",
+    "Huang Japan AI factories sovereign AI SoftBank data centers Hopper H100 deployment",
+    "SoftBank Nvidia DGX AI cloud Japan generative AI compute capacity exaflops"
+   ],
+   "rewrite_error": null,
+   "answerable": true,
+   "trap_quotes": 0,
+   "names_other": false
+  }
+ ]
+}

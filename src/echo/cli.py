@@ -505,7 +505,7 @@ def eval_run(
     only: list[str] = typer.Option(None, help="Question ids to run."),
     note: str = "",
     langfuse: bool = typer.Option(True, help="Also record the run as a Langfuse experiment, when Langfuse is set up."),
-    config: Path = typer.Option(None, help="Config file to run; default: the current one (config/v7f.yaml)."),
+    config: Path = typer.Option(None, help="Config file to run; default: the current one (config/v5c.yaml)."),
     rewrites_from: str = typer.Option(None, help="Retrieval stage: reuse this run's stored rewrites instead of "
                                                  "rewriting again (compares corpora without rewrite noise)."),
     concurrency: int = typer.Option(6, help="Questions at a time; 1 measures single-user latency."),

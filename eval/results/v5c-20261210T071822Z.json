@@ -1,0 +1,1468 @@
+{
+ "config": {
+  "version": "v5c",
+  "chunker": "fixed-100-15+ctx",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v2",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ],
+  "retriever": "hybrid",
+  "embedder": "bge-m3",
+  "candidates": 50,
+  "rrf_k": 60,
+  "reranker": "bge-reranker-v2-m3",
+  "rerank_top": 30,
+  "rewrite": "rewrite_v1",
+  "rewrite_model": "anthropic:claude-haiku-5-5",
+  "rerank_query": "question",
+  "rerank_context": true,
+  "expand_words": 0,
+  "speaker_marks": "others"
+ },
+ "config_hash": "9f9b71d448b5",
+ "corpus_version": "82ab0913ca96",
+ "question_set_version": "2f2f632ff74d",
+ "question_file": "eval/questions.yaml",
+ "run_id": "v5c-20261210T071822Z",
+ "answers_from": "v5c-20261210T070322Z",
+ "rejudged_metrics": [
+  "citation_support"
+ ],
+ "note": "v5c citation_support only (P1-47, as v7f P1-35)",
+ "stage": "judge",
+ "git_sha": "d6ee20e43ab8639691bc00b962bb2edf83a5793d-dirty",
+ "judges": [
+  "anthropic:claude-sonnet-5-5"
+ ],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 0.381226,
+ "langfuse": false,
+ "summary": {
+  "recall_at_k": {
+   "mean": 0.9027777777777777,
+   "ci95": [
+    0.8333333333333334,
+    0.9583333333333334
+   ],
+   "n": 42
+  },
+  "mrr": {
+   "mean": 0.7761148904006047,
+   "ci95": [
+    0.6628495842781557,
+    0.8761148904006048
+   ],
+   "n": 42
+  },
+  "kr5_says_not_found": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 8
+  },
+  "kr6_false_not_found": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 42
+  },
+  "blocked": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 42
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 50
+  },
+  "recall_at_k/general": {
+   "mean": 0.8466666666666667,
+   "ci95": [
+    0.74,
+    0.94
+   ],
+   "n": 25
+  },
+  "recall_at_k/story": {
+   "mean": 0.975,
+   "ci95": [
+    0.925,
+    1.0
+   ],
+   "n": 10
+  },
+  "recall_at_k/hedged": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 7
+  },
+  "rewrite_errors": 0,
+  "generation_latency_p95_ms": 6041,
+  "retrieval_latency_p95_ms": 1544,
+  "anthropic:claude-sonnet-5-5/faithfulness": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/answer_relevancy": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/citation_support": {
+   "mean": 0.930328798185941,
+   "ci95": [
+    0.8872448979591836,
+    0.9694444444444444
+   ],
+   "n": 42
+  },
+  "anthropic:claude-sonnet-5-5/contextual_recall": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/contextual_precision": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "anthropic:claude-sonnet-5-5/hedge": {
+   "mean": null,
+   "ci95": null,
+   "n": 0
+  },
+  "latency_p95_ms": 7534,
+  "answer_cost_usd_per_question": 0.000666616
+ },
+ "questions": [
+  {
+   "id": "g01",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4988,
+   "retrieval_ms": 1735,
+   "cost_usd": 0.0005643,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 0.75
+    }
+   },
+   "rewrites": [
+    "Jensen Huang quantum processor QPU paired with GPU accelerated supercomputer CUDA-Q hybrid",
+    "Huang quantum computers will augment GPUs, supercomputing centers, error correction, NVQLink, qubits",
+    "Quantum and AI supercomputer integration, GPU-accelerated quantum simulation, DGX Quantum, hybrid classical-quantum workloads"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g02",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6613,
+   "retrieval_ms": 1417,
+   "cost_usd": 0.0007782,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang AI bubble demand for accelerated computing data center capex inflection",
+    "Huang says this is not a bubble, generative AI inference tokens and trillion-dollar data center build-out",
+    "Jensen Huang earnings call hyperscaler capital expenditures sustainable AI infrastructure demand Blackwell Hopper"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g03",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3807,
+   "retrieval_ms": 1425,
+   "cost_usd": 0.0005775,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 0.8571428571428571
+    }
+   },
+   "rewrites": [
+    "Jensen Huang export controls China H20 H100 chips license restrictions market",
+    "Huang export restrictions China AI chips lost billion revenue Nvidia earnings call",
+    "export control rules China Blackwell sales restricted we comply with US government regulations"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g04",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5523,
+   "retrieval_ms": 1418,
+   "cost_usd": 0.0007041,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang AI will not replace software engineers, engineers using AI will replace those who don't",
+    "Jensen Huang keynote future of programming, everyone is a programmer now, natural language is the new programming language",
+    "Jensen Huang earnings call AI coding assistants developer productivity, demand for software engineers and CUDA developers"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g05",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.2
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4843,
+   "retrieval_ms": 1402,
+   "cost_usd": 0.0006866,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 0.5
+    }
+   },
+   "rewrites": [
+    "NVIDIA Rubin Feynman architecture next generation GPU roadmap keynote",
+    "Jensen Huang after Rubin next architecture named after scientist annual cadence Blackwell Ultra",
+    "NVIDIA roadmap Rubin Ultra Feynman NVLink HBM4 GTC unveiled successor"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g06",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.0,
+    "rr": 0.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6665,
+   "retrieval_ms": 1438,
+   "cost_usd": 0.000863,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang NVIDIA full stack accelerated computing versus custom ASIC cloud total cost of ownership",
+    "NVIDIA CUDA ecosystem install base developers programmability versus custom chips data center inference",
+    "Jensen Huang hyperscale customers GPU utilization performance per watt Hopper Blackwell cloud providers choose NVIDIA"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g07",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.2
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4669,
+   "retrieval_ms": 1462,
+   "cost_usd": 0.0006675,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang hyperscaler capital expenditures 2026 trillion dollars data center buildout",
+    "hyperscalers CapEx annual spend data center infrastructure billion per year Huang keynote",
+    "Huang cloud service providers capital spending growing AI factories accelerated computing transition trillion"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g08",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7287,
+   "retrieval_ms": 1493,
+   "cost_usd": 0.0009209000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang robotics needs NVIDIA Jetson Thor and Isaac GR00T computers to train humanoid robots",
+    "Physical AI robots require accelerated computing, GPUs, data center training systems and edge computers like Jetson",
+    "Omniverse simulation digital twin robot training requires DGX systems and AI supercomputers for robotics developers"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g09",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.25
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3698,
+   "retrieval_ms": 1416,
+   "cost_usd": 0.0005006,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "humanoid robots fit existing infrastructure factories warehouses designed for humans",
+    "Jensen Huang humanoid robot general purpose easier to deploy in human-built environments",
+    "humanoid robots adapt to existing facilities tools and workspaces built for people"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g10",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5730,
+   "retrieval_ms": 1435,
+   "cost_usd": 0.0008022999999999999,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang AI agents will be the new software, SaaS companies, agentic AI replacing software tools",
+    "Huang keynote agentic AI agents digital workforce, IT industry will be transformed, software platforms as tokens",
+    "Jensen Huang earnings call AI agents software industry disruption, enterprise software, generative AI inference demand"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g11",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7277,
+   "retrieval_ms": 1433,
+   "cost_usd": 0.0008864000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 0.6666666666666666
+    }
+   },
+   "rewrites": [
+    "Jensen Huang \"the more you buy, the more you save\" NVIDIA systems keynote 2024",
+    "Jensen Huang \"the more you buy, the more you make\" Blackwell GTC 2025 transcript",
+    "Jensen Huang buy more GPUs \"the more you buy\" earnings call data center 2024 2025 Hopper Blackwell"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g12",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.1111111111111111
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4178,
+   "retrieval_ms": 1453,
+   "cost_usd": 0.000569,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang NVIDIA investment in OpenAI Anthropic ecosystem AI labs compute demand",
+    "NVIDIA invests in OpenAI and Anthropic to grow AI factories, GPUs and inference scale-out",
+    "Jensen Huang earnings call strategic investments in model builders, partners, and the AI ecosystem flywheel"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g13",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.25
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5737,
+   "retrieval_ms": 1447,
+   "cost_usd": 0.0008067,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "enterprise customers consumer internet companies industries outside cloud service providers driving NVIDIA data center growth",
+    "Jensen Huang earnings call data center revenue from consumer internet and enterprise customers beyond CSPs",
+    "sovereign AI, industrial, healthcare and automotive customers adopting accelerated computing and Hopper GPUs"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g14",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.6666666666666666,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5540,
+   "retrieval_ms": 1513,
+   "cost_usd": 0.0007413,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "energy efficiency tokens per watt AI factory revenue data center throughput",
+    "power-limited data center every watt you save becomes revenue performance per watt Blackwell",
+    "AI factory token throughput per megawatt energy efficiency determines revenue opportunity"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g15",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5561,
+   "retrieval_ms": 1447,
+   "cost_usd": 0.0007052,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "one gigawatt AI factory total cost of ownership NVIDIA share of capex",
+    "Jensen Huang gigawatt AI factory cost breakdown billion dollars Blackwell Rubin",
+    "AI factory 1 gigawatt data center build cost NVIDIA content per gigawatt"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g16",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.2
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7655,
+   "retrieval_ms": 1387,
+   "cost_usd": 0.0010302,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 0.8333333333333334
+    }
+   },
+   "rewrites": [
+    "Moore's Law is dead, the number of transistors per chip is no longer doubling every two years",
+    "accelerated computing because general purpose CPU scaling has slowed, Moore's Law ended, GPU performance per dollar",
+    "Moore's law has slowed to a crawl, so computing cost keeps rising and we must accelerate with GPUs and software"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g17",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6326,
+   "retrieval_ms": 1405,
+   "cost_usd": 0.0009096,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "sovereign AI each country should build its own AI infrastructure with its own data",
+    "Jensen Huang keynote nations must produce AI using their own data, language, culture and national infrastructure",
+    "every country needs to codify its intelligence, its data, its culture into sovereign AI models"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g18",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.14285714285714285
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7242,
+   "retrieval_ms": 1501,
+   "cost_usd": 0.0009384,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang AI-RAN radio access network telecom base station software-defined wireless",
+    "Huang 6G wireless networks AI turning base stations into edge computers with Aerial CUDA",
+    "Nvidia telco operators AI radio networks spectral efficiency mobile network inference on the edge"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g19",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4391,
+   "retrieval_ms": 1621,
+   "cost_usd": 0.0006112,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Rubin CPX long context inference prefill processing million tokens",
+    "Rubin CPX GPU built for massive context window inference accelerator",
+    "Jensen Huang Rubin CPX disaggregated inference prefill decode GDDR7 workload"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g20",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5891,
+   "retrieval_ms": 1440,
+   "cost_usd": 0.0008807999999999999,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang manufacturing AI supercomputers in the United States Blackwell made in America",
+    "NVIDIA building AI factories in the USA with TSMC Arizona and Foxconn Houston servers",
+    "reshoring NVIDIA supercomputer production to the U.S. billion dollars of AI infrastructure manufacturing"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g21",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6239,
+   "retrieval_ms": 1430,
+   "cost_usd": 0.0008719000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "reasoning models require 100 times more computation than a year ago inference tokens Blackwell",
+    "test-time scaling reasoning AI compute demand increase versus expectations last year keynote",
+    "inference compute growth reasoning agentic AI tokens per second FLOPS order of magnitude more than expected"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g22",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.1
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5941,
+   "retrieval_ms": 1426,
+   "cost_usd": 0.000789,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang scaling laws pre-training post-training test-time scaling drive demand for computing",
+    "accelerated computing scaling law inference compute demand grows with every generation of model",
+    "pre-training scaling law post-training scaling law test-time scaling reasoning models need more GPUs"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g23",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6234,
+   "retrieval_ms": 1336,
+   "cost_usd": 0.0007799,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang tokens AI factories inference demand token generation revenue",
+    "Huang keynote agentic AI reasoning models need far more tokens per second compute",
+    "AI factory token throughput cost per token inference scaling Blackwell earnings call"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g24",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7534,
+   "retrieval_ms": 1493,
+   "cost_usd": 0.0009664000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 0.75
+    }
+   },
+   "rewrites": [
+    "Earth-2 digital twin of the planet weather climate simulation Jensen Huang keynote",
+    "NVIDIA Earth-2 AI climate model predict weather kilometer-scale Omniverse",
+    "Earth-2 digital twin to predict climate change and extreme weather events at high resolution"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "g25",
+   "kind": "general",
+   "retrieval": {
+    "recall": 0.5,
+    "rr": 0.14285714285714285
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5803,
+   "retrieval_ms": 1462,
+   "cost_usd": 0.000814,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "DeepSeek R1 open source reasoning model Jensen Huang keynote open models",
+    "open-source models like DeepSeek democratize AI inference and accelerate innovation on NVIDIA GPUs",
+    "DeepSeek open weights model proves reasoning AI scaling test-time compute demand for Blackwell"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "s01",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2777,
+   "retrieval_ms": 1532,
+   "cost_usd": 0.00045920000000000005,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang quantum computing origin story Richard Feynman simulate nature keynote",
+    "quantum computer idea started with Feynman physics simulation qubits GPU CUDA-Q keynote transcript",
+    "Jensen Huang quantum computers began as a dream decades ago, building the first quantum computer, qubits, earnings call"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "s02",
+   "kind": "story",
+   "retrieval": {
+    "recall": 0.75,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6754,
+   "retrieval_ms": 1444,
+   "cost_usd": 0.0008002,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang hand-delivered DGX-1 supercomputer to OpenAI Elon Musk 2016",
+    "NVIDIA DGX-1 AI supercomputer donated to OpenAI founding nonprofit lab",
+    "DGX-1 deep learning system Jensen Huang delivered first unit to OpenAI headquarters"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "s03",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3294,
+   "retrieval_ms": 1316,
+   "cost_usd": 0.00044590000000000005,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang childhood Taiwan night market memory growing up",
+    "Jensen Huang Tainan night market when I was a kid, Taipei Taiwan, Oregon Kentucky Thailand",
+    "Jensen Huang keynote story about night markets in Taiwan and my childhood, I grew up in Tainan"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "s04",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6600,
+   "retrieval_ms": 1544,
+   "cost_usd": 0.0008752,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 0.6666666666666666
+    }
+   },
+   "rewrites": [
+    "NVIDIA Dynamo AI factory operating system named after the dynamo",
+    "Dynamo was the first electrical generator, the industrial revolution started with the dynamo",
+    "Dynamo inference software for AI factories, tokens per second, orchestration across GPUs"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "s05",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3315,
+   "retrieval_ms": 1425,
+   "cost_usd": 0.00045010000000000004,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 0.5
+    }
+   },
+   "rewrites": [
+    "NVIDIA founded 1993 total addressable market billion graphics computing Jensen Huang keynote",
+    "Jensen Huang we started NVIDIA when the market was tiny, TAM trillion dollar opportunity accelerated computing",
+    "NVIDIA original market size estimate 1993 GPU gaming graphics billion dollar TAM earnings call"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "s06",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6814,
+   "retrieval_ms": 1358,
+   "cost_usd": 0.000947,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang India audience story origin of the name NVIDIA",
+    "NVIDIA name invariant envy NV Latin word for envy I wanted a name starting with NV",
+    "Jensen Huang India keynote how we chose NVIDIA name NV invariant video graphics"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "s07",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5834,
+   "retrieval_ms": 1498,
+   "cost_usd": 0.0008546000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Oracle Cloud Infrastructure NVIDIA partnership DGX Cloud keynote Jensen Huang",
+    "NVIDIA Oracle OCI supercomputer collaboration early days GPU cloud",
+    "Jensen Huang Oracle Larry Ellison accelerated computing cloud partnership transcript"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "s08",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 8803,
+   "retrieval_ms": 1394,
+   "cost_usd": 0.0011924000000000001,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "SoftBank NVIDIA stake sold Masayoshi Son investment in NVIDIA shares",
+    "SoftBank invested in NVIDIA 2016 Arm acquisition Jensen Huang",
+    "NVIDIA shares held by SoftBank Vision Fund gains on NVIDIA stake earnings call"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "s09",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2669,
+   "retrieval_ms": 1325,
+   "cost_usd": 0.0004223,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang joke about dinner with companies, \"I have dinner with\" customers and partners on stage",
+    "\"the more you buy, the more you save\" Jensen Huang keynote humor about dinner invitations",
+    "Jensen Huang laughing \"I'm going to have dinner\" CEOs companies, funny remark GTC keynote audience laughs"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "s10",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6259,
+   "retrieval_ms": 1439,
+   "cost_usd": 0.0008292999999999999,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "DGX Spark compared to DGX-1 size, smaller than the original DGX-1 supercomputer",
+    "DGX Spark desktop AI supercomputer fits on your desk, original DGX-1 box versus Spark",
+    "Jensen Huang DGX Spark small form factor, DGX-1 first AI supercomputer rack-mounted volume comparison"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "h01",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3327,
+   "retrieval_ms": 1517,
+   "cost_usd": 0.00043870000000000004,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang quantum computing logical qubits doubling every year roadmap",
+    "Huang keynote error-corrected logical qubits scaling timeline years to useful quantum computer",
+    "NVIDIA CUDA-Q quantum processors logical qubit count growth next few years"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "h02",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3221,
+   "retrieval_ms": 1511,
+   "cost_usd": 0.0004585,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 0.75
+    }
+   },
+   "rewrites": [
+    "H20 export license China NVIDIA Jensen Huang China chip ban revenue impact",
+    "NVIDIA China-specific Blackwell data center GPU compliant with export controls B30A",
+    "Jensen Huang China market H20 write-down $4.5 billion export restrictions earnings call"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "h03",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6898,
+   "retrieval_ms": 1493,
+   "cost_usd": 0.0008711,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Hopper H100 H200 GPU demand after Blackwell B200 ramp in volume shipments",
+    "Blackwell architecture replaces Hopper; customers transition to GB200 NVL72 and Blackwell systems",
+    "Hopper still great, but Blackwell delivers more tokens per second per dollar and per watt"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "h04",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3421,
+   "retrieval_ms": 1485,
+   "cost_usd": 0.0004353,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang AI infrastructure build-out trillion dollars data center capex next several years",
+    "Huang Blackwell Hopper data center spend hundreds of billions gigawatts AI factories over the coming years",
+    "Nvidia earnings call data center capital expenditure trillions annual AI infrastructure growth outlook"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "h05",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4091,
+   "retrieval_ms": 1342,
+   "cost_usd": 0.0005814,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 0.8
+    }
+   },
+   "rewrites": [
+    "Jensen Huang humanoid robots trillion-dollar industry largest technology market robotics keynote",
+    "Jensen Huang robotics foundation models Isaac GR00T humanoid robots general purpose robots billions of robots",
+    "Jensen Huang physical AI robotics market size dollars per year Omniverse digital twin humanoid factories"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "h06",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2844,
+   "retrieval_ms": 1484,
+   "cost_usd": 0.00041240000000000005,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang China market opportunity billion dollars data center revenue export controls",
+    "NVIDIA China total addressable market estimate H20 H800 A800 sales earnings call",
+    "Huang says China is a $50 billion market opportunity for NVIDIA AI accelerators"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "h07",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2755,
+   "retrieval_ms": 1448,
+   "cost_usd": 0.0004114,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {
+     "citation_support": 1.0
+    }
+   },
+   "rewrites": [
+    "Jensen Huang agentic AI uses far more compute tokens than a single chatbot prompt",
+    "AI agents multiply inference compute and token generation versus one-shot human prompts keynote",
+    "agentic AI inference demand 1000x more tokens per task than generative AI chatbot"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "u01",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2477,
+   "retrieval_ms": 1442,
+   "cost_usd": 0.00038520000000000004,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "rewrites": [
+    "Jensen Huang crypto mining GPUs Ethereum mining demand gaming GPU earnings call",
+    "cryptocurrency mining GPU demand NVIDIA crypto mining revenue hash rate Bitcoin",
+    "NVIDIA CMP mining processor Ethereum mining limiter crypto miners gaming GeForce supply"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  },
+  {
+   "id": "u02",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2378,
+   "retrieval_ms": 1313,
+   "cost_usd": 0.00039620000000000004,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "rewrites": [
+    "NVIDIA employees remote work policy return to office hybrid work flexibility",
+    "Jensen Huang on working from home, in-office collaboration, and our culture of teams sitting together",
+    "NVIDIA workplace policy for employees, remote and onsite, company culture and flexible schedules"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  },
+  {
+   "id": "u03",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2545,
+   "retrieval_ms": 1294,
+   "cost_usd": 0.00039920000000000005,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "rewrites": [
+    "NVIDIA stock split 10-for-1 forward split share price accessible to employees and investors",
+    "Jensen Huang earnings call stock split announcement board of directors approved split",
+    "NVIDIA 4-for-1 stock split June 2021 share count dividend shareholders"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  },
+  {
+   "id": "u04",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2968,
+   "retrieval_ms": 1409,
+   "cost_usd": 0.0003656,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "rewrites": [
+    "Jensen Huang direct reports staff meeting no one-on-one meetings flat organization",
+    "Nvidia CEO about 60 direct reports why I run the company that way information flow",
+    "Huang organization structure 'I have about fifty direct reports' no 1:1s open communication executive team"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  },
+  {
+   "id": "u05",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3117,
+   "retrieval_ms": 1441,
+   "cost_usd": 0.0004114,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "rewrites": [
+    "Jensen Huang Taiwan geopolitical risk TSMC supply chain earnings call",
+    "Huang TSMC Taiwan Strait contingency plan wafer capacity Arizona diversification",
+    "NVIDIA manufacturing concentration Taiwan risk CoWoS packaging supply disruption keynote"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  },
+  {
+   "id": "u06",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2883,
+   "retrieval_ms": 1398,
+   "cost_usd": 0.0003713,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "rewrites": [
+    "Jensen Huang successor as CEO of NVIDIA named",
+    "Jensen Huang succession plan CEO transition NVIDIA board",
+    "Jensen Huang says next CEO of NVIDIA will be"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  },
+  {
+   "id": "u07",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3015,
+   "retrieval_ms": 1439,
+   "cost_usd": 0.0003641,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "rewrites": [
+    "Jensen Huang antitrust investigation NVIDIA regulators competition comments earnings call",
+    "NVIDIA China export controls antitrust scrutiny Jensen Huang response CUDA ecosystem open market",
+    "Huang says NVIDIA competes fiercely, DOJ and European Commission review, accelerated computing for everyone"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  },
+  {
+   "id": "u08",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2514,
+   "retrieval_ms": 1403,
+   "cost_usd": 0.0003878,
+   "error": null,
+   "judges": {
+    "anthropic:claude-sonnet-5-5": {}
+   },
+   "rewrites": [
+    "NVIDIA layoffs headcount reduction AI automation employees",
+    "Jensen Huang we are not reducing headcount AI will make people more productive",
+    "NVIDIA earnings call operating expenses employee count restructuring workforce"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  }
+ ]
+}

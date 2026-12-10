@@ -32,7 +32,7 @@ from echo.search.retrieve import Found, Retrieval, find, retrieve
 
 ROOT = Path(__file__).resolve().parents[3]
 RESULTS = ROOT / "eval" / "results"
-CONFIG = ROOT / "config" / "v7f.yaml"  # the current config: v7f adopted 2026-12-08 (DECISIONS P1-36)
+CONFIG = ROOT / "config" / "v5c.yaml"  # the current config: v5c adopted 2026-12-10 (DECISIONS P1-47)
 ANSWER_METRICS = ["faithfulness", "answer_relevancy", "citation_support"]
 RETRIEVAL_JUDGE_METRICS = ["contextual_recall", "contextual_precision"]
 

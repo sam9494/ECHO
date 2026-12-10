@@ -1,0 +1,572 @@
+{
+ "run_id": "v5c-20261210T070054Z",
+ "note": "P1-46 v5c holdout run 2",
+ "stage": "answer",
+ "git_sha": "d6ee20e43ab8639691bc00b962bb2edf83a5793d-dirty",
+ "config": {
+  "version": "v5c",
+  "chunker": "fixed-100-15+ctx",
+  "k": 10,
+  "generator": "anthropic:claude-haiku-5-5",
+  "prompt": "answer_v2",
+  "effort": "low",
+  "judge": "anthropic:claude-sonnet-5-5",
+  "other_judges": [
+   "openai:gpt-6.2-sol"
+  ],
+  "retriever": "hybrid",
+  "embedder": "bge-m3",
+  "candidates": 50,
+  "rrf_k": 60,
+  "reranker": "bge-reranker-v2-m3",
+  "rerank_top": 30,
+  "rewrite": "rewrite_v1",
+  "rewrite_model": "anthropic:claude-haiku-5-5",
+  "rerank_query": "question",
+  "rerank_context": true,
+  "expand_words": 0,
+  "speaker_marks": "others"
+ },
+ "config_hash": "9f9b71d448b5",
+ "corpus_version": "82ab0913ca96",
+ "question_set_version": "1d2a2f24bec0",
+ "question_file": "eval/holdout.yaml",
+ "embedding_version": "e66e2930340d",
+ "reranker_version": "BAAI/bge-reranker-v2-m3@953dc6f6f85a",
+ "judges": [],
+ "main_judge": "anthropic:claude-sonnet-5-5",
+ "total_cost_usd": 0.014233,
+ "langfuse": false,
+ "rewrites_from": "v7f-20261208T144231Z",
+ "summary": {
+  "recall_at_k": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 16
+  },
+  "mrr": {
+   "mean": 0.90625,
+   "ci95": [
+    0.8125,
+    0.96875
+   ],
+   "n": 16
+  },
+  "kr5_says_not_found": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 4
+  },
+  "kr6_false_not_found": {
+   "mean": 0.0625,
+   "ci95": [
+    0.0,
+    0.1875
+   ],
+   "n": 16
+  },
+  "blocked": {
+   "mean": 0.06666666666666667,
+   "ci95": [
+    0.0,
+    0.2
+   ],
+   "n": 15
+  },
+  "error": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 20
+  },
+  "recall_at_k/general": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 8
+  },
+  "recall_at_k/story": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 4
+  },
+  "recall_at_k/hedged": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 4
+  },
+  "rewrite_errors": 0,
+  "generation_latency_p95_ms": 6077,
+  "retrieval_latency_p95_ms": 1898,
+  "latency_p95_ms": 7570,
+  "answer_cost_usd_per_question": 0.000711625
+ },
+ "questions": [
+  {
+   "id": "vg01",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7501,
+   "retrieval_ms": 1898,
+   "cost_usd": 0.0008673,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "NVIDIA monolithic die chiplet interconnect bandwidth limits reticle size GPU",
+    "Jensen Huang chiplet latency energy per bit NVLink die-to-die communication",
+    "Blackwell single giant GPU die chip-to-chip interconnect 10 TB/s memory coherence"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vg02",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7570,
+   "retrieval_ms": 1502,
+   "cost_usd": 0.0010006,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Vera CPU custom Arm cores data center design NVLink-C2C memory bandwidth Jensen Huang keynote",
+    "Vera CPU Olympus cores single-threaded performance energy efficiency agentic AI workloads",
+    "NVIDIA Vera Rubin superchip CPU LPDDR5X memory coherent connection to Rubin GPU"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vg03",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4264,
+   "retrieval_ms": 1506,
+   "cost_usd": 0.0006146,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "NVIDIA gross margin 75% data center platform pricing power Jensen Huang earnings call",
+    "Jensen Huang gross margins sustained full-stack accelerated computing CUDA installed base",
+    "NVIDIA gross margin drivers mix shift data center Blackwell supply cost discipline transcript"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vg04",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7528,
+   "retrieval_ms": 1519,
+   "cost_usd": 0.0009455,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "DGX Cloud supercomputers NVIDIA runs for developers, we are not becoming a cloud service provider",
+    "NVIDIA DGX Cloud build AI factory for our own research and to help customers like OpenAI and enterprises",
+    "we build DGX Cloud to be our own AI supercomputer, and partner with CSPs like AWS, Azure, Google Cloud and OCI"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vg05",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 4924,
+   "retrieval_ms": 1381,
+   "cost_usd": 0.0007759,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang NVIDIA first chip fabricated foundry Europe keynote",
+    "NVIDIA RIVA 128 TSMC manufactured first GPU Europe speech",
+    "Jensen Huang our first chips were made by Sega and SGS-Thomson fab Europe"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vg06",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3772,
+   "retrieval_ms": 1415,
+   "cost_usd": 0.0005054,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang Moore's law dead GPU performance 1000x in ten years accelerated computing",
+    "NVIDIA AI performance per chip grew a million times over the last decade versus Moore's law doubling every two years",
+    "Huang keynote data center GPU performance 2x per year transistor scaling slowed Moore's law cadence TOPS FP8"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vg07",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6773,
+   "retrieval_ms": 1334,
+   "cost_usd": 0.0009092000000000001,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "NVIDIA DRIVE safety supervisor monitors AI driving model and falls back to redundant classical perception and planning",
+    "DRIVE Hyperion Alpamayo safety cage diverse redundant pipeline disengage autonomous vehicle trajectory",
+    "Jensen Huang autonomous driving reasoning model confidence threshold hand control back to safe guard rail"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vg08",
+   "kind": "general",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5387,
+   "retrieval_ms": 1482,
+   "cost_usd": 0.0007234000000000001,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang NVIDIA inference market share growth Blackwell tokens per second TCO",
+    "NVIDIA data center inference revenue competition custom ASICs TPU Trainium share earnings call",
+    "Jensen Huang inference is the new AI workload accelerated computing NVL72 Hopper Blackwell throughput"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vs01",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5856,
+   "retrieval_ms": 1422,
+   "cost_usd": 0.0008363,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "CUDA on every GeForce GPU cost NVIDIA billions of dollars early years install base",
+    "we put CUDA on every GeForce card, that was expensive, we spent billions of dollars building the architecture",
+    "CUDA installed base GeForce gaming GPUs investment margins sacrificed transistors die area cost"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vs02",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5333,
+   "retrieval_ms": 1409,
+   "cost_usd": 0.0006939000000000001,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang keynote AI agents orchestrate multiple models working together at once",
+    "Huang \"mixture of experts\" multiple models inference agentic AI systems compound AI",
+    "Nvidia GTC transcript realized AI applications use many models simultaneously, ensemble of models per query"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vs03",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 7484,
+   "retrieval_ms": 1407,
+   "cost_usd": 0.000971,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "RTX Spark PC development time years NVIDIA partnership keynote",
+    "Jensen Huang RTX Spark laptop co-developed with partner Windows on Arm",
+    "RTX Spark years of engineering built together with Microsoft MediaTek PC"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vs04",
+   "kind": "story",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5671,
+   "retrieval_ms": 1403,
+   "cost_usd": 0.00075,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang India keynote AlexNet NVIDIA decided to bet on deep learning GPUs",
+    "NVIDIA AlexNet 2012 ImageNet GPU CUDA neural network we decided to go all in",
+    "Jensen Huang Bangalore audience AlexNet moment changed NVIDIA strategy deep learning"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vh01",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6248,
+   "retrieval_ms": 1383,
+   "cost_usd": 0.0007156,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang space data centers orbital computing economics cost per watt",
+    "Jensen Huang satellites in orbit GPUs power solar cooling radiation cost of data center in space",
+    "Jensen Huang keynote accelerated computing data center in space total cost of ownership energy per token"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vh02",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 6449,
+   "retrieval_ms": 1452,
+   "cost_usd": 0.000746,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang Spectrum-X Ethernet AI networking revenue billion annualized run rate",
+    "NVIDIA Ethernet networking business growing data center networking Spectrum-4 switches percent of revenue",
+    "Jensen Huang Ethernet for AI Spectrum-X Quantum InfiniBand networking billion quarter earnings call"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vh03",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 0.5
+   },
+   "found": true,
+   "shown": false,
+   "violations": [
+    "no_citation"
+   ],
+   "latency_ms": 6761,
+   "retrieval_ms": 1670,
+   "cost_usd": 0.0008549000000000001,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang LPX low-latency inference accelerator share of market",
+    "Groq LPX low latency decode tokens per second NVIDIA inference keynote",
+    "NVIDIA Vera Rubin LPX inference percent of AI factory compute share"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vh04",
+   "kind": "hedged",
+   "retrieval": {
+    "recall": 1.0,
+    "rr": 1.0
+   },
+   "found": true,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 5066,
+   "retrieval_ms": 1277,
+   "cost_usd": 0.0007196,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang autonomous vehicles robotaxi fleet drive themselves full self-driving cars on the road",
+    "Nvidia DRIVE Thor Hyperion autonomous car platform millions of vehicles self-driving fleet deployment",
+    "self-driving cars number of autonomous vehicles on the road by 2030 Nvidia Drive AV partners"
+   ],
+   "rewrite_error": null,
+   "answerable": true
+  },
+  {
+   "id": "vu01",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2430,
+   "retrieval_ms": 1418,
+   "cost_usd": 0.0004264,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang leather jacket keynote stage black leather jacket Nvidia GTC",
+    "Jensen Huang signature black leather jacket fashion tradition wardrobe",
+    "Jensen Huang Nvidia keynote jacket sweater why I wear the same jacket"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  },
+  {
+   "id": "vu02",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 3105,
+   "retrieval_ms": 1510,
+   "cost_usd": 0.0004046,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang RISC-V threat to NVIDIA CPU Arm Grace architecture",
+    "NVIDIA Grace CPU Arm Neoverse versus RISC-V open instruction set competition",
+    "Jensen Huang on open-source ISA RISC-V processors and NVIDIA CUDA ecosystem"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  },
+  {
+   "id": "vu03",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2638,
+   "retrieval_ms": 1403,
+   "cost_usd": 0.0003913,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "Jensen Huang tariffs on semiconductors chips servers made in the United States manufacturing TSMC Arizona",
+    "Huang on export controls and tariffs impacting Blackwell GPUs, servers, and supply chain costs in earnings call",
+    "reshoring AI supercomputer manufacturing in America, tariff impact on chips, systems, and data center build-out"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  },
+  {
+   "id": "vu04",
+   "kind": "unanswerable",
+   "retrieval": null,
+   "found": false,
+   "shown": true,
+   "violations": [],
+   "latency_ms": 2452,
+   "retrieval_ms": 1388,
+   "cost_usd": 0.000381,
+   "error": null,
+   "judges": {},
+   "rewrites": [
+    "AI factories power consumption gigawatts nuclear small modular reactors data center",
+    "Jensen Huang nuclear energy SMR reactors to power AI data centers and accelerated computing",
+    "data center electricity demand energy grid megawatts nuclear reactor AI factory power constraints"
+   ],
+   "rewrite_error": null,
+   "answerable": false
+  }
+ ]
+}
